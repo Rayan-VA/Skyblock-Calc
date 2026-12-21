@@ -13944,7 +13944,7 @@ const CROPS=[
  {k:'mushroom',name:'Red Mushroom',raw:'RED_MUSHROOM',base:1,cands:['RED_MUSHROOM','ENCHANTED_RED_MUSHROOM','ENCHANTED_RED_MUSHROOM_BLOCK']}
 ];
 function buyUnit(P,id,S){const p=P.get(id);if(!p)return null;const v=S.buyMode==='order'?p.s+0.1:p.b;return v>0?v:null}
-function sellUnit(P,id,S){const p=P.get(id);if(!p)return null;const v=S.sellMode==='offer'?p.b-0.1:p.s;return v>0?v*(1-S.tax/100):null}
+function sellUnit(P,id,S){const p=P.get(id);if(!p)return null;let v=S.sellMode==='offer'?p.b-0.1:p.s;if(S.sellMode==='offer'&&p.s>0&&v>p.s*2.5) v=p.s*2.5;return v>0?v*(1-S.tax/100):null}
 function flowBuy(P,id,S){const p=P.get(id);return S.buyMode==='order'?p.sw:p.bw}
 function flowSell(P,id,S){const p=P.get(id);return S.sellMode==='offer'?p.bw:p.sw}
 function craftRows(recipes,P,S,names){
@@ -13969,7 +13969,7 @@ function craftRows(recipes,P,S,names){
 function flipRows(P,S,names){
   const rows=[];
   for(const [id,p] of P){
-    const buyO=p.s+0.1,sellO=p.b-0.1;
+    const buyO=p.s+0.1;let sellO=p.b-0.1;if(p.s>0&&sellO>p.s*2.5) sellO=p.s*2.5;
     if(!(buyO>=S.minPrice)||!(sellO>0)) continue;
     const net=sellO*(1-S.tax/100),profit=net-buyO,margin=profit/buyO*100;
     const vol=Math.min(p.sw,p.bw);
@@ -14384,12 +14384,12 @@ function renderMinion(S){
       <div><b>Fastest to pay itself back</b>${bestAll?`Tier ${ROM[bestAll.tier]} (${fmtD(bestAll.payback)}), then it earns ${fmt(bestAll.profitDay)} / day`:'-'}</div>
       <div><b>Upgrades that earn nothing extra</b>${dead.length?dead.join(', ')+'<br><span class="pbd">The storage is full before you collect, so the extra items are lost. Collect sooner or add a chest.</span>':'none, every tier earns more'}</div>
     </div>`;
-    h+=`<div class="note" style="margin:6px 0 6px"><b>${esc(title)} Minion at every tier</b> with your fuel, multiplier and collect settings. Green is quick to pay back, red is slow. Orange "fills in" means the storage is full before your collect time, so some items are lost.</div><div class="scroll"><table class="mini mtbl"><thead><tr><th>Tier</th><th class="num">Cost to upgrade to it</th><th class="num">Total cost from tier I</th><th class="num">Storage fills in</th><th class="num">Earns / hour</th><th class="num">Earns / day</th><th class="num">Extra / day vs previous</th><th class="num">Upgrade pays back in</th><th class="num">Whole minion pays back in</th></tr></thead><tbody>`;
+    h+=`<div class="note" style="margin:6px 0 6px"><b>${esc(title)} Minion at every tier</b> with your fuel, multiplier and collect settings. Green is quick to pay back, red is slow. Orange "fills in" means the storage is full before your collect time, so some items are lost.</div><div class="scroll"><table class="mini mtbl"><thead><tr><th>Tier</th><th class="num">Earns / hour</th><th class="num">Earns / day</th><th class="num">Total cost from tier I</th><th class="num">Whole minion pays back in</th><th class="num">Cost to upgrade to it</th><th class="num">Extra / day vs previous</th><th class="num">Upgrade pays back in</th><th class="num">Storage fills in</th></tr></thead><tbody>`;
     for(const x of tiers){
       const cur=x.tier===r.tier,isBest=bestUp&&x.tier===bestUp.tier;
       const costTxt=x.nodata?(x.missNames&&x.missNames.length?'<span class="chip miss" title="'+esc(x.missNames.join(', '))+'">needs '+esc(x.missNames.join(', '))+'</span>':'<span class="chip miss">cost not in my data</span>'):money(x.own)+(x.miss?'<span class="chip miss">'+x.miss+' item without price</span>':'');
       const extra=x.nodata&&false?'':x.tier===1?'<span class="pbd">-</span>':(x.delta>0.5?'<span class="pbg">+'+fmt(x.delta)+'</span>':'<span class="pbd">no gain</span>');
-      h+=`<tr class="${cur?'cur':''} ${isBest?'bestrow':''}"><td><span class="tiercell" style="background:${TC[x.tier]||'#cbd5e1'}">${ROM[x.tier]||x.tier}</span>${isBest?'<span class="chip best">best upgrade</span>':''}</td><td class="num">${costTxt}</td><td class="num">${money(x.cost)}${x.cumMiss&&!x.nodata?'<span class="chip miss">incomplete</span>':''}${x.nodata?'<span class="pbd"> ?</span>':''}</td><td class="num ${x.full?'pbo':'pbd'}">${fmtH(x.fillH)}</td><td class="num">${fmt(x.profitHr)}</td><td class="num"><b>${fmt(x.profitDay)}</b></td><td class="num">${extra}</td><td class="num ${x.tier===1?'pbd':payCls(x.upg)}">${x.tier===1?'-':fmtD(x.upg)}</td><td class="num ${payCls(x.payback)}">${fmtD(x.payback)}</td></tr>`;
+      h+=`<tr class="${cur?'cur':''} ${isBest?'bestrow':''}"><td><span class="tiercell" style="background:${TC[x.tier]||'#cbd5e1'}">${ROM[x.tier]||x.tier}</span>${isBest?'<span class="chip best">best upgrade</span>':''}</td><td class="num">${fmt(x.profitHr)}</td><td class="num"><b>${fmt(x.profitDay)}</b></td><td class="num">${money(x.cost)}${x.cumMiss&&!x.nodata?'<span class="chip miss">incomplete</span>':''}${x.nodata?'<span class="pbd"> ?</span>':''}</td><td class="num ${payCls(x.payback)}">${fmtD(x.payback)}</td><td class="num">${costTxt}</td><td class="num">${extra}</td><td class="num ${x.tier===1?'pbd':payCls(x.upg)}">${x.tier===1?'-':fmtD(x.upg)}</td><td class="num ${x.full?'pbo':'pbd'}">${fmtH(x.fillH)}</td></tr>`;
     }
     return h+'</tbody></table></div>'+fuelHtml(r,S);
   };
