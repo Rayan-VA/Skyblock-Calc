@@ -399,12 +399,12 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
 
   <section id="p-mob" role="tabpanel" aria-labelledby="tab-mob" hidden>
     <div class="tools">
-      <label>Kills per hour <input id="kph" type="number" min="1" step="50" value="600" style="width:90px"></label>
+      <label>Kills per hour (normal mobs) <input id="kph" type="number" min="1" step="50" value="600" style="width:90px"></label>
       <label>Min level <input id="mob-min" type="number" min="0" step="5" value="0" style="width:70px"></label>
       <label>Max level (0 = any) <input id="mob-max" type="number" min="0" step="5" value="0" style="width:70px"></label>
       <span id="count-mob" class="note" style="margin:0"></span>
     </div>
-    <p class="note">Expected coins per kill: the mob's coin reward plus guaranteed and chance drops that sell on the Bazaar. Magic Find, pets and the Looting enchant are not included, and drops sold on the Auction House are not counted. Min profit filters apply per kill.</p>
+    <p class="note"><b>Typical coins per hour</b> counts the coin reward plus the drops you would normally see within an hour (chance of at least one drop is about 50% or better). Very rare jackpot drops are left out of it, because you usually do not get them. <b>Average with rare drops</b> adds them back as an average over many hours. Bosses use their own kills per hour (hover the number to see why); only normal mobs use your setting. Magic Find, pets and Looting are not included, and Auction House drops are not counted. Min profit filters apply per kill. Click a row to see every drop.</p>
     <div class="scroll" id="t-mob"></div>
   </section>
 
@@ -14163,18 +14163,53 @@ function npcRows(npc,P,S,names){
   }
   return rows;
 }
+/* realistic kills per hour for each kind of mob. Estimates for a decent setup, not exact. */
+const MOBRATE=[
+ [/^(Bonzo|Scarf|The Professor|Thorn|Livid|Sadan)( \(Master Mode\))?$/,8,'Dungeon boss: about one run every 7 minutes'],
+ [/^Necron( \(Master Mode\))?$/,5,'Dungeon boss: a full Floor 7 run takes about 12 minutes'],
+ [/Lost Adventurer|Angry Archeologist|King Midas|Shadow Assassin|^Mimic$|Crypt Dreadlord|Crypt Souleater|Zombie Commander|Skeleton Master|Skeleton Lord|Zombie Lord/,10,'Dungeon mini-boss: about one or two per run'],
+ [/^(Red|Green|White|Party) Gift$|Tree Gift|Seal's Treat Bag/,20,'Event gifts, a few per hour'],
+ [/^Special Zealot$/,'zealot','Spawns on about 1 in 380 Zealot kills'],
+ [/^Lord Jawbus$/,10,'Lava fishing legend: about 10 per hour'],[/^Thunder$/,10,'Fishing legend: about 10 per hour'],
+ [/^Grim Reaper$/,8,'Fishing legend: about 8 per hour'],[/^Water Hydra$/,5,'Fishing boss: about 5 per hour'],
+ [/Loch Emperor/,4,'Fishing boss: about 4 per hour'],[/^Nessie$/,20,'Fishing: about 20 per hour'],
+ [/^Yeti$/,8,'Fishing: about 8 per hour'],[/^Carrot King$/,15,'Fishing: about 15 per hour'],
+ [/^(Great White|Tiger|Blue|Nurse) Shark$/,60,'Fishing: about 60 per hour'],
+ [/^(Field Mouse|Earthworm|Cricket|Locust|Fly|Beetle|Mite|Rat|Slug|Moth|Mosquito|Dragonfly|Firefly|Praying Mantis)$/,40,'Garden pest: about 40 per hour'],
+ [/^Shiny Pig$/,5,'Rare spawn: about 5 per hour'],
+ [/^(Wiki Tiki|Frog Prince|Plhlegblast|Fireproof Witch|Pyroclastic Worm|Fire Eel|Lava Leech|Lava Flame|Lava Blaze|Lava Pigman|Giant Isopod|Blue Ringed Octopus|Phantom Fisher|Seacurse|Sea Witch|Poisoned Water Worm|Water Worm|Manta Ray|Rider of the Deep|Abyssal Miner)$/,25,'Fishing creature: about 25 per hour'],
+ [/^Reindrake$/,3,'Event boss'],
+ [/Ender Dragon$/,5,'Dragon fight: about one every 10 minutes'],
+ [/^Golem( \(Master Mode\))?$/,3,'Golem event: about 3 per hour'],
+ [/^(Ashfang|Bladesoul|Barbarian Duke X|Mage Outlaw|Magma Boss|Ragnarok|Millennia-Aged Blaze|Taurus|Matcho|Boss Corleone|Chickzilla)$/,8,'Boss: about one every 7 minutes'],
+ [/^Arachne$|^Broodmother$/,5,'Boss fight: about 5 per hour'],
+ [/Inquisitor/,2,'Diana: only a couple per hour'],
+ [/Champion$|^Minos Champion/,12,'Diana champion: about 12 per hour'],
+ [/Corpse$/,10,'Mineshaft corpse: about 10 per hour'],
+ [/^(Revenant Horror|Tarantula Broodfather|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord) (I|II|III)$/,18,'Slayer boss: about 18 per hour'],
+ [/^(Revenant Horror|Tarantula Broodfather|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord) IV$/,12,'Slayer boss: about 12 per hour'],
+ [/^(Revenant Horror|Tarantula Broodfather|Sven Packmaster) V$/,8,'Slayer boss: about 8 per hour'],
+ [/^Riftstalker Bloodfiend/,8,'Slayer boss: about 8 per hour']
+];
+function mobRate(m,S){
+  for(const [re,r,why] of MOBRATE) if(re.test(m.n)) return {r:r==='zealot'?Math.max(0.5,S.kph/380):r,why};
+  return {r:S.kph,why:'Normal mob: your kills-per-hour setting'};
+}
 function mobRows(mobs,P,S,names){
   const rows=[];
   for(const m of mobs){
     if(m.l<S.mobMin||(S.mobMax>0&&m.l>S.mobMax)) continue;
-    let val=0;const drops=[];
+    const {r:rate,why}=mobRate(m,S);
+    let val=0,typ=0;const drops=[];
     for(const [id,pct,qty] of m.d){
       const u=sellUnit(P,id,S);if(u==null) continue;
-      const v=pct/100*u*(qty||1);val+=v;drops.push({name:names(id),pct,qty:qty||1,unit:u,v});
+      const v=pct/100*u*(qty||1),perHr=pct/100*rate,likely=perHr>=0.7;
+      val+=v;if(likely)typ+=v;
+      drops.push({name:names(id),pct,qty:qty||1,unit:u,v,likely,perHr});
     }
     const total=m.c+val;if(total<=0) continue;
     drops.sort((a,b)=>b.v-a.v);
-    rows.push({id:'mob:'+m.n+':'+m.l,mob:1,name:m.n,lvl:m.l,coins:m.c,val,profit:total,profitHr:total*S.kph,xp:m.x,margin:Infinity,cost:0,req:'',top:drops.length?drops[0].name:'',drops});
+    rows.push({id:'mob:'+m.n+':'+m.l,mob:1,name:m.n,lvl:m.l,coins:m.c,val,profit:total,rate,rateWhy:why,avgHr:total*rate,profitHr:(m.c+typ)*rate,xp:m.x,margin:Infinity,cost:0,req:'',top:drops.length?drops[0].name:'',drops});
   }
   return rows;
 }
@@ -14422,8 +14457,10 @@ function renderNpc(S){
 function renderMob(S){
   const rows=mobRows(EX.mobs,P,S,nameOf).filter(r=>passFilters(r,S));
   const cols=[{k:'name',label:'Mob',cell:r=>esc(r.name)},
-    {k:'profitHr',label:'Coins / hour',num:1,cell:r=>pn(r.profitHr)},
-    {k:'profit',label:'Coins / kill',num:1,cell:r=>pn(r.profit)},
+    {k:'profitHr',label:'Typical coins / hour',num:1,cell:r=>pn(r.profitHr)},
+    {k:'avgHr',label:'Average with rare drops / hour',num:1,cell:r=>pn(r.avgHr)},
+    {k:'rate',label:'Kills / hour',num:1,cell:r=>`<span title="${esc(r.rateWhy)}">${fmt(r.rate)}</span>`},
+    {k:'profit',label:'Coins / kill (average)',num:1,cell:r=>pn(r.profit)},
     {k:'lvl',label:'Level',num:1,cell:r=>r.lvl},
     {k:'coins',label:'Coin reward',num:1,cell:r=>fmt(r.coins)},
     {k:'val',label:'Drops / kill',num:1,cell:r=>fmt(r.val)},
@@ -14431,7 +14468,8 @@ function renderMob(S){
     {k:'top',label:'Best drop',cell:r=>esc(r.top)||'<span class="sub">none</span>'}];
   const detail=r=>{
     let h='<table class="mini"><tbody>';
-    for(const d of r.drops) h+=`<tr><td>${esc(d.name)}</td><td class="num">${d.pct}% x ${fq(d.qty)} x ${fmt(d.unit)}</td><td class="num">${fmt(d.v)}</td></tr>`;
+    h+=`<tr><td colspan="3"><span class="sub">${esc(r.rateWhy)}: ${fmt(r.rate)} kills per hour</span></td></tr>`;
+    for(const d of r.drops) h+=`<tr><td>${esc(d.name)}${d.likely?'':' <span class="sub">(rare: about '+(d.perHr>=0.01?Math.round(d.perHr*100)/100:'<0.01')+' per hour)</span>'}</td><td class="num">${d.pct}% x ${fq(d.qty)} x ${fmt(d.unit)}</td><td class="num">${fmt(d.v)}</td></tr>`;
     return h+'</tbody></table>';
   };
   renderList('mob',rows,cols,detail,NONE,LOAD);
