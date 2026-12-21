@@ -96,7 +96,7 @@ header.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
 .settings input,.settings select{font:500 14px var(--mono);padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);width:100%}
 .settings .hint{font-size:12px;color:var(--muted)}
 </style>
-<section class="panel" aria-label="Settings">
+<section class="panel" id="setpanel" aria-label="Settings">
   <h2 style="font-size:19px;margin-bottom:12px">Settings</h2>
   <div class="settings">
     <label>Bazaar tax (%)<input id="tax" type="number" step="0.05" min="0" max="10" value="1.25"><span class="hint">1.25 base. Lower with the Bazaar Flipper perk.</span></label>
@@ -111,7 +111,7 @@ header.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
 
 <style>
 .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.tab{font:600 15px var(--body);background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;cursor:pointer;margin-bottom:-1px}
+.tab{font:600 15px var(--body);background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 11px;cursor:pointer;margin-bottom:-1px}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}
@@ -208,6 +208,85 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
 .itemline{display:flex;align-items:center;gap:10px}
 .sn.off{display:none}
 </style>
+<style>
+.msort{display:none}
+@media (max-width:760px){
+  .wrap{padding:14px 10px 40px;gap:14px}
+  header.top h1{font-size:22px}
+  header.top p{font-size:13px}
+  .panel{padding:12px}
+  .settings{grid-template-columns:1fr 1fr;gap:10px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .tab{white-space:nowrap;padding:10px 12px;font-size:14px}
+  .tools{gap:8px}
+  .tools label,.tools input,.tools select{max-width:100%}
+  .tools input[style]{width:100%!important}
+  .tools label{flex:1 1 140px}
+  .msort{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .msort select{flex:1;font:500 13px var(--mono);padding:6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);min-width:0}
+  .msort .btn{padding:6px 10px;font-size:12px;white-space:nowrap}
+  .scroll>table:not(.mini){display:block;min-width:0}
+  .scroll>table:not(.mini)>thead{display:none}
+  .scroll>table:not(.mini)>tbody{display:block}
+  .scroll>table:not(.mini) tr.row{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:10px 12px;border-bottom:1px solid var(--line);position:relative}
+  .scroll>table:not(.mini) tr.row>td{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+  .scroll>table:not(.mini) tr.row>td:not(.num){grid-column:1/-1;font-weight:600}
+  .scroll>table:not(.mini) tr.row>td.num{display:flex;justify-content:space-between;gap:8px;text-align:right;font-size:13px}
+  .scroll>table:not(.mini) tr.row>td.num::before{content:attr(data-label);color:var(--muted);font:500 11px var(--body);text-align:left;flex:0 1 auto}
+  .scroll>table:not(.mini) tr.row>td.starc{position:absolute;top:6px;right:6px;grid-column:auto}
+  .scroll>table:not(.mini) tr.row>td.starc+td{padding-right:34px}
+  .scroll>table:not(.mini) tr.detail{display:block}
+  .scroll>table:not(.mini) tr.detail>td{display:block;padding:8px 6px;overflow-x:auto}
+  .scroll .mini{font-size:12px}
+  .msum{grid-template-columns:1fr 1fr!important}
+}
+@media (max-width:420px){.scroll>table:not(.mini) tr.row{grid-template-columns:1fr}}
+@media (max-width:760px){
+  #filters>.settings,#filters>.note{display:none}
+  #filters.fopen>.settings{display:grid}
+  #filters.fopen>.note{display:block}
+  #filters h2{cursor:pointer}
+  #filters h2::after{content:" \25BE (tap to show)";font:500 12px var(--body);color:var(--muted)}
+  #filters.fopen h2::after{content:" \25B4"}
+  #setpanel>.settings{display:none}
+  #setpanel.fopen>.settings{display:grid}
+  #setpanel h2{cursor:pointer;margin-bottom:0!important}
+  #setpanel.fopen h2{margin-bottom:12px!important}
+  #setpanel h2::after{content:" \25BE (tap to show)";font:500 12px var(--body);color:var(--muted)}
+  #setpanel.fopen h2::after{content:" \25B4"}
+  #setpanel .settings .hint{display:none}
+}
+</style>
+<style>
+.meta-head h2{font-size:26px;margin:6px 0 4px}
+.meta-head p{margin:0;color:var(--muted);max-width:70ch}
+.meta-pills{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px}
+.meta-pills button{font:600 14px var(--body);color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;transition:all .15s}
+.meta-pills button:hover{color:var(--ink);border-color:var(--accent)}
+.meta-pills button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#1a1204}
+.meta-cat{margin:0 0 34px}
+.meta-cat>h3{font-size:22px;margin:0 0 2px}
+.meta-cat>p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.meta-grp{margin:0 0 22px}
+.meta-grp>h4{font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.meta-grp>h4::after{content:"";flex:1;height:1px;background:var(--line)}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mcard{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(6px);transition:transform .15s,border-color .15s,box-shadow .15s;position:relative;overflow:hidden}
+.mcard:hover{transform:translateY(-2px);border-color:var(--tc,#888);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.mcard::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--tc,#888);opacity:.9}
+.mtile{flex:none;width:68px;height:68px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--tc,#888) 30%,transparent),rgba(0,0,0,.28));border:1px solid rgba(255,255,255,.08)}
+.mtile .ico{filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+.mtile .mfb{font:700 24px var(--mono);color:var(--muted)}
+.mbody{min-width:0;display:flex;flex-direction:column;gap:5px}
+.mname{font-weight:700;font-size:15px;line-height:1.2;color:var(--ink)}
+.mtags{display:flex;gap:6px;flex-wrap:wrap}
+.mtag{font:700 10px var(--body);letter-spacing:.08em;padding:3px 8px;border-radius:999px;color:var(--tc,#888);background:color-mix(in srgb,var(--tc,#888) 16%,transparent);border:1px solid color-mix(in srgb,var(--tc,#888) 35%,transparent)}
+.mtag.rar{--tc:#f5b83d}
+.mwhy{font-size:13px;line-height:1.4;color:var(--muted)}
+.meta-foot{margin:6px 0 0;font-size:12px;color:var(--muted);max-width:90ch}
+.meta-foot a{color:var(--accent)}
+@media (max-width:760px){.meta-grid{grid-template-columns:1fr}.meta-pills{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.meta-pills button{white-space:nowrap}.mtile{width:58px;height:58px}}
+</style>
 <main>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-todo" aria-selected="true" aria-controls="p-todo" data-tab="todo">What to do now</button>
@@ -222,6 +301,7 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
     <button class="tab" role="tab" id="tab-minion" aria-selected="false" aria-controls="p-minion" data-tab="minion">Minions</button>
     <button class="tab" role="tab" id="tab-farm" aria-selected="false" aria-controls="p-farm" data-tab="farm">Farming</button>
     <button class="tab" role="tab" id="tab-watch" aria-selected="false" aria-controls="p-watch" data-tab="watch">Watchlist <span id="watch-badge" class="badge" hidden></span></button>
+    <button class="tab" role="tab" id="tab-meta" aria-selected="false" aria-controls="p-meta" data-tab="meta">Meta</button>
     <button class="tab" role="tab" id="tab-updates" aria-selected="false" aria-controls="p-updates" data-tab="updates">Updates <span id="upd-badge" class="badge" hidden></span></button>
   </div>
 
@@ -263,6 +343,13 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
     </div>
     <p class="note">Pick any craftable item and see the cheapest way to get it: buy it, buy the ingredients and craft once, craft everything from the bottom up, or the cheapest mix of buying and crafting at every step. The shopping list at the bottom is what you actually have to buy.</p>
     <div id="t-route"></div>
+  </section>
+
+  <section id="p-meta" role="tabpanel" aria-labelledby="tab-meta" hidden>
+    <div class="meta-head"><div><h2>Meta</h2><p>The gear and pets most players use for each activity. Pick an activity or a slayer to see the best weapons, armor, equipment and pets.</p></div></div>
+    <div class="meta-pills" id="meta-pills" role="tablist" aria-label="Activity"></div>
+    <div id="t-meta"></div>
+    <p class="meta-foot">Compiled from community guides and the SkyBlock wiki in December 2026. Meta shifts with every update and guides do not always agree, so treat this as a starting point. Sources: <a href="https://hypixelskyblock.minecraft.wiki/w/Tutorial:Ultimate_Guide" target="_blank" rel="noopener">SkyBlock wiki Ultimate Guide</a>, <a href="https://skyresources.vercel.app/end" target="_blank" rel="noopener">SkyResources endgame</a>, <a href="https://skyblockhub.app/guides/pets" target="_blank" rel="noopener">SkyblockHub pets</a>, <a href="https://www.gamesteed.org/guide/hypixel-skyblock-best-pets-for-every-skill" target="_blank" rel="noopener">Gamesteed pets</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Tutorials/Berserk_Guide" target="_blank" rel="noopener">Berserk guide</a>.</p>
   </section>
 
   <section id="p-forge" role="tabpanel" aria-labelledby="tab-forge" hidden>
@@ -14204,7 +14291,7 @@ function table(cols,rows,sortKey,opts){
   const sorted=rows.slice().sort((a,b)=>{const x=a[st.k],y=b[st.k];return (typeof x==='string'?x.localeCompare(y):((x||0)-(y||0)))*st.d});
   const shown=sorted.slice(0,200);
   const star=shown.length&&shown[0].id!==undefined&&!(opts&&opts.nostar);
-  let h='<table><thead><tr>'+(star?'<th></th>':'');
+  let h='<div class="msort"><span>Sort by</span><select data-ms="'+sortKey+'" aria-label="Sort by">'+cols.map(c=>`<option value="${c.k}"${st.k===c.k?' selected':''}>${esc(String(c.label).replace(/<[^>]*>/g,''))}</option>`).join('')+'</select><button type="button" class="btn" data-md="'+sortKey+'">'+(st.d<0?'High to low':'Low to high')+'</button></div><table><thead><tr>'+(star?'<th></th>':'');
   for(const c of cols){
     const on=st.k===c.k;
     h+=`<th class="${c.num?'num':''}" tabindex="0" data-k="${c.k}" data-t="${sortKey}" aria-sort="${on?(st.d<0?'descending':'ascending'):'none'}">${c.label}</th>`;
@@ -14214,7 +14301,7 @@ function table(cols,rows,sortKey,opts){
     const isOpen=opts&&opts.detail&&open[sortKey]&&open[sortKey].has(r.id);
     h+=`<tr class="row" ${opts&&opts.detail?`data-id="${esc(r.id)}" tabindex="0"`:''}>`;
     if(star){const wk=r.wkey||sortKey+'|'+r.id,on=!!WATCH[wk];h+=`<td class="starc"><button class="star${on?' on':''}" type="button" data-w="${esc(wk)}" data-n="${esc(r.name||'')}" data-t="${esc(r.tabLabel||TABL[sortKey]||sortKey)}" data-i="${esc(r.id)}" title="${on?'Stop watching':'Watch this'}">${on?'\u2605':'\u2606'}</button></td>`}
-    for(const c of cols) h+=`<td class="${c.num?'num':''}">${c.cell(r)}</td>`;
+    for(const c of cols) h+=`<td class="${c.num?'num':''}" data-label="${esc(String(c.label).replace(/<[^>]*>/g,''))}">${c.cell(r)}</td>`;
     h+='</tr>';
     if(isOpen) h+=`<tr class="detail"><td colspan="${cols.length+(star?1:0)}">${opts.detail(r)}</td></tr>`;
   }
@@ -14239,7 +14326,7 @@ function iconHtml(id,name,size){
   const g=/^ENCHANTED_|^MUTANT_|^SUPER_|^POLISHED_/.test(id)?' glint':'';
   if(p[0]==='h'){
     const u='https://textures.minecraft.net/texture/'+p.slice(1),k=size/8;
-    return `<span class="ico head${g}" style="width:${size}px;height:${size}px;background-image:url(${u}),url(${u});background-size:${64*k}px ${64*k}px;background-position:${-40*k}px ${-8*k}px,${-8*k}px ${-8*k}px"></span>`;
+    return `<span class="ico head${g}" style="width:${size}px;height:${size}px;background-image:url(${u}),url(${u});background-size:${64*k}px auto;background-position:${-40*k}px ${-8*k}px,${-8*k}px ${-8*k}px"></span>`;
   }
   return `<img class="ico${g}" width="${size}" height="${size}" src="${TEXBASE+p}.png" alt="" loading="lazy" onerror="this.style.display='none';this.nextSibling.className='sn'">`;
 }
@@ -14520,7 +14607,7 @@ async function loadBIN(){
 const RENDER={craft:renderCraft,forge:renderForge,flip:renderFlip,npc:renderNpc,mob:renderMob,minion:renderMinion,slayer:renderSlayer,updates:()=>{renderUpdates()},farm:renderFarm};
 function renderAll(){
   RENDER[tab](settings());
-  $('filters').hidden=['farm','minion','updates','todo','watch','route','ahf'].includes(tab);
+  $('filters').hidden=['farm','minion','updates','todo','watch','route','ahf','meta'].includes(tab);
   histNote();$('s-worth').hidden=tab==='mob';
   const s=$('status');
   if(!P.size){s.textContent='No prices loaded';s.className='chip'}
@@ -14687,7 +14774,7 @@ function sparkHtml(id){
 }
 function histNote(){
   const n=HIST.snaps.length,el=$('hist-note');if(!el) return;
-  if(!HIST.db){el.textContent='';return}
+  if(!HIST.db||tab==='meta'){el.textContent='';return}
   el.textContent=n?`Price history: ${n} snapshot${n>1?'s':''} over ${fmtH((Date.now()-HIST.snaps[0].t)/3.6e6)}, saved on this PC. One is added every 20 minutes while the page is open and the "Price vs usual" column gets more reliable the longer it runs (up to 7 days).`:'Price history: starts saving now, one snapshot every 20 minutes while this page is open.';
 }
 
@@ -14917,6 +15004,41 @@ function renderAhf(S){
 }
 RENDER.route=renderRoute;RENDER.ahf=renderAhf;
 
+
+/* ===== Meta tab ===== */
+const META=[{"k":"dungeons","n":"Dungeons","blurb":"Catacombs and Master Mode. Weapons, armor, pets and equipment by class.","groups":[{"n":"Mage","items":[{"id":"HYPERION","n":"Hyperion","t":"BEST","w":"Top Mage weapon for F7 and Master Mode.","r":"","i":"item/iron_sword"},{"id":"MIDAS_STAFF","n":"Midas Staff","t":"ENDGAME","w":"Late Mage weapon, needs heavy investment.","r":"","i":"item/golden_shovel"},{"id":"WISE_WITHER_CHESTPLATE","n":"Storm's Armor","t":"BEST","w":"Budget endgame set for Mage.","r":"","i":"item/leather_chestplate"},{"id":"BABY_YETI;4","n":"Baby Yeti Pet","t":"PET","w":"Common choice for damage classes.","r":"LEGENDARY","i":"hef9f6a57d8f686fedd5185d178550913f48f91b57c9162d70d368b1fd9fe2b52"},{"id":"ENDER_DRAGON;4","n":"Ender Dragon Pet","t":"PET","w":"Alternative for damage classes.","r":"LEGENDARY","i":"haec3ff563290b13ff3bcc36898af7eaa988b6cc18dc254147f58374afe9b21b9"},{"id":"GOLDEN_DRAGON;4","n":"Golden Dragon Pet","t":"PET","w":"Strong alternative if you have it.","r":"LEGENDARY","i":"h2e9f9b1fc014166cb46a093e5349b2bf6edd201b680d62e48dbf3af9b0459116"}]},{"n":"Archer","items":[{"id":"TERMINATOR","n":"Terminator","t":"BEST","w":"Commonly regarded as the best bow. Very expensive.","r":"","i":"item/bow"},{"id":"JUJU_SHORTBOW","n":"Juju Shortbow","t":"BUDGET","w":"Best Archer weapon on lower Master Mode floors, and the usual step before Terminator.","r":"","i":"item/bow"},{"id":"POWER_WITHER_CHESTPLATE","n":"Necron's Armor","t":"BEST","w":"Best general set for F7 and early Master Mode.","r":"","i":"item/leather_chestplate"},{"id":"SPEED_WITHER_BOOTS","n":"Maxor's Boots","t":"SLOT","w":"Slot in with another set for speed.","r":"","i":"item/leather_boots"},{"id":"BABY_YETI;4","n":"Baby Yeti Pet","t":"PET","w":"Damage class pet.","r":"LEGENDARY","i":"hef9f6a57d8f686fedd5185d178550913f48f91b57c9162d70d368b1fd9fe2b52"},{"id":"GOLDEN_DRAGON;4","n":"Golden Dragon Pet","t":"PET","w":"Damage class pet.","r":"LEGENDARY","i":"h2e9f9b1fc014166cb46a093e5349b2bf6edd201b680d62e48dbf3af9b0459116"}]},{"n":"Berserk","items":[{"id":"SHADOW_FURY","n":"Shadow Fury","t":"ENDGAME","w":"Berserk endgame melee weapon.","r":"","i":"item/diamond_sword"},{"id":"BOUQUET_OF_LIES","n":"Bouquet of Lies","t":"BUDGET","w":"Solid before moving to late-game weapons.","r":"","i":"item/double_plant"},{"id":"TERMINATOR","n":"Terminator","t":"BEST","w":"In Master Mode a Terminator is the better choice than melee.","r":"","i":"item/bow"},{"id":"POWER_WITHER_CHESTPLATE","n":"Necron's Armor","t":"BEST","w":"Best general F7 set.","r":"","i":"item/leather_chestplate"},{"id":"CRIMSON_CHESTPLATE","n":"Crimson Armor","t":"PICK","w":"Listed as the best Berserk set.","r":"","i":"item/leather_chestplate"}]},{"n":"Tank and Healer","items":[{"id":"TERMINATOR","n":"Terminator","t":"BEST","w":"Good weapon for support classes too.","r":"","i":"item/bow"},{"id":"JUJU_SHORTBOW","n":"Juju Shortbow","t":"BUDGET","w":"Cheaper option.","r":"","i":"item/bow"},{"id":"TANK_WITHER_CHESTPLATE","n":"Goldor's Armor","t":"BEST","w":"Tank and carry-slot set. Often 3 pieces with a Reaper Mask or Mender Crown.","r":"","i":"item/leather_chestplate"},{"id":"REAPER_MASK","n":"Reaper Mask","t":"SLOT","w":"Helmet option with Goldor.","r":"","i":"h1fc0184473fe882d2895ce7cbc8197bd40ff70bf10d3745de97b6c2a9c5fc78f"},{"id":"MENDER_HELMET","n":"Mender Crown","t":"SLOT","w":"Helmet option for healing.","r":"","i":"h13301950a1e80cdfee82cfca4cb0d8aeea712fe3331ccd7e1e55722230bd43ff"},{"id":"BLUE_WHALE;4","n":"Blue Whale Pet","t":"PET","w":"Pet for tank and healer.","r":"LEGENDARY","i":"h9ee72d3435c183dbdda2290cc8fcc9054b6e4d6e8f5338db4f4c1d9a30854b5d"}]},{"n":"Equipment: Archer, Berserk, Healer","items":[{"id":"BONE_NECKLACE","n":"Bone Necklace","t":"BEST","w":"Needs Floor 4 done. Crafted from Soul String, Spirit Bones and a Spirit Wing.","r":"","i":"item/paper"},{"id":"SHADOW_ASSASSIN_CLOAK","n":"Shadow Assassin Cloak","t":"BEST","w":"Floor 5 Obsidian chest, or buy it for 2.5M. Needs Floor 5 done.","r":"","i":"item/paper"},{"id":"ADAPTIVE_BELT","n":"Adaptive Belt","t":"BEST","w":"Floor 2 reward chests. Needs Floor 2 done.","r":"","i":"item/paper"},{"id":"SOULWEAVER_GLOVES","n":"Soulweaver Gloves","t":"BEST","w":"Floor 6 Obsidian chest, or buy for 5M. Needs Floor 6 done.","r":"","i":"item/paper"}]},{"n":"Equipment: Mage and Tank","items":[{"id":"BALLOON_SNAKE","n":"Balloon Snake","t":"PICK","w":"Necklace for left-click Mage instead of Bone Necklace.","r":"","i":"item/paper"},{"id":"IMPLOSION_BELT","n":"Implosion Belt","t":"PICK","w":"Belt for right-click Mage instead of Adaptive Belt.","r":"","i":"item/paper"},{"id":"VANQUISHED_GHAST_CLOAK","n":"Vanquished Ghast Cloak","t":"PICK","w":"Cloak for the Tank survival set.","r":"","i":"item/paper"},{"id":"SOULWEAVER_GLOVES","n":"Soulweaver Gloves","t":"BEST","w":"Gloves for every class.","r":"","i":"item/paper"}]},{"n":"Early equipment","items":[{"id":"ENDER_NECKLACE","n":"Ender Necklace","t":"EARLY","w":"Ender set needs Combat 12. Used on the first floors.","r":"","i":"item/paper"},{"id":"ENDER_CLOAK","n":"Ender Cloak","t":"EARLY","w":"Part of the Ender set.","r":"","i":"item/paper"},{"id":"ENDER_BELT","n":"Ender Belt","t":"EARLY","w":"Part of the Ender set.","r":"","i":"item/paper"},{"id":"ENDER_GAUNTLET","n":"Ender Gauntlet","t":"EARLY","w":"Part of the Ender set.","r":"","i":"item/paper"}]},{"n":"Mid-game weapons","items":[{"id":"LIVID_DAGGER","n":"Livid Dagger","t":"MID","w":"High crit and attack speed, easy to get.","r":"","i":"item/iron_sword"},{"id":"FELTHORN_REAPER","n":"Felthorn Reaper","t":"MID","w":"Good mid-game weapon.","r":"","i":"item/iron_sword"},{"id":"BAT_WAND","n":"Spirit Sceptre","t":"MID","w":"Mid-game Mage choice.","r":"","i":"item/paper"},{"id":"GIANTS_SWORD","n":"Giant's Sword","t":"LATER","w":"Later step on the way to endgame.","r":"","i":"item/iron_sword"}]}]},{"k":"combat","n":"Combat and Kuudra","blurb":"General fighting and Kuudra. Slayers have their own tabs.","groups":[{"n":"Weapons","items":[{"id":"HYPERION","n":"Hyperion","t":"BEST","w":"AoE clear and survival.","r":"","i":"item/iron_sword"},{"id":"TERMINATOR","n":"Terminator","t":"BEST","w":"Ranged damage. Pairs with Hyperion.","r":"","i":"item/bow"}]},{"n":"Armor","items":[{"id":"CRIMSON_CHESTPLATE","n":"Crimson Armor","t":"BEST","w":"Best Kuudra set. Can be upgraded indefinitely.","r":"","i":"item/leather_chestplate"},{"id":"MOLTEN_BELT","n":"Molten set","t":"BUDGET","w":"Budget Kuudra option.","r":"","i":"item/paper"}]},{"n":"Equipment","items":[{"id":"RIFT_NECKLACE_OUTSIDE","n":"Rift Necklace","t":"BEST","w":"Best general combat necklace.","r":"","i":"item/paper"},{"id":"DAVIDS_CLOAK","n":"David's Cloak","t":"BEST","w":"Best general combat cloak.","r":"","i":"item/paper"},{"id":"MOLTEN_BELT","n":"Molten Belt","t":"BUDGET","w":"Cheaper belt. The Primordial Belt is better if you have it.","r":"","i":"item/paper"},{"id":"MANTICORE_CLAW","n":"Manticore Claw","t":"BEST","w":"Best all-round gloves. Needs a good pet like Golden Dragon to get its bonus.","r":"","i":"item/paper"},{"id":"SHRIVELED_BRACELET","n":"Shriveled Bracelet","t":"BUDGET","w":"Cheap alternative to Manticore Claw.","r":"","i":"item/paper"},{"id":"SOULWEAVER_GLOVES","n":"Soulweaver Gloves","t":"BUDGET","w":"Another cheap alternative.","r":"","i":"item/paper"}]},{"n":"Pets","items":[{"id":"GOLDEN_DRAGON;4","n":"Golden Dragon","t":"BEST","w":"Top general combat pet: lots of Strength and Magic Find.","r":"LEGENDARY","i":"h2e9f9b1fc014166cb46a093e5349b2bf6edd201b680d62e48dbf3af9b0459116"},{"id":"TIGER;4","n":"Tiger","t":"PICK","w":"Another strong combat and slayer pet.","r":"LEGENDARY","i":"hfc42638744922b5fcf62cd9bf27eeab91b2e72d6c70e86cc5aa3883993e9d84"},{"id":"LION;4","n":"Lion","t":"BUDGET","w":"Budget combat alternative.","r":"LEGENDARY","i":"h38ff473bd52b4db2c06f1ac87fe1367bce7574fac330ffac7956229f82efba1"},{"id":"ANKYLOSAURUS;4","n":"Ankylosaurus","t":"PICK","w":"Also good for general combat.","r":"LEGENDARY","i":"hc1aa836b9096c417903299a6c5ab41738c19648ac439fed4bcbe6c32605338dc"}]}]},{"k":"zombie","n":"Revenant (Zombie)","blurb":"Revenant Horror and the Atoned Horror at Tier V.","groups":[{"n":"Tier I to III","items":[{"id":"UNDEAD_SWORD","n":"Undead Sword","t":"EARLY","w":"Tier I weapon.","r":"","i":"item/iron_sword"},{"id":"REVENANT_SWORD","n":"Revenant Falchion","t":"MID","w":"Upgrade of the Undead Sword. Strong against undead.","r":"","i":"item/diamond_sword"},{"id":"STRONG_DRAGON_CHESTPLATE","n":"Strong Dragon Armor","t":"MID","w":"Armor for Tier III.","r":"","i":"item/leather_chestplate"},{"id":"GHOUL;4","n":"Ghoul Pet","t":"BEST","w":"Best for spawning the boss.","r":"LEGENDARY","i":"h1e1109bbd1f82c182363ed53b624b688924447f9f68b929674ad37f3cef762a8"}]},{"n":"Tier IV","items":[{"id":"REAPER_SWORD","n":"Reaper Falchion","t":"PICK","w":"Weapon for Tier IV.","r":"","i":"item/diamond_sword"},{"id":"ZOMBIE_SWORD","n":"Zombie Sword","t":"PICK","w":"Healing weapon, listed for Tier IV.","r":"","i":"item/iron_sword"},{"id":"SHADOW_ASSASSIN_CHESTPLATE","n":"Shadow Assassin Armor","t":"PICK","w":"Armor for Tier IV.","r":"","i":"item/leather_chestplate"},{"id":"WAND_OF_ATONEMENT","n":"Wand of Atonement","t":"SLOT","w":"Healing wand.","r":"","i":"item/stick"},{"id":"LION;4","n":"Lion Pet","t":"BEST","w":"Recommended pet for Tier IV.","r":"LEGENDARY","i":"h38ff473bd52b4db2c06f1ac87fe1367bce7574fac330ffac7956229f82efba1"}]},{"n":"Tier V (Atoned Horror)","items":[{"id":"AXE_OF_THE_SHREDDED","n":"Axe of the Shredded","t":"BEST","w":"The most useful Tier V weapon. Needs Floor VI and Master Floor VII for the others.","r":"","i":"item/diamond_sword"},{"id":"GIANTS_SWORD","n":"Giant's Sword","t":"PICK","w":"Alternative Tier V weapon.","r":"","i":"item/iron_sword"},{"id":"DARK_CLAYMORE","n":"Dark Claymore","t":"PICK","w":"Alternative Tier V weapon.","r":"","i":"item/stone_sword"},{"id":"INFERNAL_CRIMSON_CHESTPLATE","n":"Infernal Crimson Armor","t":"BEST","w":"Best armor listed for Tier V.","r":"","i":"item/leather_chestplate"},{"id":"POWER_WITHER_CHESTPLATE","n":"Necron's Armor","t":"PICK","w":"Also used with a Reaper or Warden helmet.","r":"","i":"item/leather_chestplate"},{"id":"REAPER_CHESTPLATE","n":"Reaper Armor","t":"PICK","w":"Revenant armor upgrade, unlocked at Zombie Slayer 7.","r":"","i":"item/leather_chestplate"},{"id":"REAPER_MASK","n":"Reaper Mask","t":"SLOT","w":"Helmet, Zombie Slayer 7.","r":"","i":"h1fc0184473fe882d2895ce7cbc8197bd40ff70bf10d3745de97b6c2a9c5fc78f"},{"id":"WARDEN_HELMET","n":"Warden Helmet","t":"SLOT","w":"Helmet, Zombie Slayer 8. Best damage helmet.","r":"","i":"he5eb0bd85aaddf0d29ed082eac03fcade43d0ee803b0e8162add28a6379fb54e"},{"id":"PRIMORDIAL_HELMET","n":"Primordial Helmet","t":"SLOT","w":"Generically strong helmet.","r":"","i":"h307cefa20028878ef529d6b9208d2812010d086f961b964c328f09b3f6573d6"}]},{"n":"Pets","items":[{"id":"GHOUL;4","n":"Ghoul","t":"BEST","w":"Best while spawning.","r":"LEGENDARY","i":"h1e1109bbd1f82c182363ed53b624b688924447f9f68b929674ad37f3cef762a8"},{"id":"LION;4","n":"Lion","t":"PICK","w":"Recommended for Tier IV and V.","r":"LEGENDARY","i":"h38ff473bd52b4db2c06f1ac87fe1367bce7574fac330ffac7956229f82efba1"},{"id":"ANKYLOSAURUS;4","n":"Ankylosaurus","t":"PICK","w":"Listed for Tier V.","r":"LEGENDARY","i":"hc1aa836b9096c417903299a6c5ab41738c19648ac439fed4bcbe6c32605338dc"},{"id":"GOLDEN_DRAGON;4","n":"Golden Dragon","t":"PICK","w":"Listed for Tier V.","r":"LEGENDARY","i":"h2e9f9b1fc014166cb46a093e5349b2bf6edd201b680d62e48dbf3af9b0459116"}]}]},{"k":"spider","n":"Tarantula (Spider)","blurb":"Tarantula Broodfather and the Primordial Broodfather. Reliable sources are thin for this one.","groups":[{"n":"Weapons","items":[{"id":"SPIDER_SWORD","n":"Spider Sword","t":"EARLY","w":"Extra damage against spiders. Tier I.","r":"","i":"item/iron_sword"},{"id":"SCORPION_FOIL","n":"Scorpion Foil","t":"PICK","w":"Spider slayer weapon.","r":"","i":"item/wooden_sword"}]},{"n":"Armor","items":[{"id":"TARANTULA_CHESTPLATE","n":"Tarantula Armor","t":"BEST","w":"Defense against spiders grows with kills. Wiki advises about 10,000 kills for Tier IV.","r":"","i":"item/leather_chestplate"},{"id":"PRIMORDIAL_CHESTPLATE","n":"Primordial Armor","t":"ENDGAME","w":"Upgrade of the Tarantula armor.","r":"","i":"item/leather_chestplate"},{"id":"SPIDER_HAT","n":"Spider Hat","t":"BUDGET","w":"With a Radiant Power Orb from Tier III up, as an alternative to Tarantula Armor.","r":"","i":"h9d83d0494939dba5f27a1dcba7031d5feff44d6efe8d8623e12052470d0a6674"},{"id":"TARANTULA_HELMET","n":"Tarantula Helmet","t":"SLOT","w":"Popular helmet to pair with other armor sets.","r":"","i":"item/leather_helmet"},{"id":"PRIMORDIAL_HELMET","n":"Primordial Helmet","t":"SLOT","w":"Popular helmet to pair with other armor sets.","r":"","i":"h307cefa20028878ef529d6b9208d2812010d086f961b964c328f09b3f6573d6"}]},{"n":"Equipment and extras","items":[{"id":"SHRIVELED_BRACELET","n":"Shriveled Bracelet","t":"BEST","w":"Gloves slot for the Tarantula slayer.","r":"","i":"item/paper"},{"id":"TARANTULA_TALISMAN","n":"Tarantula Talisman","t":"EARLY","w":"Recommended after the Broodmother.","r":"","i":"h2f0f123f10c9a19665d5561792d2c9aea067418a0f92dc20490dade70ed38cb1"}]}]},{"k":"wolf","n":"Sven (Wolf)","blurb":"Sven Packmaster.","groups":[{"n":"Weapons","items":[{"id":"SHAMAN_SWORD","n":"Shaman Sword","t":"MID","w":"Unlocked at Wolf Slayer 3.","r":"","i":"item/iron_sword"},{"id":"POOCH_SWORD","n":"Pooch Sword","t":"BEST","w":"The main wolf weapon. Wolf Slayer 6.","r":"","i":"item/golden_sword"}]},{"n":"Armor","items":[{"id":"MASTIFF_CHESTPLATE","n":"Mastiff Armor","t":"BEST","w":"Wolf set. Wolf Slayer 4. Wiki lists it for Tier IV.","r":"","i":"item/golden_chestplate"},{"id":"SHADOW_ASSASSIN_CHESTPLATE","n":"Shadow Assassin Armor","t":"PICK","w":"With your best melee helmet.","r":"","i":"item/leather_chestplate"},{"id":"POWER_WITHER_CHESTPLATE","n":"Necron's Armor","t":"PICK","w":"With your best melee helmet.","r":"","i":"item/leather_chestplate"},{"id":"REAPER_MASK","n":"Reaper Mask","t":"SLOT","w":"Helmet at Zombie Slayer 7.","r":"","i":"h1fc0184473fe882d2895ce7cbc8197bd40ff70bf10d3745de97b6c2a9c5fc78f"},{"id":"WARDEN_HELMET","n":"Warden Helmet","t":"SLOT","w":"Helmet at Zombie Slayer 8.","r":"","i":"he5eb0bd85aaddf0d29ed082eac03fcade43d0ee803b0e8162add28a6379fb54e"}]},{"n":"Extras","items":[{"id":"WOLF_RING","n":"Wolf Ring","t":"PICK","w":"Reduces animal damage by 10%.","r":"","i":"item/paper"},{"id":"RED_CLAW_ARTIFACT","n":"Red Claw Artifact","t":"PICK","w":"Crit damage accessory line.","r":"","i":"hcaf59b8aa0f83546ef0d178ccf87e7ed88cf7858caae79b3633cbd75b650525f"},{"id":"WAND_OF_ATONEMENT","n":"Wand of Atonement","t":"SLOT","w":"Healing. Pair with a Mana Flux, Overflux or Plasmaflux orb.","r":"","i":"item/stick"},{"id":"WOLF;4","n":"Wolf Pet","t":"EARLY","w":"Legendary Wolf gives Combat Wisdom at Tier I.","r":"LEGENDARY","i":"h81483105ab8c33f04c97c7493c9871c8a51cc49df6d9b5e23b26652094bf3030"}]}]},{"k":"ender","n":"Voidgloom (Enderman)","blurb":"Voidgloom Seraph. Gear by tier.","groups":[{"n":"Tier I","items":[{"id":"STRONG_DRAGON_CHESTPLATE","n":"Strong Dragon Armor","t":"EARLY","w":"Armor for Tier I.","r":"","i":"item/leather_chestplate"},{"id":"ASPECT_OF_THE_DRAGON","n":"Aspect of the Dragons","t":"EARLY","w":"Weapon.","r":"","i":"item/diamond_sword"},{"id":"ENDER_NECKLACE","n":"Ender equipment","t":"EARLY","w":"Full Ender set.","r":"","i":"item/paper"},{"id":"TIGER;4","n":"Tiger Pet","t":"PET","w":"Or an Uncommon Griffin.","r":"LEGENDARY","i":"hfc42638744922b5fcf62cd9bf27eeab91b2e72d6c70e86cc5aa3883993e9d84"}]},{"n":"Tier II","items":[{"id":"POWER_WITHER_CHESTPLATE","n":"Necron's Armor","t":"MID","w":"3 of 4 pieces plus a Tarantula Helmet.","r":"","i":"item/leather_chestplate"},{"id":"FINAL_DESTINATION_CHESTPLATE","n":"Final Destination Armor","t":"PICK","w":"Full set if you have Enderman Slayer 4.","r":"","i":"item/leather_chestplate"},{"id":"VOIDEDGE_KATANA","n":"Voidedge Katana","t":"BEST","w":"Weapon.","r":"","i":"item/blaze_rod"},{"id":"BABY_YETI;4","n":"Baby Yeti Pet","t":"PET","w":"Epic at least.","r":"LEGENDARY","i":"hef9f6a57d8f686fedd5185d178550913f48f91b57c9162d70d368b1fd9fe2b52"},{"id":"ENDERMAN;4","n":"Enderman Pet","t":"PET","w":"Epic at least.","r":"LEGENDARY","i":"h9f31c9b5a2bfe7443645b4e7e8ea408b04d554a9200b00afd574ce924b555ecb"}]},{"n":"Tier III","items":[{"id":"FINAL_DESTINATION_CHESTPLATE","n":"Final Destination Armor","t":"BEST","w":"Full set, about 5,000 to 10,000 kills.","r":"","i":"item/leather_chestplate"},{"id":"MOLTEN_CLOAK","n":"Molten equipment","t":"BEST","w":"Full Molten set.","r":"","i":"item/paper"},{"id":"VORPAL_KATANA","n":"Vorpal Katana","t":"BEST","w":"Or the Voidedge Katana if your magic power is higher.","r":"","i":"item/blaze_rod"},{"id":"BABY_YETI;4","n":"Baby Yeti Pet","t":"PET","w":"Legendary.","r":"LEGENDARY","i":"hef9f6a57d8f686fedd5185d178550913f48f91b57c9162d70d368b1fd9fe2b52"},{"id":"ENDERMAN;4","n":"Enderman Pet","t":"PET","w":"Legendary.","r":"LEGENDARY","i":"h9f31c9b5a2bfe7443645b4e7e8ea408b04d554a9200b00afd574ce924b555ecb"}]},{"n":"Tier IV","items":[{"id":"FINAL_DESTINATION_CHESTPLATE","n":"Final Destination Armor","t":"BEST","w":"Full set at about 25,000 kills.","r":"","i":"item/leather_chestplate"},{"id":"ATOMSPLIT_KATANA","n":"Atomsplit Katana","t":"ENDGAME","w":"Tier IV weapon.","r":"","i":"item/blaze_rod"},{"id":"ENDER_DRAGON;4","n":"Ender Dragon Pet","t":"PET","w":"Legendary.","r":"LEGENDARY","i":"haec3ff563290b13ff3bcc36898af7eaa988b6cc18dc254147f58374afe9b21b9"},{"id":"BABY_YETI;4","n":"Baby Yeti Pet","t":"PET","w":"Legendary.","r":"LEGENDARY","i":"hef9f6a57d8f686fedd5185d178550913f48f91b57c9162d70d368b1fd9fe2b52"},{"id":"ENDERMAN;4","n":"Enderman Pet","t":"PET","w":"Legendary or Mythic.","r":"LEGENDARY","i":"h9f31c9b5a2bfe7443645b4e7e8ea408b04d554a9200b00afd574ce924b555ecb"}]},{"n":"Also listed by the wiki","items":[{"id":"HYPER_CLEAVER","n":"Hyper Cleaver","t":"MID","w":"Needs Floor 3 done.","r":"","i":"item/golden_sword"},{"id":"POOCH_SWORD","n":"Pooch Sword","t":"MID","w":"Paired with Mastiff Armor.","r":"","i":"item/golden_sword"},{"id":"SUPERIOR_DRAGON_CHESTPLATE","n":"Superior Dragon Armor","t":"MID","w":"Tier I armor.","r":"","i":"item/leather_chestplate"}]}]},{"k":"blaze","n":"Inferno (Blaze)","blurb":"Inferno Demonlord. This comes from an older community guide, so check it against your own setup.","groups":[{"n":"Tier I and II","items":[{"id":"LIVID_DAGGER","n":"Livid Dagger","t":"EARLY","w":"Tier I sword.","r":"","i":"item/iron_sword"},{"id":"SHADOW_ASSASSIN_CHESTPLATE","n":"Shadow Assassin Armor","t":"EARLY","w":"Or full Superior Dragon, Tier I.","r":"","i":"item/leather_chestplate"},{"id":"FIREDUST_DAGGER","n":"Firedust Dagger","t":"MID","w":"Tier II sword.","r":"","i":"item/stone_sword"},{"id":"CRIMSON_CHESTPLATE","n":"Hot Crimson Armor","t":"MID","w":"Full set for Tier II.","r":"","i":"item/leather_chestplate"},{"id":"LION;4","n":"Lion Pet","t":"PET","w":"Rare for Tier I, Epic for Tier II.","r":"LEGENDARY","i":"h38ff473bd52b4db2c06f1ac87fe1367bce7574fac330ffac7956229f82efba1"},{"id":"TIGER;4","n":"Tiger Pet","t":"PET","w":"Epic for Tier II.","r":"LEGENDARY","i":"hfc42638744922b5fcf62cd9bf27eeab91b2e72d6c70e86cc5aa3883993e9d84"}]},{"n":"Tier III and IV","items":[{"id":"BURNING_CRIMSON_CHESTPLATE","n":"Burning Crimson Armor","t":"BEST","w":"Full Hot Crimson at Tier III, 3 of 4 pieces of Burning Crimson at Tier IV.","r":"","i":"item/leather_chestplate"},{"id":"HEARTFIRE_DAGGER","n":"Heartfire Dagger line","t":"BEST","w":"Kindlebane and Mawdredge Daggers are the listed swords.","r":"","i":"item/stone_sword"},{"id":"GRIFFIN;4","n":"Griffin Pet","t":"PET","w":"Legendary, recommended at Tier III.","r":"LEGENDARY","i":"h4c27e3cb52a64968e60c861ef1ab84e0a0cb5f07be103ac78da67761731f00c8"}]},{"n":"Equipment","items":[{"id":"DEMONLORD_GAUNTLET","n":"Demonslayer Gauntlet","t":"BEST","w":"Use this instead of the Manticore Claw on Blaze.","r":"","i":"item/paper"},{"id":"MOLTEN_BELT","n":"Molten Belt","t":"BUDGET","w":"Cheap belt option.","r":"","i":"item/paper"}]}]},{"k":"vampire","n":"Bloodfiend (Vampire)","blurb":"Riftstalker Bloodfiend in the Rift.","groups":[{"n":"Weapons","items":[{"id":"SILVER_LACED_KARAMBIT","n":"Silver-Laced Karambit","t":"MID","w":"From Tier II.","r":"","i":"item/iron_sword"},{"id":"STEAK_STAKE","n":"Steak Stake","t":"MID","w":"Listed as useful for higher tiers.","r":"","i":"item/cooked_mutton"}]},{"n":"Armor","items":[{"id":"LEGGINGS_OF_THE_PACK","n":"Leggings of the Pack","t":"EARLY","w":"Before Tier I.","r":"","i":"item/iron_leggings"},{"id":"LEGGINGS_OF_THE_COVEN","n":"Leggings of the Coven","t":"PICK","w":"Useful for Tier IV, important for Tier V.","r":"","i":"item/leather_leggings"},{"id":"LIVELY_SEPULTURE_CHESTPLATE","n":"Lively Sepulture Chestplate","t":"BEST","w":"Tier V chestplate.","r":"","i":"item/chainmail_chestplate"}]},{"n":"Pets and extras","items":[{"id":"FRACTURED_MONTEZUMA_SOUL;3","n":"Montezuma Pet","t":"PET","w":"Can be assembled in the Rift. Epic gives Mana Regen.","r":"","i":"hdf656c06e8a5cb4692564ee21748bddec9d785d1834284aaa1439601bba47d6b"}]}]},{"k":"farming","n":"Farming","blurb":"Garden crops and pests.","groups":[{"n":"Armor","items":[{"id":"HELIANTHUS_CHESTPLATE","n":"Helianthus Armor","t":"BEST","w":"Combines the bonuses of Tater, Cropie, Squash and Fermento. Needs Farming 50.","r":"","i":"item/iron_chestplate"},{"id":"FERMENTO_CHESTPLATE","n":"Fermento Armor","t":"PICK","w":"The step before Helianthus. Needs Farming 40.","r":"","i":"item/leather_chestplate"},{"id":"RANCHERS_BOOTS","n":"Rancher's Boots","t":"SLOT","w":"Sets your speed for farming.","r":"","i":"item/leather_boots"}]},{"n":"Equipment","items":[{"id":"LOTUS_NECKLACE","n":"Lotus Necklace","t":"EARLY","w":"Early farming equipment.","r":"","i":"item/paper"},{"id":"PESTHUNTERS_NECKLACE","n":"Pesthunter's Necklace","t":"BEST","w":"Most farmers use the Pesthunter set.","r":"","i":"item/paper"},{"id":"PESTHUNTERS_CLOAK","n":"Pesthunter's Cloak","t":"BEST","w":"Part of the Pesthunter set.","r":"","i":"item/paper"},{"id":"PESTHUNTERS_BELT","n":"Pesthunter's Belt","t":"BEST","w":"Part of the Pesthunter set.","r":"","i":"item/paper"},{"id":"PESTHUNTERS_GLOVES","n":"Pesthunter's Gloves","t":"BEST","w":"Part of the Pesthunter set.","r":"","i":"item/paper"}]},{"n":"Tools","items":[{"id":"MELON_DICER_3","n":"Melon Dicer Mk. III","t":"PICK","w":"Top tool for melons.","r":"","i":"item/golden_axe"},{"id":"PUMPKIN_DICER_3","n":"Pumpkin Dicer Mk. III","t":"PICK","w":"Top tool for pumpkins.","r":"","i":"item/golden_axe"}]},{"n":"Pets","items":[{"id":"ELEPHANT;4","n":"Elephant","t":"BEST","w":"Best farming pet for crops.","r":"LEGENDARY","i":"h4ef8efea450632d2753a38a23a4f1502a8a685f6e99bf69205ec04420fd64f6"},{"id":"RABBIT;4","n":"Rabbit","t":"BUDGET","w":"Budget farming pet.","r":"LEGENDARY","i":"h63438555e899bd9a051a95dbea49eb2ecfa52a69dbba8998f3673819e277fdf5"},{"id":"MOOSHROOM_COW;4","n":"Mooshroom Cow","t":"PICK","w":"Best for mushroom farming.","r":"LEGENDARY","i":"h47f1bc3fa91cd86cf4ba7745586d67207b58e7cf27bdf7a717780843785bf9b5"},{"id":"HEDGEHOG;4","n":"Hedgehog","t":"PICK","w":"Best for pest farming.","r":"LEGENDARY","i":"h5f5e835c116e8e200e2e06aa593cab8f1a9f8c40e7f005a9c76f12e24f4c6370"}]}]},{"k":"mining","n":"Mining","blurb":"Dwarven Mines, Crystal Hollows and Glacite Mineshafts.","groups":[{"n":"Gear","items":[{"id":"DIVAN_DRILL","n":"Divan's Drill","t":"BEST","w":"The endgame goal for mining.","r":"","i":"item/diamond_pickaxe"},{"id":"DIVAN_CHESTPLATE","n":"Armor of Divan","t":"BEST","w":"Best mining armor set.","r":"","i":"item/golden_chestplate"},{"id":"GEMSTONE_GAUNTLET","n":"Gemstone Gauntlet","t":"PICK","w":"Ties for the most gemstone slots.","r":"","i":"h7bf01c198f6e16965e230235cd22a5a9f4a40e40941234478948ff9a56e51775"}]},{"n":"Equipment path","items":[{"id":"MITHRIL_NECKLACE","n":"Mithril Equipment","t":"EARLY","w":"First step of the mining line.","r":"","i":"item/paper"},{"id":"TITANIUM_NECKLACE","n":"Titanium Equipment","t":"MID","w":"Second step.","r":"","i":"item/paper"},{"id":"DIVAN_PENDANT","n":"Divan's Pendant","t":"BEST","w":"Final step, after the Gemstone equipment.","r":"","i":"item/paper"}]},{"n":"Pets","items":[{"id":"BAL;4","n":"Bal","t":"BEST","w":"Best in Crystal Hollows.","r":"LEGENDARY","i":"hc469ba2047122e0a2de3c7437ad3dd5d31f1ac2d27abde9f8841e1d92a8c5b75"},{"id":"GLACITE_GOLEM;4","n":"Glacite Golem","t":"BEST","w":"Best in Glacite Mineshafts.","r":"LEGENDARY","i":"haf132a6593876d3c377d503fd66eca3fb938743251f7b16a9870c60b7388c8a3"},{"id":"SCATHA;4","n":"Scatha","t":"PICK","w":"Works well for gemstone mining.","r":"LEGENDARY","i":"hdf03ad96092f3f789902436709cdf69de6b727c121b3c2daef9ffa1ccaed186c"},{"id":"MOLE;4","n":"Mole","t":"PICK","w":"Another widely used mining pet.","r":"LEGENDARY","i":"h727baaafc09978d4bda73e16afdde85ec13b0f95ad989524c5fcaa717cf06b4a"}]}]},{"k":"fishing","n":"Fishing","blurb":"Sea creatures and fishing speed.","groups":[{"n":"Armor","items":[{"id":"THUNDER_CHESTPLATE","n":"Thunder Armor","t":"PICK","w":"A fishing set worth putting Submerged on.","r":"","i":"item/leather_chestplate"},{"id":"SHARK_SCALE_CHESTPLATE","n":"Shark Scale Armor","t":"PICK","w":"Common fishing armor.","r":"","i":"item/leather_chestplate"}]},{"n":"Equipment: necklace line","items":[{"id":"ANGLER_NECKLACE","n":"Angler Necklace","t":"EARLY","w":"Start here.","r":"","i":"item/paper"},{"id":"BACKWATER_NECKLACE","n":"Backwater Necklace","t":"MID","w":"Next step. Needs Fishing 5.","r":"","i":"item/paper"},{"id":"THUNDERBOLT_NECKLACE","n":"Thunderbolt Necklace","t":"PICK","w":"After Backwater.","r":"","i":"item/paper"},{"id":"MAGMA_NECKLACE","n":"Magma Necklace","t":"BEST","w":"Last step in the line.","r":"","i":"item/paper"}]},{"n":"Equipment: cloak, belt, gloves","items":[{"id":"ICHTHYIC_CLOAK","n":"Ichthyic set","t":"EARLY","w":"Cloak, belt and gloves. First step.","r":"","i":"item/paper"},{"id":"FINWAVE_CLOAK","n":"Finwave set","t":"MID","w":"Second step.","r":"","i":"item/paper"},{"id":"GILLSPLASH_CLOAK","n":"Gillsplash set","t":"BEST","w":"Last step.","r":"","i":"item/paper"},{"id":"BACKWATER_GLOVES","n":"Backwater Gloves","t":"BUDGET","w":"Uncommon, but listed as surprisingly strong early.","r":"","i":"item/paper"}]},{"n":"Pets","items":[{"id":"SQUID;4","n":"Squid","t":"BEST","w":"Best for levelling Fishing.","r":"LEGENDARY","i":"h01433be242366af126da434b8735df1eb5b3cb2cede39145974e9c483607bac"},{"id":"FLYING_FISH;4","n":"Flying Fish","t":"PICK","w":"Best for fishing speed.","r":"LEGENDARY","i":"hb8b1bc70136d620a822d08dfc2b04abe927e1c432b256139624b00c7bf4d3c1e"},{"id":"DOLPHIN;4","n":"Dolphin","t":"BUDGET","w":"Budget sea creature pet.","r":"LEGENDARY","i":"h1415d2c543e34bb88ede94d79b9427691fc9be72daad8831a9ef297180546e18"},{"id":"BABY_YETI;4","n":"Baby Yeti","t":"EVENT","w":"Winter fishing.","r":"LEGENDARY","i":"hef9f6a57d8f686fedd5185d178550913f48f91b57c9162d70d368b1fd9fe2b52"}]}]},{"k":"foraging","n":"Foraging","blurb":"Trees and the Galatea.","groups":[{"n":"Pets","items":[{"id":"MONKEY;4","n":"Monkey","t":"BEST","w":"Reduces axe cooldowns.","r":"LEGENDARY","i":"h96e1836c73af42cf3c299fcb56d7342bf305f720be3c8cce2a0fae199794207a"},{"id":"OCELOT;4","n":"Ocelot","t":"PICK","w":"Good for foraging wisdom.","r":"LEGENDARY","i":"h5657cd5c2989ff97570fec4ddcdc6926a68a3393250c1be1f0b114a1db1"}]}]}];
+let metaCat='all';
+const MTAG={BEST:['#34d399','BEST'],ENDGAME:['#a78bfa','ENDGAME'],BUDGET:['#fbbf24','BUDGET'],PICK:['#38bdf8','GOOD PICK'],MID:['#94a3b8','MID-GAME'],LATER:['#94a3b8','LATER'],PET:['#f472b6','PET'],SLOT:['#64748b','SLOT IN'],EVENT:['#22d3ee','EVENT'],EARLY:['#a3e635','EARLY']};
+function iconPath(p,size){
+  if(!p) return '';
+  if(p[0]==='h'){
+    const u='https://textures.minecraft.net/texture/'+p.slice(1),k=size/8;
+    return `<span class="ico head" style="width:${size}px;height:${size}px;background-image:url(${u}),url(${u});background-size:${64*k}px auto;background-position:${-40*k}px ${-8*k}px,${-8*k}px ${-8*k}px"></span>`;
+  }
+  return `<img class="ico" width="${size}" height="${size}" src="${TEXBASE+p}.png" alt="" loading="lazy" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="mfb" style="display:none">?</span>`;
+}
+function renderMeta(S){
+  const pills=$('meta-pills');
+  pills.innerHTML=[['all','All']].concat(META.map(c=>[c.k,c.n])).map(([k,n])=>`<button type="button" role="tab" data-mc="${k}" aria-selected="${metaCat===k}">${esc(n)}</button>`).join('');
+  const cats=metaCat==='all'?META:META.filter(c=>c.k===metaCat);
+  let h='';
+  for(const c of cats){
+    h+=`<section class="meta-cat"><h3>${esc(c.n)}</h3><p>${esc(c.blurb)}</p>`;
+    for(const g of c.groups){
+      h+=`<div class="meta-grp"><h4>${esc(g.n)}</h4><div class="meta-grid">`;
+      for(const it of g.items){
+        const tg=MTAG[it.t]||MTAG.PICK;
+        h+=`<div class="mcard" style="--tc:${tg[0]}"><div class="mtile">${iconPath(it.i,48)||'<span class="mfb">?</span>'}</div><div class="mbody"><div class="mname">${esc(it.n)}</div><div class="mtags"><span class="mtag">${tg[1]}</span>${it.r?'<span class="mtag rar">'+esc(it.r)+'</span>':''}</div><div class="mwhy">${esc(it.w)}</div></div></div>`;
+      }
+      h+='</div></div>';
+    }
+    h+='</section>';
+  }
+  $('t-meta').innerHTML=h;
+}
+RENDER.meta=renderMeta;
+document.addEventListener('click',e=>{const mc=e.target.closest&&e.target.closest('[data-mc]');if(mc){metaCat=mc.dataset.mc;renderAll()}});
+
 /* tabs, sorting, events */
 function setTab(t){
   const was=tab;tab=t;
@@ -14929,11 +15051,15 @@ document.addEventListener('click',e=>{
   const tb=e.target.closest('.tab');if(tb){setTab(tb.dataset.tab);return}
   const sb=e.target.closest('.star');if(sb){toggleWatch(sb.dataset);return}
   const go=e.target.closest('[data-go]');if(go){const [t,...r]=go.dataset.go.split('|');setTab(t);if(open[t]) open[t].add(r.join('|'));renderAll();return}
+  const fh=e.target.closest('#filters h2');if(fh){$('filters').classList.toggle('fopen');return}
+  const sh=e.target.closest('#setpanel h2');if(sh){$('setpanel').classList.toggle('fopen');return}
+  const md=e.target.closest('[data-md]');if(md){sorts[md.dataset.md].d*=-1;renderAll();return}
   const th=e.target.closest('th[data-k]');
   if(th){const s=sorts[th.dataset.t];const k=th.dataset.k;if(s.k===k) s.d*=-1;else{s.k=k;s.d=(k==='name'||k==='type'||k==='tabLabel'||k==='tba'||k==='payback'||k==='upg'||k==='req'||k==='form'||k==='npc'||k==='top')?1:-1}renderAll();return}
   const tr=e.target.closest('tr.row[data-id]');
   if(tr){const set=open[tab],id=tr.dataset.id;if(set){set.has(id)?set.delete(id):set.add(id);renderAll()}}
 });
+document.addEventListener('change',e=>{const ms=e.target.closest&&e.target.closest('select[data-ms]');if(ms){const s=sorts[ms.dataset.ms],k=ms.value;s.k=k;s.d=(k==='name'||k==='type'||k==='tabLabel'||k==='tba'||k==='payback'||k==='upg'||k==='req'||k==='form'||k==='npc'||k==='top')?1:-1;renderAll()}});
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'&&e.key!==' ') return;
   const t=e.target.closest&&e.target.closest('th[data-k],tr.row[data-id]');
