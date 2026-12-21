@@ -137,6 +137,38 @@ tr:last-child td{border-bottom:0}
 .chip.best{background:#14532d;color:#86efac;border:1px solid #22c55e}.chip.cap{background:#422006;color:#fdba74;border:1px solid #f97316}.chip.miss{background:#450a0a;color:#fca5a5;border:1px solid #ef4444}
 .tiercell{display:inline-block;min-width:44px;padding:2px 10px;border-radius:8px;font:700 15px var(--mono);text-align:center;color:#0b1118}
 .mtbl tr.cur td{background:rgba(250,204,21,.10)}.mtbl tr.bestrow td{background:rgba(34,197,94,.10)}.mtbl tr.cur td:first-child{box-shadow:inset 3px 0 #facc15}
+
+.evhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:8px 0 16px}
+.evh2{margin:0 0 4px;font:700 24px var(--head);letter-spacing:-.01em;color:var(--ink)}
+.evsub{margin:0;max-width:640px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.evtools{display:flex;align-items:center;gap:10px}.evstat{font-size:12px;color:var(--muted)}
+.evhero{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.evstatc{padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.evstatc small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.evstatc strong{font-size:20px;font-weight:650;letter-spacing:-.01em;color:var(--ink)}
+.evstatc em{display:block;margin-top:4px;font-style:normal;font-size:12.5px;color:var(--muted)}
+.evyear{position:relative;height:30px;border-radius:10px;background:var(--panel);border:1px solid var(--line);overflow:hidden;margin-bottom:4px}
+.evyear i{position:absolute;top:6px;bottom:6px;border-radius:4px;background:var(--accent);opacity:.55}
+.evyear i.h{background:var(--good);opacity:.9}
+.evyear u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);text-decoration:none}
+.evlegend{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:0 2px}
+.evsec{margin:24px 0 10px;font:650 12.5px var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.evcard{padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.evcard.on{border-color:var(--good);box-shadow:0 0 0 1px var(--good) inset}
+.evtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.evcard b{font-size:15.5px;color:var(--ink)}
+.evpill{font:600 11.5px var(--body);padding:3px 10px;border-radius:99px;background:var(--bg);color:var(--muted);white-space:nowrap;border:1px solid var(--line)}
+.evcard.on .evpill{background:var(--good);color:#fff;border-color:var(--good)}
+.evcard p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.evbar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}.evbar span{display:block;height:100%;background:var(--good)}
+.evempty{padding:16px 18px;border-radius:14px;border:1px dashed var(--line);color:var(--muted);font-size:13.5px;grid-column:1/-1}
+.evmayor{padding:18px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.evmayor h4{margin:0 0 10px;font:700 20px var(--head);color:var(--ink)}.evmayor h4 span{font:500 12px var(--body);color:var(--muted);margin-left:8px}
+.perk{display:flex;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.perk b{flex:0 0 150px;color:var(--ink)}.perk span{color:var(--muted)}
+.perk.min b{color:var(--accent)}
+@media(max-width:600px){.perk{flex-direction:column;gap:2px}.perk b{flex:none}}
 .msum{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
 .msum div{padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.4}
 .msum b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a96a3;margin-bottom:2px}
@@ -304,10 +336,12 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
     <button class="tab" role="tab" id="tab-minion" aria-selected="false" aria-controls="p-minion" data-tab="minion">Minions</button>
     <button class="tab" role="tab" id="tab-farm" aria-selected="false" aria-controls="p-farm" data-tab="farm">Farming</button>
     <button class="tab" role="tab" id="tab-watch" aria-selected="false" aria-controls="p-watch" data-tab="watch">Watchlist <span id="watch-badge" class="badge" hidden></span></button>
+    <button class="tab" role="tab" id="tab-events" aria-selected="false" aria-controls="p-events" data-tab="events">Events <span id="ev-badge" class="badge" hidden></span></button>
     <button class="tab" role="tab" id="tab-meta" aria-selected="false" aria-controls="p-meta" data-tab="meta">Meta</button>
     <button class="tab" role="tab" id="tab-updates" aria-selected="false" aria-controls="p-updates" data-tab="updates">Updates <span id="upd-badge" class="badge" hidden></span></button>
   </div>
 
+  <div class="note" id="evstrip" style="margin:6px 2px 0"></div>
   <p class="note" id="hist-note" style="margin:6px 2px 0"></p>
   <section id="p-todo" role="tabpanel" aria-labelledby="tab-todo">
     <div class="tools">
@@ -443,6 +477,15 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
     </div>
     <p class="note">Profit per boss is the expected value of all drops minus the cost to start the quest. Click a row to see every drop, its chance and its value. Your kill speed decides how good a slayer is for you, so set the minutes to match yours. Quest costs and Slayer XP are from memory, so check them in game. Drops that only sell on the Auction House (runes, dyes, armor pieces) need Auction House prices: the page reads the auction listings (about 80 pages, a minute or two) and uses the cheapest Buy It Now price is used. It also loads by itself when you open the page and refreshes about every 10 minutes while the page is open. Status: <span id="ah-status">not loaded</span>. You can also type a price into any unpriced row.</p>
     <div class="scroll" id="t-slayer"></div>
+  </section>
+
+  <section id="p-events" role="tabpanel" aria-labelledby="tab-events" hidden>
+    <div class="evhead"><div><h2 class="evh2">SkyBlock calendar</h2><p class="evsub">Worked out from the game clock. Events and mayor perks change what people farm, fish and buy, which is why prices can jump or drop. The notes are general patterns, not guarantees.</p></div><div class="evtools"><span id="ev-status" class="evstat"></span><button class="btn" id="ev-reload" type="button">Refresh mayor</button></div></div>
+    <div class="evhero" id="ev-now"></div>
+    <div class="evyear" id="ev-year"></div><div class="evlegend"><span>Early Spring</span><span>Early Summer</span><span>Early Autumn</span><span>Early Winter</span><span>Year end</span></div>
+    <h3 class="evsec">Happening now</h3><div class="evgrid" id="ev-active"></div>
+    <h3 class="evsec">Coming up</h3><div class="evgrid" id="ev-next"></div>
+    <h3 class="evsec">Mayor</h3><div id="ev-mayor"></div>
   </section>
 
   <section id="p-updates" role="tabpanel" aria-labelledby="tab-updates" hidden>
@@ -14660,10 +14703,82 @@ async function loadBIN(){
   }catch(e){if(!AHT) ahStatus('not loaded yet')}
   if(tab==='slayer') renderAll();
 }
-const RENDER={craft:renderCraft,forge:renderForge,flip:renderFlip,npc:renderNpc,mob:renderMob,minion:renderMinion,slayer:renderSlayer,updates:()=>{renderUpdates()},farm:renderFarm};
+
+/* ---- SkyBlock calendar and events ---- */
+const SB_EPOCH=1560275700000,SB_DAY=1200000,SB_MONTH=31,SB_YEAR=372;
+const SB_MONTHS=['Early Spring','Spring','Late Spring','Early Summer','Summer','Late Summer','Early Autumn','Autumn','Late Autumn','Early Winter','Winter','Late Winter'];
+const dd=(m,d)=>m*SB_MONTH+d-1;
+const SB_EVENTS=[
+ {n:'Hoppity\'s Hunt',a:dd(0,1),b:dd(2,31),why:'Chocolate Rabbit items and Chocolate Factory goods are in demand and supply. Prices of rabbit related items move a lot.'},
+ {n:'Traveling Zoo',a:dd(3,1),b:dd(3,3),why:'Players trade for pets, so pet prices on the Auction House often dip while it runs.'},
+ {n:'Harvest Feast',a:dd(6,1),b:dd(8,31),why:'Four crops are in season and drop extra items, so more crops get farmed and the Bazaar price of those crops can sag.'},
+ {n:'Spooky Festival',a:dd(7,29),b:dd(7,31),why:'Mobs drop Candy and Spooky sea creatures appear. Spooky items and some fishing drops get a lot more supply.'},
+ {n:'Traveling Zoo',a:dd(9,1),b:dd(9,3),why:'Players trade for pets, so pet prices on the Auction House often dip while it runs.'},
+ {n:'Season of Jerry',a:dd(11,24),b:dd(11,26),why:'Everyone collects Gifts, so Jerry and winter themed items flood the market and their prices fall.'},
+ {n:'New Year Celebration',a:dd(11,29),b:dd(11,31),why:'The Baker hands out free Cake, so Cake related prices drop.'}
+];
+const SB_MARKS=[
+ {n:'New mayor takes office',a:dd(2,27),why:'Mayor perks change what is worth farming or fishing, so prices for the related items can shift within hours.'},
+ {n:'Election booth opens',a:dd(5,27),why:'Voting starts for the next mayor. Players sometimes buy or sell ahead of expected perks.'}
+];
+function sbNow(t){const ms=(t||Date.now())-SB_EPOCH;const day=Math.floor(ms/SB_DAY);const doy=((day%SB_YEAR)+SB_YEAR)%SB_YEAR;return{year:Math.floor(day/SB_YEAR)+1,month:Math.floor(doy/SB_MONTH),day:doy%SB_MONTH+1,doy,dayStart:SB_EPOCH+day*SB_DAY}}
+function sbOcc(ev,t){ // active/next occurrence of an event window (b may be undefined for a one-day marker)
+  const now=sbNow(t),b=ev.b==null?ev.a:ev.b,yStart=now.dayStart-now.doy*SB_DAY;
+  for(let y=-1;y<=2;y++){const st=yStart+(y*SB_YEAR+ev.a)*SB_DAY,en=yStart+(y*SB_YEAR+b+1)*SB_DAY;if(en>(t||Date.now())) return{st,en,active:st<=(t||Date.now())}}
+}
+function fmtDur(ms){ms=Math.max(0,ms);const m=Math.round(ms/60000);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?d+'d '+h+'h':h?h+'h '+mi+'m':mi+'m'}
+function sbDateStr(t){const n=sbNow(t);return SB_MONTHS[n.month]+' '+n.day+', Year '+n.year}
+function darkAuction(t){t=t||Date.now();const d=new Date(t);const nx=new Date(t);nx.setMinutes(55,0,0);if(nx.getTime()+5*60000<=t) nx.setHours(nx.getHours()+1);return{st:nx.getTime(),active:nx.getTime()<=t}}
+function evList(t){
+  t=t||Date.now();const out=[];
+  for(const e of SB_EVENTS){const o=sbOcc(e,t);out.push({n:e.n,st:o.st,en:o.en,active:o.active,why:e.why})}
+  for(const e of SB_MARKS){const o=sbOcc(e,t);out.push({n:e.n,st:o.st,en:o.en,active:o.active,why:e.why,mark:true})}
+  return out.sort((x,y)=>x.st-y.st);
+}
+let MAYOR=null,MAYOR_ERR='';
+async function loadMayor(){
+  $('ev-status').textContent='Loading the mayor...';
+  try{const r=await fetch('https://api.hypixel.net/v2/resources/skyblock/election');const j=await r.json();if(!j.success) throw new Error('no data');MAYOR=j;MAYOR_ERR=''}
+  catch(e){MAYOR_ERR='Could not load the mayor from Hypixel ('+(e&&e.message||e)+'). The calendar still works.'}
+  renderEvents();
+}
+const clean=s=>String(s||'').replace(/§./g,'').replace(/<[^>]*>/g,'');
+function renderEvents(){
+  const t=Date.now(),L=evList(t),act=L.filter(e=>e.active&&!e.mark),nxt=L.filter(e=>!e.active);
+  const da=darkAuction(t),n=sbNow(t),nextEv=nxt.find(e=>!e.mark);
+  const sc=(a,b,c)=>'<div class="evstatc"><small>'+a+'</small><strong>'+b+'</strong>'+(c?'<em>'+c+'</em>':'')+'</div>';
+  $('ev-now').innerHTML=sc('SkyBlock date',esc(SB_MONTHS[n.month]+' '+n.day),'Year '+n.year)
+    +sc('Active events',act.length?esc(act.map(e=>e.n).join(', ')):'None',act.length?'':(nextEv?'Next: '+esc(nextEv.n)+' in '+fmtDur(nextEv.st-t):''))
+    +sc('Dark Auction',da.active?'Running now':'in '+fmtDur(da.st-t),'Assumed at :55 past each hour')
+    +sc('Mayor',MAYOR&&MAYOR.mayor?esc(clean(MAYOR.mayor.name)):'...',MAYOR&&MAYOR.mayor?'':'loading');
+  // year bar
+  let yb='';for(const e of SB_EVENTS){yb+='<i title="'+esc(e.n)+'" style="left:'+(e.a/SB_YEAR*100)+'%;width:'+((e.b-e.a+1)/SB_YEAR*100)+'%"></i>'}
+  for(const e of SB_MARKS){yb+='<i class="h" title="'+esc(e.n)+'" style="left:'+(e.a/SB_YEAR*100)+'%;width:'+Math.max(.5,1/SB_YEAR*100)+'%"></i>'}
+  yb+='<u style="left:'+((n.doy+.5)/SB_YEAR*100)+'%"></u>';
+  $('ev-year').innerHTML=yb;
+  const card=e=>{const dur=e.en-e.st,pr=e.active?Math.min(100,Math.max(0,(t-e.st)/dur*100)):0;
+    return '<div class="evcard'+(e.active?' on':'')+'"><div class="evtop"><b>'+esc(e.n)+'</b><span class="evpill">'+(e.active?'ends in '+fmtDur(e.en-t):'in '+fmtDur(e.st-t))+'</span></div>'+(e.active?'<div class="evbar"><span style="width:'+pr+'%"></span></div>':'')+'<p>'+esc(e.why)+'</p></div>'};
+  $('ev-active').innerHTML=L.filter(e=>e.active).map(card).join('')||'<div class="evempty">No calendar event is running right now.</div>';
+  $('ev-next').innerHTML=nxt.slice(0,6).map(card).join('')||'<div class="evempty">Nothing scheduled.</div>';
+  let h='';
+  if(MAYOR&&MAYOR.mayor){
+    const m=MAYOR.mayor,mi=m.minister,pr=m.perks||[];
+    h='<div class="evmayor"><h4>'+esc(clean(m.name))+'<span>current mayor</span></h4>'+pr.map(p=>'<div class="perk"><b>'+esc(clean(p.name))+'</b><span>'+esc(clean(p.description))+'</span></div>').join('');
+    if(mi&&mi.perk) h+='<div class="perk min"><b>'+esc(clean(mi.perk.name))+'</b><span>Minister '+esc(clean(mi.name))+': '+esc(clean(mi.perk.description))+'</span></div>';
+    const cur=MAYOR.current;if(cur&&cur.candidates&&cur.candidates.length) h+='<div class="perk"><b>Election open</b><span>'+cur.candidates.map(c=>esc(clean(c.name))).join(', ')+'</span></div>';
+    h+='</div>';
+    $('ev-status').textContent='Mayor updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  }else{h='<div class="evempty">'+esc(MAYOR_ERR||'Mayor not loaded yet. Press "Refresh mayor".')+'</div>';$('ev-status').textContent=MAYOR_ERR?'Mayor unavailable':''}
+  $('ev-mayor').innerHTML=h;
+  const parts=act.map(e=>'<b>'+esc(e.n)+'</b> ends in '+fmtDur(e.en-t));
+  $('evstrip').innerHTML='SkyBlock: '+esc(sbDateStr(t))+' · '+(parts.length?'Now: '+parts.join(', '):'No event running')+(nextEv?' · Next: '+esc(nextEv.n)+' in '+fmtDur(nextEv.st-t):'')+(MAYOR&&MAYOR.mayor?' · Mayor: '+esc(clean(MAYOR.mayor.name)):'');
+  const bd=$('ev-badge');bd.textContent=act.length;bd.hidden=!act.length||tab==='events';
+}
+
+const RENDER={events:renderEvents,craft:renderCraft,forge:renderForge,flip:renderFlip,npc:renderNpc,mob:renderMob,minion:renderMinion,slayer:renderSlayer,updates:()=>{renderUpdates()},farm:renderFarm};
 function renderAll(){
   RENDER[tab](settings());
-  $('filters').hidden=['farm','minion','updates','todo','watch','route','ahf','meta'].includes(tab);
+  $('filters').hidden=['farm','minion','updates','todo','watch','route','ahf','meta','events'].includes(tab);
   histNote();$('s-worth').hidden=tab==='mob';
   const s=$('status');
   if(!P.size){s.textContent='No prices loaded';s.className='chip'}
@@ -15204,6 +15319,9 @@ $('s-worth').addEventListener('click',()=>{sorts[tab]={k:'worth',d:-1};renderAll
   document.addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.slot[data-name]');if(s&&!(e.relatedTarget&&s.contains(e.relatedTarget)))tip.style.display='none'});
 })();
 $('upd-reload').addEventListener('click',reloadUpdates);
+$('ev-reload').addEventListener('click',loadMayor);
+renderEvents();loadMayor();setInterval(()=>{if(!document.hidden)renderEvents()},30000);
+setInterval(()=>{if(!document.hidden)loadMayor()},30*60000);
 $('ah-load').addEventListener('click',loadAH);$('ahf-load').addEventListener('click',loadAH);
 setInterval(()=>{if(!document.hidden&&Date.now()-AHT>10*60*1000) loadAH()},60*1000);
 if(AHT) ahStatus('saved Auction House prices from '+new Date(AHT).toLocaleString());
