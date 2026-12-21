@@ -270,11 +270,6 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
 .meta-grp{margin:0 0 22px}
 .meta-grp>h4{font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:10px}
 .meta-grp>h4::after{content:"";flex:1;height:1px;background:var(--line)}
-.lk-bar{display:flex;gap:10px;margin:16px 0 10px;max-width:520px}.lk-bar input{flex:1;font:600 16px var(--body);padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink)}.lk-bar button{font:700 15px var(--body);padding:11px 20px;border-radius:12px;border:0;background:var(--accent);color:#1a1204;cursor:pointer}
-.lk-links{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.lk-links a{font:600 13px var(--body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none}.lk-links a:hover{color:var(--ink);border-color:var(--accent)}
-.lk-status{margin:6px 0 14px;color:var(--muted)}.lk-status.err{color:#fca5a5}
-.lk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0 18px}.lk-card{padding:14px;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09)}.lk-card b{display:block;font-size:22px}.lk-card span{color:var(--muted);font-size:13px}
-.lk-tree details{margin:2px 0 2px 14px}.lk-tree summary{cursor:pointer;font-weight:600;padding:3px 0}.lk-tree .kv{margin-left:14px;padding:1px 0;word-break:break-word}.lk-tree .kv i{color:var(--muted);font-style:normal}
 .meta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .mcard{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(6px);transition:transform .15s,border-color .15s,box-shadow .15s;position:relative;overflow:hidden}
 .mcard:hover{transform:translateY(-2px);border-color:var(--tc,#888);box-shadow:0 10px 28px rgba(0,0,0,.35)}
@@ -307,7 +302,6 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
     <button class="tab" role="tab" id="tab-farm" aria-selected="false" aria-controls="p-farm" data-tab="farm">Farming</button>
     <button class="tab" role="tab" id="tab-watch" aria-selected="false" aria-controls="p-watch" data-tab="watch">Watchlist <span id="watch-badge" class="badge" hidden></span></button>
     <button class="tab" role="tab" id="tab-meta" aria-selected="false" aria-controls="p-meta" data-tab="meta">Meta</button>
-    <button class="tab" role="tab" id="tab-lookup" aria-selected="false" aria-controls="p-lookup" data-tab="lookup">Player lookup</button>
     <button class="tab" role="tab" id="tab-updates" aria-selected="false" aria-controls="p-updates" data-tab="updates">Updates <span id="upd-badge" class="badge" hidden></span></button>
   </div>
 
@@ -356,14 +350,6 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
     <div class="meta-pills" id="meta-pills" role="tablist" aria-label="Activity"></div>
     <div id="t-meta"></div>
     <p class="meta-foot">Compiled from community guides and the SkyBlock wiki in December 2026. Meta shifts with every update and guides do not always agree, so treat this as a starting point. Sources: <a href="https://hypixelskyblock.minecraft.wiki/w/Tutorial:Ultimate_Guide" target="_blank" rel="noopener">SkyBlock wiki Ultimate Guide</a>, <a href="https://skyresources.vercel.app/end" target="_blank" rel="noopener">SkyResources endgame</a>, <a href="https://skyblockhub.app/guides/pets" target="_blank" rel="noopener">SkyblockHub pets</a>, <a href="https://www.gamesteed.org/guide/hypixel-skyblock-best-pets-for-every-skill" target="_blank" rel="noopener">Gamesteed pets</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Tutorials/Berserk_Guide" target="_blank" rel="noopener">Berserk guide</a>.</p>
-  </section>
-
-  <section id="p-lookup" role="tabpanel" aria-labelledby="tab-lookup" hidden>
-    <div class="meta-head"><div><h2>Player lookup</h2><p>Type a Minecraft name to see their SkyBlock profiles: net worth, skills, slayers, dungeons and more. Data comes from SkyCrypt's public API.</p></div></div>
-    <div class="lk-bar"><input id="lk-name" type="text" placeholder="Minecraft name" autocomplete="off" spellcheck="false" maxlength="16"><button type="button" id="lk-go">Look up</button></div>
-    <div id="lk-links" class="lk-links"></div>
-    <div id="lk-status" class="lk-status"></div>
-    <div id="t-lookup"></div>
   </section>
 
   <section id="p-forge" role="tabpanel" aria-labelledby="tab-forge" hidden>
@@ -14621,7 +14607,7 @@ async function loadBIN(){
 const RENDER={craft:renderCraft,forge:renderForge,flip:renderFlip,npc:renderNpc,mob:renderMob,minion:renderMinion,slayer:renderSlayer,updates:()=>{renderUpdates()},farm:renderFarm};
 function renderAll(){
   RENDER[tab](settings());
-  $('filters').hidden=['farm','minion','updates','todo','watch','route','ahf','meta','lookup'].includes(tab);
+  $('filters').hidden=['farm','minion','updates','todo','watch','route','ahf','meta'].includes(tab);
   histNote();$('s-worth').hidden=tab==='mob';
   const s=$('status');
   if(!P.size){s.textContent='No prices loaded';s.className='chip'}
@@ -14788,7 +14774,7 @@ function sparkHtml(id){
 }
 function histNote(){
   const n=HIST.snaps.length,el=$('hist-note');if(!el) return;
-  if(!HIST.db||tab==='meta'||tab==='lookup'){el.textContent='';return}
+  if(!HIST.db||tab==='meta'){el.textContent='';return}
   el.textContent=n?`Price history: ${n} snapshot${n>1?'s':''} over ${fmtH((Date.now()-HIST.snaps[0].t)/3.6e6)}, saved on this PC. One is added every 20 minutes while the page is open and the "Price vs usual" column gets more reliable the longer it runs (up to 7 days).`:'Price history: starts saving now, one snapshot every 20 minutes while this page is open.';
 }
 
@@ -15051,50 +15037,6 @@ function renderMeta(S){
   $('t-meta').innerHTML=h;
 }
 RENDER.meta=renderMeta;
-/* ---- Player lookup (SkyCrypt public API) ---- */
-let LK=null,LKP='';
-function lkLinks(n){const e=encodeURIComponent(n);return [['SkyCrypt','https://sky.shiiyu.moe/stats/'+e],['Elite','https://elitebot.dev/@'+e],['Plancke','https://plancke.io/hypixel/player/stats/'+e]].map(([a,u])=>`<a href="${u}" target="_blank" rel="noopener">Open on ${a}</a>`).join('')}
-function lkNum(v){return typeof v==='number'?(Math.abs(v)>=1000?Math.round(v).toLocaleString('en-US'):String(Math.round(v*100)/100)):String(v)}
-function lkFind(o,keys,d){d=d||0;if(!o||typeof o!=='object'||d>6)return undefined;for(const k of keys){if(typeof o[k]==='number')return o[k]}for(const k in o){const r=lkFind(o[k],keys,d+1);if(r!==undefined)return r}}
-function lkTree(o,d){
-  if(o===null||typeof o!=='object')return `<div class="kv">${esc(String(o))}</div>`;
-  const ks=Array.isArray(o)?o.slice(0,60).map((v,i)=>[i,v]):Object.entries(o).slice(0,200);
-  return ks.map(([k,v])=>{
-    if(v&&typeof v==='object'){
-      if(d>=7)return `<div class="kv"><i>${esc(String(k))}:</i> …</div>`;
-      return `<details><summary>${esc(String(k))}</summary>${lkTree(v,d+1)}</details>`}
-    return `<div class="kv"><i>${esc(String(k))}:</i> ${esc(typeof v==='number'?lkNum(v):String(v))}</div>`}).join('');
-}
-function renderLookup(){
-  const t=$('t-lookup');if(!t)return;
-  if(!LK){t.innerHTML='';return}
-  const pr=LK.profiles||LK.data&&LK.data.profiles||LK;
-  const list=Object.entries(pr).filter(([k,v])=>v&&typeof v==='object');
-  if(!list.length){t.innerHTML='<p>The answer had no profiles.</p>';return}
-  if(!LKP||!pr[LKP]){const sel=list.find(([k,v])=>v.current||v.selected)||list[0];LKP=sel[0]}
-  const p=pr[LKP],d=p.data||p;
-  const nw=lkFind(d.networth||d,['networth']);
-  const tiles=[['Net worth',nw,['networth']],['Unsoulbound net worth',lkFind(d,['unsoulboundNetworth']),0],['Purse',lkFind(d,['purse']),0],['Bank',lkFind(d,['bank']),0],['Skill average',lkFind(d,['average_level','skillAverage','average_level_no_progress']),0],['SkyBlock level',lkFind(d,['skyblock_level']),0],['Fairy souls',lkFind(d,['fairy_souls_collected','fairy_souls']),0],['Catacombs level',lkFind(d.dungeons||{},['level','levelWithProgress']),0]].filter(x=>typeof x[1]==='number');
-  const tabs=list.map(([k,v])=>`<button type="button" role="tab" data-lkp="${esc(k)}" aria-selected="${k===LKP}">${esc(v.cute_name||v.profile_name||k.slice(0,6))}</button>`).join('');
-  t.innerHTML=`<div class="meta-pills">${tabs}</div><div class="lk-cards">${tiles.map(x=>`<div class="lk-card"><b>${esc(lkNum(x[1]))}</b><span>${x[0]}</span></div>`).join('')||'<p>No headline numbers found in this answer. The full data is below.</p>'}</div><h3>All data</h3><div class="lk-tree">${lkTree(d,0)}</div>`;
-}
-async function lkGo(){
-  const n=($('lk-name').value||'').trim();
-  const st=$('lk-status'),lk=$('lk-links');
-  if(!/^\w{1,16}$/.test(n)){st.className='lk-status err';st.textContent='Type a Minecraft name (letters, numbers and underscores).';return}
-  lk.innerHTML=lkLinks(n);st.className='lk-status';st.textContent='Loading '+n+'...';LK=null;LKP='';renderLookup();
-  try{
-    const r=await fetch('https://sky.shiiyu.moe/api/v2/profile/'+encodeURIComponent(n));
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    LK=await r.json();st.textContent='Showing '+n+'. Net worth and the rest come from SkyCrypt.';renderLookup();
-  }catch(e){
-    st.className='lk-status err';st.textContent='Could not load this player from SkyCrypt ('+(e&&e.message||'blocked')+'). The site may block other websites, the name may be wrong, or their API may be off. Use the links above instead.';
-  }
-}
-RENDER.lookup=renderLookup;
-document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('#lk-go');if(g){lkGo();return}const b=e.target.closest&&e.target.closest('[data-lkp]');if(b){LKP=b.dataset.lkp;renderLookup()}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='lk-name')lkGo()});
-
 document.addEventListener('click',e=>{const mc=e.target.closest&&e.target.closest('[data-mc]');if(mc){metaCat=mc.dataset.mc;renderAll()}});
 
 /* tabs, sorting, events */
