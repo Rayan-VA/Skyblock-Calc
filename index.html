@@ -454,6 +454,7 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
   <section id="p-farm" role="tabpanel" aria-labelledby="tab-farm" hidden>
     <div class="tools">
       <label>Farming Fortune <input id="ff" type="number" min="0" step="10" value="200" style="width:90px"></label>
+      <label>Sell crops as <select id="farm-form"><option value="ench" selected>Enchanted (one step up)</option><option value="raw">Raw crop</option><option value="best">Best compacted form</option></select></label>
       <label>Crops broken per second <input id="bps" type="number" min="0.5" step="0.5" value="18" style="width:80px"></label>
     </div>
     <p class="note">Each crop is valued in whichever form pays most (raw, enchanted or block), using your sell mode and tax. Rare crop drops and pests are not counted.</p>
@@ -14083,7 +14084,8 @@ function farmRows(rmap,P,S,crops,names){
   const rows=[];
   for(const c of crops){
     const memo=new Map();let best=null;
-    for(const id of c.cands){
+    const cl=S.farmForm==='raw'?1:S.farmForm==='best'?c.cands.length:2;
+    for(const id of c.cands.slice(0,cl)){
       const u=unitsOf(rmap,id,c.raw,memo),v=sellUnit(P,id,S);
       if(u==null||u<=0||v==null) continue;
       const per=v/u;
@@ -14315,7 +14317,7 @@ function fq(q){return Number.isInteger(q)?q.toLocaleString('en-US'):String(+q.to
 function fmtH(h){return h>=1?(Math.round(h*10)/10)+' h':Math.round(h*60)+' min'}
 function num(id,def){const v=parseFloat($(id).value);return Number.isFinite(v)?v:def}
 function settings(){
-  return {tax:num('tax',1.25),buyMode:'instant',sellMode:'instant',minVol:num('min-vol',0),share:Math.max(0.1,num('share',5)),budget:num('budget',5e6),maxMargin:num('max-margin',300),minPrice:num('min-price',0),ff:num('ff',0),bps:num('bps',18),
+  return {tax:num('tax',1.25),buyMode:'instant',farmForm:($('farm-form')||{}).value||'ench',sellMode:'instant',minVol:num('min-vol',0),share:Math.max(0.1,num('share',5)),budget:num('budget',5e6),maxMargin:num('max-margin',300),minPrice:num('min-price',0),ff:num('ff',0),bps:num('bps',18),
     slots:Math.max(1,num('slots',5)),forgeRed:num('forge-red',0),forgeMaxH:num('forge-maxh',0),kph:Math.max(1,num('kph',600)),mobMin:num('mob-min',0),mobMax:num('mob-max',0),
     minSpeed:num('min-speed',0),itemMult:Math.max(0,num('item-mult',1)),collectH:Math.max(0.1,num('collect-h',12)),extraStore:Math.max(0,num('extra-store',0)),mq:$('m-q').value.trim().toLowerCase(),mTier:$('m-tier').value,mMaxCost:num('m-maxcost',0),mMaxPay:num('m-maxpay',0),mMinDay:num('m-minday',0),
     mf:num('sl-mf',0),slType:$('sl-type').value,slTier:$('sl-tier').value,slMin:[1,2,3,4,5].map(i=>Math.max(0.1,num('sl-m'+i,[1,1.3,1.8,2.5,3.5][i-1]))),
