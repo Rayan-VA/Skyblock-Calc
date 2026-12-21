@@ -14357,7 +14357,16 @@ const ingDetail=r=>{
   h+=`<tr class="tot"><td colspan="3">Total cost to make${r.count>1?' '+r.count:''}</td><td class="num">${fmt(r.cost)}</td></tr>`;
   h+=`<tr class="tot"><td colspan="3">Sells for (after ${S.tax}% tax)</td><td class="num">${fmt(r.rev)}</td></tr>`;
   h+=`<tr class="tot"><td colspan="3"><b>Profit</b></td><td class="num">${pn(r.profit)}</td></tr>`;
-  return h+`</tbody></table><p class="note" style="margin:6px 0 0">Prices use ${S.buyMode==='order'?'buy orders':'instant buy'} for materials and ${S.sellMode==='offer'?'a sell offer':'instant sell'} for the result.</p>`+sparkHtml(r.id);
+  let cmp='';
+  try{
+    const p=P.get(r.id);let ib=0,okc=true;
+    for(const i of r.ing){const q=P.get(i.id);if(!q||!(q.b>0)){okc=false;break}ib+=q.b*i.q}
+    if(p&&okc){
+      const per=r.count>1?r.count:1;
+      cmp=`<p class="note" style="margin:10px 0 2px"><b>To compare with the game:</b> the in-game Crafting Price uses instant-buy prices for every material, which here is <b>${fmt(ib/per)}</b> each. Bazaar Buy Price now <b>${fmt(p.b)}</b>, Sell Price <b>${fmt(p.s)}</b>. The numbers in this table differ from those because they follow your Settings (buy orders and sell offers by default, and tax taken off), and prices move every minute.</p>`;
+    }
+  }catch(e){}
+  return h+`</tbody></table><p class="note" style="margin:6px 0 0">Prices use ${S.buyMode==='order'?'buy orders':'instant buy'} for materials and ${S.sellMode==='offer'?'a sell offer':'instant sell'} for the result.</p>`+cmp+sparkHtml(r.id);
 };
 const TEXBASE='https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/';
 function iconHtml(id,name,size){
