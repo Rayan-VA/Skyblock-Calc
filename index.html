@@ -141,7 +141,9 @@ tr:last-child td{border-bottom:0}
 .msum div{padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.4}
 .msum b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a96a3;margin-bottom:2px}
 .star{background:none;border:0;cursor:pointer;font-size:20px;line-height:1;color:#6b7686;padding:0 4px}.star.on{color:#facc15}.star:hover{color:#fde68a}
-td.starc{width:30px;padding-right:0}
+td.starc{width:30px;padding-right:0;white-space:nowrap}.bell{background:none;border:0;cursor:pointer;font-size:15px;line-height:1;padding:0 3px;filter:grayscale(1);opacity:.45}.bell:hover{opacity:.9}.bell.on{filter:none;opacity:1}
+.bellpop{position:absolute;z-index:60;width:280px;padding:14px;border-radius:14px;background:#151a2e;border:1px solid var(--accent);box-shadow:0 12px 32px rgba(0,0,0,.55);color:var(--ink);font-size:14px;display:grid;gap:8px}.bellpop select,.bellpop input{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink)}.bellpop button{font:700 13px var(--body);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer;margin-right:6px}.bellpop #bp-set{background:var(--accent);color:#1a1204;border:0}.bp-now{color:var(--muted);font-size:13px}.bellpop label{display:grid;gap:6px}
+.alist{display:grid;gap:8px;margin:12px 0 18px}.arow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}.arow .an{flex:1;min-width:160px;font-weight:600}.arow .asub{color:var(--muted);font-size:13px;font-weight:400;display:block}.arow button{font:600 13px var(--body);padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
 #toasts{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:8px}
 #toasts div{background:#14532d;color:#dcfce7;border:1px solid #22c55e;border-radius:10px;padding:10px 14px;font:600 14px system-ui;max-width:380px;box-shadow:0 6px 20px #0008;white-space:pre-line}
 details.panel#profile summary{cursor:pointer;font-weight:700;font-size:17px}
@@ -234,7 +236,7 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
   .scroll>table:not(.mini) tr.row>td.num{display:flex;justify-content:space-between;gap:8px;text-align:right;font-size:13px}
   .scroll>table:not(.mini) tr.row>td.num::before{content:attr(data-label);color:var(--muted);font:500 11px var(--body);text-align:left;flex:0 1 auto}
   .scroll>table:not(.mini) tr.row>td.starc{position:absolute;top:6px;right:6px;grid-column:auto}
-  .scroll>table:not(.mini) tr.row>td.starc+td{padding-right:34px}
+  .scroll>table:not(.mini) tr.row>td.starc+td{padding-right:62px}
   .scroll>table:not(.mini) tr.detail{display:block}
   .scroll>table:not(.mini) tr.detail>td{display:block;padding:8px 6px;overflow-x:auto}
   .scroll .mini{font-size:12px}
@@ -327,6 +329,8 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
       <span id="count-watch" class="note" style="margin:0"></span>
     </div>
     <p class="note">Click the star next to any row on any tab to watch it. Set "alert at" to a profit per hour and you get a message here (and a desktop notification if you allowed it) the moment it reaches that number. Alerts are checked every time prices refresh, so the page has to stay open.</p>
+    <h3 class="alh">Price alerts</h3><p class="note">Click the bell next to an item to be told when its Bazaar price reaches a number you pick. You only get alerts for items you ring. Remove one and it stops.</p><div class="alist" id="t-alerts"></div>
+    <h3 class="alh">Watched rows</h3>
     <div class="scroll" id="t-watch"></div>
   </section>
 
@@ -14300,7 +14304,7 @@ function table(cols,rows,sortKey,opts){
   for(const r of shown){
     const isOpen=opts&&opts.detail&&open[sortKey]&&open[sortKey].has(r.id);
     h+=`<tr class="row" ${opts&&opts.detail?`data-id="${esc(r.id)}" tabindex="0"`:''}>`;
-    if(star){const wk=r.wkey||sortKey+'|'+r.id,on=!!WATCH[wk];h+=`<td class="starc"><button class="star${on?' on':''}" type="button" data-w="${esc(wk)}" data-n="${esc(r.name||'')}" data-t="${esc(r.tabLabel||TABL[sortKey]||sortKey)}" data-i="${esc(r.id)}" title="${on?'Stop watching':'Watch this'}">${on?'\u2605':'\u2606'}</button></td>`}
+    if(star){const wk=r.wkey||sortKey+'|'+r.id,on=!!WATCH[wk];h+=`<td class="starc"><button class="star${on?' on':''}" type="button" data-w="${esc(wk)}" data-n="${esc(r.name||'')}" data-t="${esc(r.tabLabel||TABL[sortKey]||sortKey)}" data-i="${esc(r.id)}" title="${on?'Stop watching':'Watch this'}">${on?'\u2605':'\u2606'}</button>${P.has(r.id)?`<button class="bell${ALERTS[r.id]?' on':''}" type="button" data-id="${esc(r.id)}" data-n="${esc(r.name||'')}" title="${ALERTS[r.id]?'Edit price alert':'Get a price alert for this item'}">\uD83D\uDD14</button>`:''}</td>`}
     for(const c of cols) h+=`<td class="${c.num?'num':''}" data-label="${esc(String(c.label).replace(/<[^>]*>/g,''))}">${c.cell(r)}</td>`;
     h+='</tr>';
     if(isOpen) h+=`<tr class="detail"><td colspan="${cols.length+(star?1:0)}">${opts.detail(r)}</td></tr>`;
@@ -14624,7 +14628,7 @@ function useRows(rows,time,example){
   P=new Map(rows.map(r=>[r[0],{b:r[1],s:r[2],bw:r[3],sw:r[4]}]));
   meta.time=time;meta.example=!!example;COMB=combineRecipes(P);
   renderAll();
-  setTimeout(()=>{try{histSave();checkAlerts()}catch(e){}},50);
+  setTimeout(()=>{try{histSave();checkAlerts();checkPriceAlerts()}catch(e){}},50);
 }
 function ingest(text){
   let j;
@@ -14659,7 +14663,7 @@ const payCls=d=>d>=1e11?'pbd':d<=7?'pbg':d<=30?'pby':d<=90?'pbo':'pbr';
 const TABL={craft:'Craft',forge:'Forge',flip:'Bazaar flip',npc:'NPC to Bazaar',mob:'Mob drops',slayer:'Slayer',minion:'Minion',farm:'Farming',todo:'Everything'};
 let WATCH={};try{WATCH=JSON.parse(localStorage.getItem('bz-watch')||'{}')}catch(e){}
 function saveWatch(){try{localStorage.setItem('bz-watch',JSON.stringify(WATCH))}catch(e){}watchBadge()}
-function watchBadge(){const n=Object.values(WATCH).filter(w=>w.on).length,b=$('watch-badge');b.hidden=!n;b.textContent=n}
+function watchBadge(){const n=Object.values(WATCH).filter(w=>w.on).length+(typeof ALERTS==='object'?Object.values(ALERTS).filter(a=>a.on).length:0),b=$('watch-badge');b.hidden=!n;b.textContent=n}
 function toggleWatch(ds){
   const k=ds.w;
   if(WATCH[k]) delete WATCH[k]; else WATCH[k]={tab:k.split('|')[0],id:ds.i,name:ds.n,tabLabel:ds.t,thr:0,on:false};
@@ -14690,10 +14694,67 @@ function checkAlerts(){
   saveWatch();
   if(hit.length){notify('Watchlist alert',hit.join('\n'));if(tab==='watch') renderAll()}
 }
+
+/* ===== price alerts (bell) ===== */
+let ALERTS={};try{ALERTS=JSON.parse(localStorage.getItem('bz-alerts')||'{}')}catch(e){}
+function saveAlerts(){try{localStorage.setItem('bz-alerts',JSON.stringify(ALERTS))}catch(e){}watchBadge()}
+function aPrice(a){const p=P.get(a.id);return p?(a.side==='sell'?p.s:p.b):null}
+function aHit(a,v){return a.dir==='above'?v>=a.price:v<=a.price}
+function aText(a){return (a.side==='sell'?'sell price ':'buy price ')+(a.dir==='above'?'at or above ':'at or below ')+fmt(a.price)}
+function checkPriceAlerts(){
+  if(!P.size||meta.example) return;
+  const hit=[];
+  for(const id in ALERTS){
+    const a=ALERTS[id],v=aPrice(a);if(v==null||!(v>0)) continue;
+    const ok=aHit(a,v);
+    if(ok&&!a.on){a.on=true;hit.push(a.name+': '+(a.side==='sell'?'sell':'buy')+' price is now '+fmt(v)+' (your alert: '+(a.dir==='above'?'at or above ':'at or below ')+fmt(a.price)+')')}
+    else if(!ok&&a.on) a.on=false;
+  }
+  saveAlerts();
+  if(hit.length){notify('Price alert',hit.join('\n'));renderAlerts()}
+}
+function closeBell(){const d=$('bellpop');if(d)d.remove()}
+function openBell(btn){
+  closeBell();
+  const id=btn.dataset.id,name=btn.dataset.n||NAMES[id]||id,p=P.get(id),a=ALERTS[id];
+  const d=document.createElement('div');d.id='bellpop';d.className='bellpop';d.dataset.id=id;d.dataset.n=name;
+  d.innerHTML=`<b>${esc(name)}</b><div class="bp-now">Now: buy ${p?fmt(p.b):'?'} \u00B7 sell ${p?fmt(p.s):'?'}</div><label>Tell me when the<select id="bp-side"><option value="buy"${a&&a.side==='sell'?'':' selected'}>buy price (what you pay)</option><option value="sell"${a&&a.side==='sell'?' selected':''}>sell price (what you get)</option></select>is<select id="bp-dir"><option value="below"${a&&a.dir==='above'?'':' selected'}>at or below</option><option value="above"${a&&a.dir==='above'?' selected':''}>at or above</option></select></label><input id="bp-price" type="number" min="0" step="any" placeholder="price in coins" value="${a?a.price:''}"><div><button id="bp-set" type="button">${a?'Save':'Set alert'}</button>${a?'<button id="bp-del" type="button">Remove</button>':''}<button id="bp-x" type="button">Close</button></div>`;
+  document.body.appendChild(d);
+  const r=btn.getBoundingClientRect(),W=document.documentElement.clientWidth;
+  d.style.top=(r.bottom+window.scrollY+6)+'px';d.style.left=Math.max(8,Math.min(r.left+window.scrollX,W-296))+'px';
+  const inp=$('bp-price');if(inp)inp.focus();
+}
+function renderAlerts(){
+  const el=$('t-alerts');if(!el)return;
+  const ids=Object.keys(ALERTS);
+  if(!ids.length){el.innerHTML='<div class="empty">No price alerts. Click the bell next to an item on any tab.</div>';return}
+  el.innerHTML=ids.map(id=>{const a=ALERTS[id],v=aPrice(a);
+    return `<div class="arow"><div class="an">${iconHtml(id,a.name,26)} ${esc(a.name)}<span class="asub">Alert when ${esc(aText(a))}</span></div><div>Now ${v==null?'-':esc(fmt(v))}</div><div>${a.on?'<span class="chip best">reached</span>':'<span class="pbd">waiting</span>'}</div><button type="button" class="adel" data-id="${esc(id)}">Remove</button></div>`}).join('');
+}
+document.addEventListener('click',e=>{
+  const t=e.target;if(!t||!t.closest)return;
+  const bell=t.closest('.bell');if(bell){e.stopPropagation();openBell(bell);return}
+  const pop=$('bellpop');
+  if(t.closest('#bp-set')&&pop){
+    const price=parseFloat($('bp-price').value);
+    if(!(price>0)){$('bp-price').focus();return}
+    const id=pop.dataset.id;
+    ALERTS[id]={id,name:pop.dataset.n,side:$('bp-side').value,dir:$('bp-dir').value,price,on:false};
+    saveAlerts();closeBell();
+    try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(x){}
+    toast('Alert set for '+pop.dataset.n+'. Keep this page open to get it.');
+    renderAll();checkPriceAlerts();return}
+  if(t.closest('#bp-del')&&pop){delete ALERTS[pop.dataset.id];saveAlerts();closeBell();renderAll();return}
+  if(t.closest('#bp-x')){closeBell();return}
+  const ad=t.closest('.adel');if(ad){delete ALERTS[ad.dataset.id];saveAlerts();renderAll();return}
+  if(pop&&!t.closest('#bellpop'))closeBell();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBell();if(e.key==='Enter'&&e.target&&e.target.id==='bp-price'){const b=$('bp-set');if(b)b.click()}});
 function renderWatch(S){
+  renderAlerts();
   const el=$('t-watch'),keys=Object.keys(WATCH);
   $('count-watch').textContent=keys.length?keys.length+' watched':'';
-  if(!keys.length){el.innerHTML='<div class="empty">Nothing watched yet. Click the star next to any row on any tab.</div>';return}
+  if(!keys.length){el.innerHTML='<div class="empty">Nothing watched yet. Click the star next to any row on any tab to watch its profit.</div>';return}
   if(!P.size){el.innerHTML='<div class="empty">'+LOAD+'</div>';return}
   const by=new Map(gatherAll(S).map(r=>[r.wkey,r]));
   const rows=keys.map(k=>{
@@ -15067,6 +15128,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.type!=='file'&&!(e.target.classList&&(e.target.classList.contains('ahin')||e.target.classList.contains('wthr')))&&!e.target.closest('#profile'))renderAll()});
 document.addEventListener('change',e=>{
+  if(e.target.closest&&e.target.closest('#bellpop'))return;
   if(e.target.classList&&e.target.classList.contains('ahin')){const v=parseFloat(e.target.value);if(v>0)OVR[e.target.dataset.id]=v;else delete OVR[e.target.dataset.id];try{localStorage.setItem('bz-ovr',JSON.stringify(OVR))}catch(x){}}
   if(e.target.classList&&e.target.classList.contains('wthr')){const w=WATCH[e.target.dataset.wk];if(w){w.thr=Math.max(0,parseFloat(e.target.value)||0);w.on=false;saveWatch();checkAlerts()}}
   if(e.target.type!=='file')renderAll();
