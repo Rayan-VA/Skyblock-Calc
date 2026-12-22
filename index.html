@@ -465,6 +465,8 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
 .jpick{border:1px solid var(--line);cursor:pointer;background:transparent;color:var(--muted);font:600 12px var(--body)}
 .jpick.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#1a1204)}
 .jpick:hover{border-color:var(--accent)}
+
+.jnote{margin:0 2px 6px;font-size:12.5px;color:var(--muted)}.jnote a{color:var(--accent)}
 </style>
 <main>
   <div class="tabs" role="tablist" id="tabs">
@@ -14802,10 +14804,19 @@ let JAUTO={},JOK=false,JERR='',JCT=0;
 async function loadJacob(force){
   if(!force&&JOK&&Date.now()-JCT<15*60*1000) return;
   try{
-    const r=await fetch('https://jacobs.strassburger.dev/api/jacobcontests',{cache:'no-store'});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    const j=await r.json();
-    if(!Array.isArray(j)||!j.length||!j[0].cropNames) throw new Error('unexpected reply');
+    const U='https://jacobs.strassburger.dev/api/jacobcontests';
+    const tries=[U,'https://corsproxy.io/?url='+encodeURIComponent(U),'https://api.allorigins.win/raw?url='+encodeURIComponent(U),'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(U)];
+    let j=null,le='';
+    for(const u of tries){
+      try{
+        const r=await fetch(u,{cache:'no-store'});
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        const x=await r.json();
+        if(!Array.isArray(x)||!x.length||!x[0].cropNames) throw new Error('unexpected reply');
+        j=x;break;
+      }catch(e){le=e&&e.message||String(e)}
+    }
+    if(!j) throw new Error(le);
     const m={};j.forEach(e=>{m[Math.round(e.timestamp/1000)]=e.cropNames});
     JAUTO=m;JOK=true;JERR='';JCT=Date.now();
   }catch(e){JOK=false;JERR=e&&e.message||String(e)}
@@ -14828,29 +14839,10 @@ function jBadge(k){
 }
 function renderJacob(){
   const el=$('jacob');if(!el) return;
-  const L=jList(),now=Date.now()/1000;
-  const names=Object.keys(JNAME).map(k=>JNAME[k]);
-  const row=(x,i)=>{
-    const live=x.t<=now;
-    const when=live?'<b class="jlive">NOW</b> · ends in <span data-jt="'+x.t+'" data-je="1">'+jmmss(x.t+JLEN-now)+'</span>':'in <span data-jt="'+x.t+'">'+jmmss(x.t-now)+'</span>';
-    const at=new Date(x.t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-    const sel=x.c||[];
-    const mine=new Set(names);
-    const chips=(JOK&&JAUTO[x.t])?JAUTO[x.t].map(n=>'<span class="jc'+(mine.has(n)?'':' jx')+'">'+esc(n)+'</span>').join(''):JOK?'<span class="sub">not known yet</span>':names.map(n=>'<button type="button" class="jc jpick'+(sel.indexOf(n)>=0?' on':'')+'" data-jt2="'+x.t+'" data-jn="'+esc(n)+'">'+esc(n)+'</button>').join('');
-    return '<div class="jrow'+(live?' live':'')+'"><div class="jw">'+when+'<span class="sub"> · '+at+'</span></div><div class="jcs">'+chips+'</div></div>';
-  };
-  el.innerHTML='<div class="jh"><b>Jacob\'s Farming Contests</b><span class="sub"> a contest starts every hour and lasts 20 minutes. Crops with a contest are marked in the table.</span><button class="mini-btn" id="jclear" type="button">'+(JOK?'Refresh':'Clear')+'</button></div>'
-    +(!JOK&&JERR?'<div class="jerr">Could not load the contest crops ('+esc(JERR)+'). Tap the crops of a contest yourself instead (Jacob\'s menu in game shows them).</div>':'')
-    +L.slice(0,6).map(row).join('')
-    +'<div class="sub jfoot">Contest crops: <a href="https://jacobs.strassburger.dev/" target="_blank" rel="noopener">jacobs.strassburger.dev</a>. Crops in grey are not in the table below.</div>';
-  const b=$('jclear');if(b) b.onclick=()=>{if(JOK){loadJacob(true);return}JMAN={};jSave();renderJacob();renderFarm(settings())};
-  el.onclick=e=>{
-    const c=e.target.closest('.jpick');if(!c) return;
-    const t=c.getAttribute('data-jt2'),n=c.getAttribute('data-jn');
-    const a=(JMAN[t]||[]).slice(),i=a.indexOf(n);
-    if(i>=0) a.splice(i,1);else{if(a.length>=3) a.shift();a.push(n)}
-    JMAN[t]=a;jSave();renderJacob();renderFarm(settings());
-  };
+  el.className='jnote';
+  el.innerHTML=JOK?'Contest crops by <a href="https://jacobs.strassburger.dev/" target="_blank" rel="noopener">jacobs.strassburger.dev</a>. A badge in the table shows which crops have a contest coming up or running now.'
+    :(JERR?'Could not load the Jacob contest crops ('+esc(JERR)+'). <a href="#" id="jretry">Try again</a>':'Loading Jacob contest crops...');
+  const b=$('jretry');if(b) b.onclick=e=>{e.preventDefault();loadJacob(true)};
 }
 function tickJacob(){
   if(document.hidden) return;
