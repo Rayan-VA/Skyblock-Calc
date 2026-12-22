@@ -600,12 +600,13 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
       </div>
       <div class="trk-panel">
         <div class="trk-ph"><span class="trk-n">2</span><div><b>Session</b><span>Pick what you are doing, then start.</span></div></div>
-        <div class="trk-f"><span>Activity</span><div class="trk-combo"><input id="tk-act" type="text" autocomplete="off" spellcheck="false" placeholder="Type to search, e.g. Voidgloom, F7, Potato..." role="combobox" aria-expanded="false" aria-controls="tk-list"><div id="tk-list" class="trk-list" role="listbox" hidden></div><select id="tk-label" hidden><option value="">Choose what you are doing</option><optgroup label="Slayers"><option>Revenant Horror T3</option><option>Revenant Horror T4</option><option>Revenant Horror T5</option><option>Tarantula Broodfather T3</option><option>Tarantula Broodfather T4</option><option>Tarantula Broodfather T5</option><option>Sven Packmaster T3</option><option>Sven Packmaster T4</option><option>Voidgloom Seraph T3</option><option>Voidgloom Seraph T4</option><option>Inferno Demonlord T3</option><option>Inferno Demonlord T4</option><option>Riftstalker Bloodfiend T3</option><option>Riftstalker Bloodfiend T4</option><option>Riftstalker Bloodfiend T5</option></optgroup><optgroup label="Dungeons"><option>Catacombs F1</option><option>Catacombs F2</option><option>Catacombs F3</option><option>Catacombs F4</option><option>Catacombs F5</option><option>Catacombs F6</option><option>Catacombs F7</option><option>Master Mode M1</option><option>Master Mode M2</option><option>Master Mode M3</option><option>Master Mode M4</option><option>Master Mode M5</option><option>Master Mode M6</option><option>Master Mode M7</option></optgroup><optgroup label="Kuudra"><option>Kuudra Basic</option><option>Kuudra Hot</option><option>Kuudra Burning</option><option>Kuudra Fiery</option><option>Kuudra Infernal</option></optgroup><optgroup label="Combat grinding"><option>Zealots</option><option>Bruisers</option><option>Voidlings</option><option>Endermen</option><option>Blazes and Crimson Isle mobs</option><option>Spider's Den mobs</option><option>Other combat</option></optgroup><optgroup label="Farming"><option>Wheat</option><option>Carrot</option><option>Potato</option><option>Pumpkin</option><option>Melon</option><option>Cocoa Beans</option><option>Sugar Cane</option><option>Cactus</option><option>Nether Wart</option><option>Mushroom</option><option>Sunflower</option><option>Moonflower</option><option>Wild Rose</option></optgroup><optgroup label="Mining"><option>Dwarven Mines</option><option>Crystal Hollows</option><option>Glacite Tunnels</option><option>Glacite Mineshafts</option><option>Other mining</option></optgroup><optgroup label="Fishing"><option>Water fishing</option><option>Lava fishing</option><option>Ice fishing</option><option>Other fishing</option></optgroup><optgroup label="Foraging"><option>Foraging on Galatea</option><option>Foraging in the Park</option><option>Other foraging</option></optgroup><optgroup label="Other"><option>Something else</option></optgroup></select></div></div>
+        <div class="trk-f"><span>Activity</span><div class="trk-combo"><input id="tk-act" type="text" autocomplete="off" spellcheck="false" placeholder="Type to search, e.g. Voidgloom, F7, Potato..." role="combobox" aria-expanded="false" aria-controls="tk-list"><div id="tk-list" class="trk-list" role="listbox" hidden></div><select id="tk-label" hidden><option value="">Choose what you are doing</option><optgroup label="General"><option>Everything (track all activities)</option></optgroup><optgroup label="Slayers"><option>Revenant Horror T3</option><option>Revenant Horror T4</option><option>Revenant Horror T5</option><option>Tarantula Broodfather T3</option><option>Tarantula Broodfather T4</option><option>Tarantula Broodfather T5</option><option>Sven Packmaster T3</option><option>Sven Packmaster T4</option><option>Voidgloom Seraph T3</option><option>Voidgloom Seraph T4</option><option>Inferno Demonlord T3</option><option>Inferno Demonlord T4</option><option>Riftstalker Bloodfiend T3</option><option>Riftstalker Bloodfiend T4</option><option>Riftstalker Bloodfiend T5</option></optgroup><optgroup label="Dungeons"><option>Catacombs F1</option><option>Catacombs F2</option><option>Catacombs F3</option><option>Catacombs F4</option><option>Catacombs F5</option><option>Catacombs F6</option><option>Catacombs F7</option><option>Master Mode M1</option><option>Master Mode M2</option><option>Master Mode M3</option><option>Master Mode M4</option><option>Master Mode M5</option><option>Master Mode M6</option><option>Master Mode M7</option></optgroup><optgroup label="Kuudra"><option>Kuudra Basic</option><option>Kuudra Hot</option><option>Kuudra Burning</option><option>Kuudra Fiery</option><option>Kuudra Infernal</option></optgroup><optgroup label="Combat grinding"><option>Zealots</option><option>Bruisers</option><option>Voidlings</option><option>Endermen</option><option>Blazes and Crimson Isle mobs</option><option>Spider's Den mobs</option><option>Other combat</option></optgroup><optgroup label="Farming"><option>Wheat</option><option>Carrot</option><option>Potato</option><option>Pumpkin</option><option>Melon</option><option>Cocoa Beans</option><option>Sugar Cane</option><option>Cactus</option><option>Nether Wart</option><option>Mushroom</option><option>Sunflower</option><option>Moonflower</option><option>Wild Rose</option></optgroup><optgroup label="Mining"><option>Dwarven Mines</option><option>Crystal Hollows</option><option>Glacite Tunnels</option><option>Glacite Mineshafts</option><option>Other mining</option></optgroup><optgroup label="Fishing"><option>Water fishing</option><option>Lava fishing</option><option>Ice fishing</option><option>Other fishing</option></optgroup><optgroup label="Foraging"><option>Foraging on Galatea</option><option>Foraging in the Park</option><option>Other foraging</option></optgroup><optgroup label="Other"><option>Something else</option></optgroup></select></div></div>
         <div class="trk-f" style="margin-top:12px"><span>What happens to your drops?</span>
           <div class="trk-seg" id="tk-seg"><button type="button" data-v="keep" class="on">I keep them</button><button type="button" data-v="sell">I sell them as I go</button></div>
           <input id="tk-drops" type="hidden" value="keep">
           <small id="tk-segnote">Their Bazaar value is added to your coin gain.</small>
         </div>
+        <label class="trk-f" style="margin-top:12px"><span>Auto-refresh</span><select id="tk-int"><option value="10">Every 10 seconds (fastest)</option><option value="15" selected>Every 15 seconds</option><option value="30">Every 30 seconds</option><option value="60">Every minute</option><option value="0">Off, I will press Refresh</option></select><small id="tk-intnote">Hypixel itself only saves your profile every few minutes, so faster checks catch the update sooner but cannot show anything newer.</small></label>
         <div class="trk-actions">
           <button id="tk-start" class="trk-btn pri" type="button">Start</button>
           <button id="tk-pause" class="trk-btn" type="button" disabled>Pause</button>
@@ -15681,10 +15682,10 @@ function renderMeta(S){
 }
 RENDER.meta=renderMeta;
 /* ---------------- Session tracker ---------------- */
-let TKT=0;
+let TKT=0,TKBACK=0;
 const TKS=(()=>{try{return JSON.parse(localStorage.getItem('sbtrk')||'{}')}catch(e){return {}}})();
 const TK={key:TKS.key||'',name:TKS.name||'',uuid:TKS.uuid||'',pid:TKS.pid||'',proxy:TKS.proxy||'',profiles:[],start:TKS.start||null,cur:TKS.cur||null,running:!!TKS.running,paused:!!TKS.paused,accum:TKS.accum||0,resumeAt:TKS.resumeAt||0,label:TKS.label||'',drops:TKS.drops||'keep',hist:TKS.hist||[],busy:false,msg:'',err:false,lastFetch:0};
-function tkSave(){try{localStorage.setItem('sbtrk',JSON.stringify({key:TK.key,name:TK.name,uuid:TK.uuid,pid:TK.pid,proxy:TK.proxy,start:TK.start,cur:TK.cur,running:TK.running,paused:TK.paused,accum:TK.accum,resumeAt:TK.resumeAt,label:TK.label,drops:TK.drops,hist:TK.hist.slice(0,30)}))}catch(e){}}
+function tkSave(){try{localStorage.setItem('sbtrk',JSON.stringify({key:TK.key,name:TK.name,uuid:TK.uuid,pid:TK.pid,proxy:TK.proxy,int:TK.int,start:TK.start,cur:TK.cur,running:TK.running,paused:TK.paused,accum:TK.accum,resumeAt:TK.resumeAt,label:TK.label,drops:TK.drops,hist:TK.hist.slice(0,30)}))}catch(e){}}
 function tkMsg(t,err){TK.msg=t;TK.err=!!err;const el=$('tk-status');if(el){el.textContent=t;el.className='trk-status'+(err?' err':(TK.running||TK.uuid?' ok':''))}}
 const SLAYN={zombie:'Revenant Horror',spider:'Tarantula Broodfather',wolf:'Sven Packmaster',enderman:'Voidgloom Seraph',blaze:'Inferno Demonlord',vampire:'Riftstalker Bloodfiend'};
 const ROMN=['I','II','III','IV','V'];
@@ -15696,7 +15697,7 @@ async function tkGet(path,useKey){
   try{r=await fetch(base+path,opt)}catch(e){throw new Error('The browser blocked the request to Hypixel (this is usually a CORS block, not a wrong key). Put a proxy address in the optional box, or try again.')}
   let j=null;try{j=await r.json()}catch(e){}
   if(r.status===403) throw new Error('Invalid or expired API key. Paste a new one.');
-  if(r.status===429) throw new Error('Too many requests. Wait a minute and try again.');
+  if(r.status===429){TKBACK=Date.now()+60000;throw new Error('Too many requests. Pausing auto-refresh for a minute.')}
   if(!r.ok||!j||j.success===false) throw new Error((j&&j.cause)||('Hypixel answered with '+r.status));
   return j;
 }
@@ -15739,7 +15740,10 @@ function tkSnap(profile){
   const sacks=Object.assign({},g(m,'inventory.sacks_counts')||{});
   const ess={};const es=g(m,'currencies.essence')||{};
   for(const k of Object.keys(es)) ess['ESSENCE_'+k]=(es[k]&&es[k].current)||0;
-  return {t:Date.now(),purse,bank,xp,bk,kills,coll,sacks,ess,hasColl:Object.keys(coll).length>0,hasSacks:Object.keys(sacks).length>0};
+  const ls=m.last_save||g(m,'profile.last_save')||g(m,'player_data.last_save')||0;
+  const sk=Object.assign({},g(m,'player_data.experience')||m.experience||{});
+  const sig=JSON.stringify([purse,bank,xp,bk,kills,coll,sacks,ess,sk]);
+  return {t:Date.now(),ls,sig,ch:Date.now(),purse,bank,xp,bk,kills,coll,sacks,ess,sk,hasColl:Object.keys(coll).length>0,hasSacks:Object.keys(sacks).length>0};
 }
 async function tkPoll(){
   if(!TK.key||!TK.uuid||!TK.pid) throw new Error('Connect first.');
@@ -15747,7 +15751,7 @@ async function tkPoll(){
   const p=(j.profiles||[]).find(x=>x.profile_id===TK.pid);
   if(!p) throw new Error('That profile was not found any more. Press Connect again.');
   if(!p.members||!p.members[TK.uuid]) throw new Error('Your profile data is hidden. Turn on the API settings in SkyBlock (Settings, API Settings) for Collections, Inventory and Skills.');
-  TK.lastFetch=Date.now();
+  TK.lastFetch=Date.now();TKBACK=0;
   return tkSnap(p);
 }
 function tkElapsed(){const now=Date.now();return (TK.accum||0)+(TK.running&&!TK.paused&&TK.resumeAt?now-TK.resumeAt:0)}
@@ -15770,8 +15774,15 @@ async function tkRefresh(quiet){
   if(!TK.running||TK.busy) return;
   TK.busy=true;if(!quiet) tkMsg('Refreshing...');
   try{
-    TK.cur=await tkPoll();tkSave();
-    tkMsg('Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'. Hypixel only saves your profile every few minutes, so the newest kills may take a little to appear.');
+    const prev=TK.cur,nx=await tkPoll();
+    const same=prev&&prev.sig===nx.sig;
+    nx.ch=same?(prev.ch||prev.t):Date.now();
+    TK.cur=nx;tkSave();
+    const tm=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    if(same){
+      const ago=Math.round((Date.now()-nx.ch)/60000);
+      tkMsg('Checked at '+tm+', but Hypixel sent the same data as '+(ago<1?'a moment ago':ago+' min ago')+'. It has not saved your profile yet. Change island (for example /hub, then back) to force a save, then Refresh.',ago>=3);
+    }else tkMsg('Updated '+tm+'. New data received.');
   }catch(e){tkMsg(e.message||String(e),true)}
   TK.busy=false;tkButtons();renderTrack();
 }
@@ -15811,8 +15822,10 @@ function tkCompute(){
     const dx=(b.xp[t]||0)-(a.xp[t]||0);
     if(tot>0||dx>0) slayer.push({t:SLAYN[t]||t,tiers:tiers.join(', '),tot,xp:dx});
   }
-  return {coins,dPurse,dBank,items,dropVal,profit,el,h,kills,totalKills,slayer,hr:h>0.003?profit/h:null,coinsHr:h>0.003?coins/h:null};
+  const skills=Object.keys(b.sk||{}).map(k=>({k:k.replace(/^SKILL_/,'').toLowerCase().replace(/^./,x=>x.toUpperCase()),n:(b.sk[k]||0)-((a.sk||{})[k]||0)})).filter(x=>x.n>0.5).sort((x,y)=>y.n-x.n);
+  return {skills,coins,dPurse,dBank,items,dropVal,profit,el,h,kills,totalKills,slayer,hr:h>0.003?profit/h:null,coinsHr:h>0.003?coins/h:null};
 }
+function tkAgo(t){const m=Math.floor((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' h '+(m%60)+' min ago'}
 function tkDur(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+'h ':'')+String(m).padStart(2,h?'0':'').slice(-2)+'m '+String(x).padStart(2,'0')+'s'}
 function renderTrack(){
   if(!$('tk-sum')) return;
@@ -15828,6 +15841,7 @@ function renderTrack(){
     +st('Profit per hour',c.hr==null?'-':pn(c.hr),1)
     +st('Coins gained (purse + bank)',pn(c.coins))
     +st('Drops worth',fmt(c.dropVal)+(TK.drops==='sell'?' <span style="font:500 11px var(--body);color:var(--muted)">(not added)</span>':''))
+    +st('Hypixel data last changed',TK.cur&&TK.cur.ch?tkAgo(TK.cur.ch):'-')
     +st('Mobs killed',fmt(c.totalKills))
     +(c.totalKills>0&&c.h>0.003?st('Kills per hour',fmt(c.totalKills/c.h)):'')
     +(c.totalKills>0?st('Profit per kill',pn(c.profit/c.totalKills)):'')
@@ -15835,7 +15849,8 @@ function renderTrack(){
   $('tk-sum').innerHTML=h;
   let t='<div class="trk-two">';
   t+='<div><h4>Item drops</h4>'+(c.items.length?'<div class="scroll"><table class="mini"><thead><tr><th>Item</th><th class="num">Amount</th><th class="num">Price each</th><th class="num">Worth</th></tr></thead><tbody>'+c.items.slice(0,60).map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${fq(x.n)}</td><td class="num">${x.noPrice?'<span class="sub">not on Bazaar</span>':fmt(x.u)}</td><td class="num">${fmt(x.v)}</td></tr>`).join('')+'</tbody></table></div>':'<p class="note">No new collection or sack items yet.</p>')+'</div>';
-  t+='<div><h4>Kills and slayers</h4>'+(c.slayer.length?'<table class="mini"><thead><tr><th>Boss</th><th class="num">Killed</th><th class="num">Slayer XP</th></tr></thead><tbody>'+c.slayer.map(x=>`<tr><td>${esc(x.t)}</td><td class="num">${x.tiers||'-'}</td><td class="num">${fmt(x.xp)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No slayer bosses killed yet.</p>')
+  t+='<div><h4>Kills, slayers and skills</h4>'+(c.slayer.length?'<table class="mini"><thead><tr><th>Boss</th><th class="num">Killed</th><th class="num">Slayer XP</th></tr></thead><tbody>'+c.slayer.map(x=>`<tr><td>${esc(x.t)}</td><td class="num">${x.tiers||'-'}</td><td class="num">${fmt(x.xp)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No slayer bosses killed yet.</p>')
+    +(c.skills.length?'<table class="mini" style="margin-top:10px"><thead><tr><th>Skill</th><th class="num">XP gained</th></tr></thead><tbody>'+c.skills.map(x=>`<tr><td>${esc(x.k)}</td><td class="num">${fmt(x.n)}</td></tr>`).join('')+'</tbody></table>':'')
     +(c.kills.length?'<table class="mini" style="margin-top:10px"><thead><tr><th>Mob</th><th class="num">Kills</th></tr></thead><tbody>'+c.kills.slice(0,15).map(x=>`<tr><td>${esc(nameOf(x.k.toUpperCase()))}</td><td class="num">${fq(x.n)}</td></tr>`).join('')+'</tbody></table>':'')+'</div>';
   t+='</div>';
   $('tk-tables').innerHTML=t;
@@ -15909,9 +15924,11 @@ function tkButtons(){
   setInterval(()=>{
     if(document.hidden||!TK.running) return;
     const c=$('tk-clock');if(c) c.textContent=tkDur(tkElapsed());
-    if(tab==='track'&&(++TKT)%15===0) renderTrack();
+    if(tab==='track'&&(++TKT)%5===0) renderTrack();
   },1000);
-  setInterval(()=>{if(!document.hidden&&TK.running&&!TK.paused&&Date.now()-TK.lastFetch>120000) tkRefresh(true)},30000);
+  TK.int=+(TKS.int??15);$('tk-int').value=String(TK.int);
+  $('tk-int').onchange=()=>{TK.int=+$('tk-int').value;tkSave()};
+  setInterval(()=>{if(TK.int>0&&TK.running&&!TK.paused&&!TK.busy&&Date.now()>TKBACK&&Date.now()-TK.lastFetch>=TK.int*1000-400) tkRefresh(true)},1000);
 })();
 RENDER.track=renderTrack;
 
