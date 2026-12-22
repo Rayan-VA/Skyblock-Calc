@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A Hypixel SkyBlock money calculator. Load a Bazaar price file and it ranks items to craft, Bazaar flips and farming crops by profit per craft and per hour, using adjustable tax, fill mode, volume and farming fortune settings. Looks like a clean data table tool with tabs for craft profit, flips and farming.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* layout idea: one narrow header, a setup strip, settings grid, then tabbed ranked tables */
 :root{--bg:#eef1ee;--panel:#fff;--ink:#18221d;--muted:#5b6a62;--line:#d5ddd7;--accent:#a8650d;--accent-soft:#f6e7cf;--good:#1b7a45;--bad:#b3392b;--head:'Bricolage Grotesque',Georgia,serif;--body:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
@@ -484,6 +484,62 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
 .strip{display:flex;flex-wrap:wrap;gap:8px;margin:14px 2px 0}.strip2{margin-top:8px}.strip:empty{display:none}.pill{padding:4px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--ink);line-height:1.5}.pill.on{border-color:var(--accent);color:var(--accent)}
 details.about{margin:6px 0 14px}details.about>summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:5px 14px 5px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--ink)}details.about>summary::-webkit-details-marker{display:none}details.about>summary:before{content:"i";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#111;font:700 11px var(--body)}details.about[open]>summary{border-color:var(--accent)}details.about>.note{margin:10px 0 0;padding:12px 16px;border-left:3px solid var(--accent);background:var(--panel);border-radius:0 12px 12px 0;color:var(--ink);line-height:1.6;max-width:90ch}
 .strips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 2px 0}.strips>.strip{display:contents}.strips:not(:has(.pill)){display:none}.hint{display:none!important}label[title]{cursor:help}
+/* ===== New look preview (applies while a preview tab is open) ===== */
+body.sc{--bg:#0d1511;--panel:rgba(22,32,26,.78);--ink:#f1f5f2;--muted:#9fb0a6;--line:rgba(255,255,255,.09);--good:#3ddc84;--bad:#ff6b6b;color-scheme:dark;font-family:'Montserrat','IBM Plex Sans',system-ui,sans-serif;background:radial-gradient(1200px 600px at 20% -10%,rgba(25,195,95,.16),transparent 60%),radial-gradient(900px 500px at 90% 10%,rgba(227,166,66,.10),transparent 60%),#0b110e fixed}
+body.sc::before{opacity:0}
+body.sc header.top h1{font-family:inherit;font-weight:700;font-size:24px;letter-spacing:-.3px;color:var(--ink);text-shadow:none}
+body.sc header.top p{color:var(--muted)}
+body.sc .tabs{gap:4px;border-bottom:1px solid var(--accent);padding-bottom:10px}
+body.sc .tab{border:0;border-radius:999px;padding:7px 14px;margin:0;font:600 14px 'Montserrat',var(--body);color:var(--muted)}
+body.sc .tab:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+body.sc .tab[aria-selected="true"]{background:var(--accent);color:#06210f}
+body.sc .panel,body.sc .scroll,body.sc .fset,body.sc details.about,body.sc .settings{background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+body.sc .fset{padding:14px 16px}
+body.sc .trk-h{font:700 22px 'Montserrat',var(--body);margin:0}
+body.sc .trk-sub{color:var(--muted)}
+body.sc th{background:transparent;color:var(--muted);font:700 11px 'Montserrat',var(--body);letter-spacing:.08em;border-bottom:1px solid var(--line)}
+body.sc td{border-bottom:1px solid rgba(255,255,255,.05)}
+body.sc tr.row:hover td{background:rgba(25,195,95,.08)}
+body.sc td.num{font-family:'Montserrat',var(--body);font-weight:600}
+body.sc .btn,body.sc .bk-btn{border-radius:999px}
+body.sc .btn.primary,body.sc #p-acf .btn{background:var(--accent);border-color:var(--accent);color:#06210f;font-weight:700;padding:8px 16px}
+body.sc input,body.sc select{border-radius:10px!important;background:rgba(0,0,0,.28)!important;border:1px solid var(--line)!important;color:var(--ink)}
+body.sc .chip{border-radius:999px}
+body.sc .chip.miss{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.45);color:#ff9c9c}
+body.sc .pbd{color:var(--good);font-weight:600}
+body.sc .sub{color:var(--muted)}
+.navbtns{display:none}
+body.sc .navbtns{display:flex;justify-content:space-between;margin:18px 0 6px}
+body.sc .navbtns button{background:var(--accent);color:#06210f;border:0;border-radius:999px;padding:8px 16px;font:700 14px 'Montserrat',var(--body);cursor:pointer}
+body.sc .navbtns button:hover{filter:brightness(1.1)}
+.scnote{display:none}
+body.sc .scnote{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--good);font:600 12px 'Montserrat',var(--body)}
+
+body.sc .panel .fset,body.sc .panel .settings,body.sc #filters .fset,body.sc #filters .settings,body.sc .panel details.about,body.sc #filters details.about{background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
+body.sc details.about summary{padding:6px 12px}
+:root:root:root{--accent:#19c35f;--accent-soft:rgba(25,195,95,.14)}
+body.sc #look-theme{display:none}
+body.sc h2,body.sc h3,body.sc .panel h2{font-family:'Montserrat',var(--body)}
+body.sc .strips .pill,body.sc .evpill{border-radius:999px}
+body.sc .scnote{display:none}
+body.sc .navbtns{margin-top:22px}
+
+.dsplit{display:grid;grid-template-columns:minmax(300px,520px) minmax(340px,1fr);column-gap:28px;align-items:start}
+.dsplit>.pc-wrap{grid-column:2;grid-row:1/span 12;margin:0}
+.dsplit>:not(.pc-wrap){grid-column:1;min-width:0}
+.pc-wrap{margin:12px 0 0}
+.pc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pc-leg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pc-leg i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-left:8px}
+.pc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.pc-stats div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.pc-stats span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pc-stats b{font-size:15px}
+.pc-box{position:relative;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:6px}
+.pc-box .pchart{max-width:none;background:none;width:100%}
+.pc-tip{position:absolute;pointer-events:none;background:rgba(10,16,13,.95);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.5;white-space:nowrap}
+.pc-empty{padding:30px 16px;text-align:center;color:var(--muted);background:rgba(0,0,0,.2);border:1px dashed var(--line);border-radius:12px}
+@media (max-width:900px){.dsplit{display:block}.pc-stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 <main>
   <div class="tabs" role="tablist" id="tabs">
@@ -543,6 +599,7 @@ details.about{margin:6px 0 14px}details.about>summary{display:inline-flex;align-
       <span id="count-todo" class="note" style="margin:0"></span>
     </div>
     <p class="note">Everything the other tabs know, ranked together. <b>Active</b> means you have to be doing it (slayers, farming, mobs, crafting, NPC runs). <b>Passive</b> runs by itself while you do something else (forge, Bazaar orders, minions). Profit per hour already respects your coin budget, market demand and your share of the market from Settings. Click the star to watch a row, or Open to jump to its recipe or drops.</p>
+    <p class="note" style="margin:0 0 10px"><b>Worth-it score</b> is the profit per hour after taking off points for risk, so it is always lower than or equal to the profit. It goes down when few of the item sell per week (you cannot sell it all), when it needs a lot of coins for a small return, and when the hourly number rests on a guess about how often the mob spawns. Higher is better. <b>Most profit</b> sorts by the raw profit instead.</p>
     <div class="msum" id="todo-sum"></div>
     <div class="scroll" id="t-todo"></div>
   </section>
@@ -14586,6 +14643,9 @@ const MOBRATE=[
  [/^(Field Mouse|Earthworm|Cricket|Locust|Fly|Beetle|Mite|Rat|Slug|Moth|Mosquito|Dragonfly|Firefly|Praying Mantis)$/,40,'Garden pest: about 40 per hour'],
  [/^Shiny Pig$/,5,'Rare spawn: about 5 per hour'],
  [/^(Wiki Tiki|Frog Prince|Plhlegblast|Fireproof Witch|Pyroclastic Worm|Fire Eel|Lava Leech|Lava Flame|Lava Blaze|Lava Pigman|Giant Isopod|Blue Ringed Octopus|Phantom Fisher|Seacurse|Sea Witch|Poisoned Water Worm|Water Worm|Manta Ray|Rider of the Deep|Abyssal Miner)$/,25,'Fishing creature: about 25 per hour'],
+ [/Jerry$/,6,'Jerry event mob: only a few spawn per hour'],
+ [/^(Alligator|Backwater Cloak)$/,40,'Bayou fishing: about 40 per hour'],[/^Titanoboa$/,4,'Bayou fishing legend: about 4 per hour'],
+ [/Protector$/,3,'End golem event: about 3 per hour'],[/^Beeheemoth$/,3,'Rare boss: about 3 per hour'],[/Guardian$/,6,'Rare guardian: a few per hour'],[/Grubber$/,15,'Mining spawn: about 15 per hour'],
  [/^Reindrake$/,3,'Event boss'],
  [/Ender Dragon$/,5,'Dragon fight: about one every 10 minutes'],
  [/^Golem( \(Master Mode\))?$/,3,'Golem event: about 3 per hour'],
@@ -14616,12 +14676,13 @@ function mobRows(mobs,P,S,names){
       const p=guaranteed?1:Math.min(1,pct/100*(1+((S.mobMf!==undefined?S.mobMf:S.mf)||0)/100));
       const v=p*u*(qty||1),perHr=p*rate,pHr=guaranteed?1:1-Math.pow(1-p,Math.max(rate,0)),likely=guaranteed||pHr>=0.5;
       val+=v;if(likely)typ+=v;if(guaranteed)sure+=v;
-      drops.push({name:names(id),pct,p:p*100,qty:qty||1,unit:u,v,likely,perHr,pHr,guaranteed,perKill:u*(qty||1)});
+      drops.push({id,name:names(id),pct,p:p*100,qty:qty||1,unit:u,v,likely,perHr,pHr,guaranteed,perKill:u*(qty||1)});
     }
     const total=m.c+val;if(total<=0) continue;
     drops.sort((a,b)=>b.v-a.v);
     const bd=drops[0];
-    rows.push({id:'mob:'+m.n+':'+m.l,mob:1,name:m.n,lvl:m.l,coins:m.c,val,sure,profit:total,rate,rateWhy:why,avgHr:total*rate,profitHr:(m.c+typ)*rate,sureHr:(m.c+sure)*rate,xp:m.x,margin:Infinity,cost:0,req:'',top:bd?bd.name+(bd.guaranteed?' (always)':' ('+pctS(bd.p)+'%)'):'',drops});
+    const bdId=drops.length?drops[0].id:null;
+    rows.push({id:'mob:'+m.n+':'+m.l,mob:1,defRate:why.startsWith('Normal mob'),dropId:bdId,name:m.n,lvl:m.l,coins:m.c,val,sure,profit:total,rate,rateWhy:why,avgHr:total*rate,profitHr:(m.c+typ)*rate,sureHr:(m.c+sure)*rate,xp:m.x,margin:Infinity,cost:0,req:'',top:bd?bd.name+(bd.guaranteed?' (always)':' ('+pctS(bd.p)+'%)'):'',drops});
   }
   return rows;
 }
@@ -14815,13 +14876,13 @@ function craftDetail(r){
     }
     h+='</div><div class="rarrow">&rarr;</div>'+outSlot(r)+'<div class="rinfo">'+(r.req?esc(r.req)+'<br>':'')+'Hover a slot to see the item name.</div></div>';
   }
-  return h+ingDetail(r);
+  return '<div class="dsplit">'+h+ingDetail(r)+'</div>';
 }
 function slotsDetail(r){
   let h='<div class="recipe"><div class="rrow">';
   for(const i of r.ing) h+=slotHtml(i.name,i.id,i.q);
   h+='</div><div class="rarrow">&rarr;</div>'+outSlot(r)+'<div class="rinfo">'+(r.hrs?'Forge time: '+fmtH(r.hrs)+'<br>':'')+(r.npc?'Sold by: '+esc(r.npc)+'<br>':'')+'</div></div>';
-  return h+ingDetail(r);
+  return '<div class="dsplit">'+h+ingDetail(r)+'</div>';
 }
 function renderList(name,rows,cols,detail,emptyMsg,loadMsg){
   for(const r of rows) if(r.roi!==undefined){r.demandF=Math.min(1,Math.max(0.3,Math.log10(Math.max(r.vol||1,1))/5.5));r.worth=Math.sqrt(Math.max(r.profitHr,0)*Math.max(r.roi,0))*r.demandF}
@@ -15411,6 +15472,7 @@ function renderAlerts(){
     return `<div class="arow"><div class="an">${iconHtml(id,a.name,26)} ${esc(a.name)}<span class="asub">Alert when ${esc(aText(a))}</span></div><div>Now ${v==null?'-':esc(fmt(v))}</div><div>${a.on?'<span class="chip best">reached</span>':'<span class="pbd">waiting</span>'}</div><button type="button" class="adel" data-id="${esc(id)}">Remove</button></div>`}).join('');
 }
 document.addEventListener('click',e=>{
+  const gb=e.target.closest('.navbtns button');if(gb){setTab(gb.dataset.go);window.scrollTo(0,0);return}
   const t=e.target;if(!t||!t.closest)return;
   const bell=t.closest('.bell');if(bell){e.stopPropagation();openBell(bell);return}
   const pop=$('bellpop');
@@ -15511,17 +15573,43 @@ function priceChart(id,w,h){
   const t=o.t.concat([Date.now()]),sv=o.s.concat([p.s]),bv=o.b.concat([p.b]);
   const all=sv.concat(bv).filter(x=>x>0);if(all.length<3) return null;
   let mn=Math.min(...all),mx=Math.max(...all);if(mx===mn){mx=mn*1.01+1}
-  const L=6,R=6,T=8,B=8,t0=t[0],t1=t[t.length-1]||t0+1;
-  const X=i=>(L+(t[i]-t0)/((t1-t0)||1)*(w-L-R)).toFixed(1),Y=v=>(T+(1-(v-mn)/(mx-mn))*(h-T-B)).toFixed(1);
-  const line=(arr,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linejoin="round" points="'+arr.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>';
+  const pad=(mx-mn)*.12;mn=Math.max(0,mn-pad);mx=mx+pad;
+  const L=58,R=14,T=14,B=28,t0=t[0],t1=t[t.length-1]||t0+1;
+  const X=i=>L+(t[i]-t0)/((t1-t0)||1)*(w-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(h-T-B);
+  const pts=(arr)=>arr.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  let g='';
+  for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4,y=Y(v).toFixed(1);g+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+y+'" y2="'+y+'" stroke="rgba(255,255,255,.08)"/><text x="'+(L-8)+'" y="'+(+y+4)+'" text-anchor="end" font-size="11" fill="#9fb0a6">'+fmt(v)+'</text>'}
+  const span=(t1-t0)/3.6e6;
+  const xl=[[0,'-'+fmtH(span)],[.5,'-'+fmtH(span/2)],[1,'now']];
+  for(const [f,lab] of xl) g+='<text x="'+(L+(w-L-R)*f).toFixed(1)+'" y="'+(h-8)+'" text-anchor="'+(f===0?'start':f===1?'end':'middle')+'" font-size="11" fill="#9fb0a6">'+lab+'</text>';
+  const base=(h-B).toFixed(1);
+  const area='<polygon points="'+X(0).toFixed(1)+','+base+' '+pts(sv)+' '+X(sv.length-1).toFixed(1)+','+base+'" fill="url(#pcg)"/>';
+  const line=(arr,c,wd)=>'<polyline fill="none" stroke="'+c+'" stroke-width="'+wd+'" stroke-linejoin="round" stroke-linecap="round" points="'+pts(arr)+'"/>';
+  const data=t.map((x,i)=>[Math.round(X(i)),Math.round(Y(sv[i])),fmt(sv[i]),fmt(bv[i]),fmtH((t1-x)/3.6e6)]);
   const a=sv.filter(x=>x>0).sort((x,y)=>x-y),med=a[a.length>>1];
-  return {svg:'<svg viewBox="0 0 '+w+' '+h+'" class="pchart" role="img" aria-label="Price history">'+line(bv,'#f5b83d')+line(sv,'#7dd3fc')+'</svg>',mn:Math.min(...sv.filter(x=>x>0)),mx:Math.max(...sv),now:p.s,med,hrs:(t1-t0)/3.6e6};
+  const svg='<svg viewBox="0 0 '+w+' '+h+'" class="pchart" role="img" aria-label="Price history" data-pts="'+esc(JSON.stringify(data))+'"><defs><linearGradient id="pcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19c35f" stop-opacity=".35"/><stop offset="1" stop-color="#19c35f" stop-opacity="0"/></linearGradient></defs>'+g+area+line(bv,'#f5b83d',2)+line(sv,'#3ddc84',2.5)+'<line class="pcx" x1="0" x2="0" y1="'+T+'" y2="'+base+'" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3" visibility="hidden"/><circle class="pcd" r="5" fill="#3ddc84" stroke="#0b110e" stroke-width="2" visibility="hidden"/></svg>';
+  return {svg,mn:Math.min(...sv.filter(x=>x>0)),mx:Math.max(...sv),now:p.s,med,hrs:(t1-t0)/3.6e6};
 }
 function sparkHtml(id){
-  const c=priceChart(id,440,100);
-  if(!c) return '<p class="note" style="margin:8px 0 0">Price history builds while this page is open, one point every 20 minutes. Come back in a while.</p>';
-  return `<div class="pc-wrap"><div class="note" style="margin:0 0 4px">Last ${fmtH(c.hrs)}: <span style="color:#7dd3fc">sell price</span> low ${fmt(c.mn)}, high ${fmt(c.mx)}, now ${fmt(c.now)}, usual ${fmt(c.med)}. <span style="color:#f5b83d">Buy price</span> is the orange line.</div>${c.svg}</div>`;
+  const c=priceChart(id,640,300);
+  if(!c) return '<div class="pc-wrap"><div class="pc-empty">Price history builds while this page is open, one point every 20 minutes. Come back in a while.</div></div>';
+  return `<div class="pc-wrap"><div class="pc-top"><b>Price history</b><span class="pc-leg"><i style="background:#3ddc84"></i>Sell price <i style="background:#f5b83d"></i>Buy price</span></div><div class="pc-stats"><div><span>Now</span><b>${fmt(c.now)}</b></div><div><span>Usual</span><b>${fmt(c.med)}</b></div><div><span>Low</span><b>${fmt(c.mn)}</b></div><div><span>High</span><b>${fmt(c.mx)}</b></div></div><div class="pc-box">${c.svg}<div class="pc-tip" hidden></div></div></div>`;
 }
+document.addEventListener('mousemove',e=>{
+  const sv=e.target.closest&&e.target.closest('.pchart');
+  for(const b of document.querySelectorAll('.pc-box.on')) if(!sv||b!==sv.parentNode){b.classList.remove('on');const t=b.querySelector('.pc-tip');if(t)t.hidden=true;for(const x of b.querySelectorAll('.pcx,.pcd'))x.setAttribute('visibility','hidden')}
+  if(!sv) return;
+  let d;try{d=JSON.parse(sv.dataset.pts)}catch(x){return}
+  const r=sv.getBoundingClientRect(),vw=sv.viewBox.baseVal.width,mx=(e.clientX-r.left)/r.width*vw;
+  let bi=0;for(let i=1;i<d.length;i++) if(Math.abs(d[i][0]-mx)<Math.abs(d[bi][0]-mx)) bi=i;
+  const p=d[bi],box=sv.parentNode,tip=box.querySelector('.pc-tip');
+  const ln=sv.querySelector('.pcx'),dot=sv.querySelector('.pcd');
+  ln.setAttribute('x1',p[0]);ln.setAttribute('x2',p[0]);ln.setAttribute('visibility','visible');
+  dot.setAttribute('cx',p[0]);dot.setAttribute('cy',p[1]);dot.setAttribute('visibility','visible');
+  box.classList.add('on');tip.hidden=false;
+  tip.innerHTML='<b>'+(p[4]==='0 min'||p[4]==='0 h'?'now':p[4]+' ago')+'</b><br>Sell '+p[2]+'<br>Buy '+p[3];
+  const px=p[0]/vw*r.width;tip.style.left=Math.min(px+12,r.width-110)+'px';tip.style.top='8px';
+});
 function miniSpark(id){
   const o=HIST.series.get(id),p=P.get(id);
   if(!o||o.s.length<4||!p) return '';
@@ -15556,7 +15644,7 @@ const PROF=null;function lockedReq(){return false}
 /* ===== everything ranked together ===== */
 function gatherAll(S){
   const out=[];if(!P.size||!RECIPES.length) return out;
-  const worthOf=r=>{const dF=Math.min(1,Math.max(0.3,Math.log10(Math.max(r.vol||1,1))/5.5));const roi=r.needs>0?Math.max(r.profitHr/r.needs*100,0.01):100;return Math.sqrt(Math.max(r.profitHr,0)*roi)*dF};
+  const worthOf=r=>{const dF=r.noVol?1:Math.min(1,Math.max(0.3,Math.log10(Math.max(r.vol||1,1))/5.5));const roi=r.needs>0?Math.max(r.profitHr/r.needs*100,0.01):0;const eff=r.needs>0&&!r.oneTime?roi/(roi+5):1;const rel=r.rel||1;return Math.max(r.profitHr,0)*dF*eff*rel};
   const push=(tb,type,r,o)=>{
     const x=Object.assign({tab:tb,tabLabel:TABL[tb],type,id:r.id,wkey:tb+'|'+r.id,name:r.name,profitHr:r.profitHr,profit:r.profit,vol:r.vol||0,needs:0},o||{});
     x.roi=x.needs>0?x.profitHr/x.needs*100:0;x.worth=worthOf(x);out.push(x);
@@ -15566,9 +15654,9 @@ function gatherAll(S){
   for(const r of forgeRows(EX.forge,P,S,nameOf)) push('forge','Passive',r,{needs:r.cost*r.perHour});
   for(const r of flipRows(P,S,nameOf)) push('flip','Passive',r,{needs:r.buy*r.perHour});
   for(const r of npcRows(EX.npc,P,S,nameOf)) push('npc','Active',r,{needs:r.cost*r.perHour});
-  for(const r of mobRows(EX.mobs,P,S,nameOf)) if(r.profitHr>0) push('mob','Active',r,{vol:1e6,noVol:true});
+  for(const r of mobRows(EX.mobs,P,S,nameOf)) if(r.profitHr>0){const dp=r.dropId&&P.get(r.dropId);const v=dp?Math.min(dp.sw||0,dp.bw||0)||dp.sw||0:0;push('mob','Active',r,{vol:v||1e6,noVol:!v,rel:r.defRate?0.6:0.85})}
   const SS=Object.assign({},S,{slType:'all',slTier:'all'});
-  for(const r of slayerRows(EX.mobs,SS,nameOf,id=>priceOf(id,S),SLAYERS)) if(r.profitHr>0) push('slayer','Active',r,{vol:1e6,noVol:true});
+  for(const r of slayerRows(EX.mobs,SS,nameOf,id=>priceOf(id,S),SLAYERS)) if(r.profitHr>0) push('slayer','Active',r,{vol:1e6,noVol:true,rel:0.85});
   const one=num('td-onetime',0),owned=PROF&&PROF.owned;
   for(const r of minionRows(EX.minions,P,S,nameOf,SINGLE,owned)){
     if(r.nodata||r.profitDay<=0||r.have>=r.tier) continue;
@@ -15599,9 +15687,9 @@ function renderTodo(S){
     {k:'type',label:'Type',cell:r=>`<span class="kchip ${r.type==='Active'?'act':'pas'}">${r.type}</span>`},
     {k:'profitHr',label:'Profit / hour',num:1,cell:r=>pn(r.profitHr)},
     {k:'total',label:'In '+fmtH(hrs),num:1,cell:r=>pn(r.total)},
-    {k:'needs',label:'Coins needed',num:1,cell:r=>r.needs>0?money(r.needs)+`<span class="sub">${r.oneTime?'one time':'per hour'}</span>`:'<span class="pbd">none</span>'},
-    {k:'roi',label:'Return on coins',num:1,cell:r=>r.needs>0?(r.oneTime?`<span class="${payCls(r.payDays)}">pays back in ${fmtD(r.payDays)}</span>`:r.roi.toFixed(1)+'% / hour'):'<span class="pbd">-</span>'},
-    {k:'vol',label:'Demand',num:1,cell:r=>r.noVol?'<span class="pbd">n/a</span>':demandCell(r.vol)},
+    {k:'needs',label:'Coins needed',num:1,cell:r=>r.needs>0?money(r.needs)+`<span class="sub">${r.oneTime?'one time':'per hour'}</span>`:'<span class="sub">free</span>'},
+    {k:'roi',label:'Return on coins',num:1,cell:r=>r.needs>0?(r.oneTime?`<span class="${payCls(r.payDays)}">pays back in ${fmtD(r.payDays)}</span>`:r.roi.toFixed(1)+'% / hour'):'<span class="sub">no coins to return</span>'},
+    {k:'vol',label:'Demand',num:1,cell:r=>r.noVol?'<span class="sub">not sold</span>':demandCell(r.vol)},
     {k:'worth',label:'Worth-it score',num:1,cell:r=>fmt(r.worth)},
     {k:'go',label:'',cell:r=>`<button class="btn go" type="button" data-go="${esc(r.wkey)}">Open</button>`}];
   const t=table(cols,rows,'todo');
@@ -16912,13 +17000,13 @@ function shProgHtml(S){
 })();
 /* ---------------- Look: theme and accent ---------------- */
 (function(){
-  const ACC=[['Gold','#e3a642','#a8650d'],['Green','#52c585','#1b7a45'],['Blue','#5aa9ff','#1f6fd1'],['Pink','#ff7ab8','#c2347c'],['Purple','#a78bfa','#6d45d6'],['Red','#ff7b6b','#c0392b']];
+  const ACC=[['Mint','#19c35f','#19c35f'],['Gold','#e3a642','#a8650d'],['Blue','#5aa9ff','#1f6fd1'],['Pink','#ff7ab8','#c2347c'],['Purple','#a78bfa','#6d45d6'],['Red','#ff7b6b','#c0392b']];
   let L={theme:'auto',accent:0};
   try{Object.assign(L,JSON.parse(localStorage.getItem('sb-look')||'{}'))}catch(e){}
   const root=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:true,addEventListener(){}};
-  function dark(){return L.theme==='dark'||(L.theme==='auto'&&mq.matches)}
+  function dark(){return true}
   function apply(){
-    if(L.theme==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',L.theme);
+    root.setAttribute('data-theme','dark');
     const a=ACC[L.accent]||ACC[0],d=dark();
     if(L.accent===0&&d){root.style.removeProperty('--accent');root.style.removeProperty('--accent-soft')}
     else{root.style.setProperty('--accent',d?a[1]:a[2]);root.style.setProperty('--accent-soft',d?'color-mix(in srgb,'+a[1]+' 22%,#111714)':'color-mix(in srgb,'+a[2]+' 16%,#ffffff)')}
@@ -16985,6 +17073,7 @@ function setTab(t){
   const was=tab;tab=t;
   for(const b of document.querySelectorAll('.tab')) b.setAttribute('aria-selected',String(b.dataset.tab===t));
   for(const k of Object.keys(RENDER)) $('p-'+k).hidden=k!==t;
+  
   renderAll();
   if(t==='updates') markSeen(); else if(was==='updates'){NEWIDS=new Set();updateBadge()}
 }
@@ -17068,6 +17157,10 @@ Promise.resolve(['d-rec','d-nm','d-ex','d-mi','d-ic'].map(i=>JSON.parse(document
   }catch(e){}
   renderAll();
 }).catch(()=>{renderAll();setMsg('Could not load the recipe files. Reload the page.',true)});
+document.body.classList.add('sc');
+(function(){const tabs=[...document.querySelectorAll('.tab')].map(b=>({k:b.dataset.tab,n:b.textContent.replace(/\s*\d*\s*$/,'').trim()||b.textContent.trim()}));
+tabs.forEach((t,i)=>{const p=document.getElementById('p-'+t.k);if(!p) return;const d=document.createElement('div');d.className='navbtns';
+d.innerHTML=(i>0?'<button type="button" data-go="'+tabs[i-1].k+'">&larr; '+tabs[i-1].n+'</button>':'<span></span>')+(i<tabs.length-1?'<button type="button" data-go="'+tabs[i+1].k+'">'+tabs[i+1].n+' &rarr;</button>':'<span></span>');p.appendChild(d)})})();
 renderAll();
 
 let timer=null;
