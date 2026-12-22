@@ -630,7 +630,6 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
           <input id="tk-drops" type="hidden" value="keep">
           <small id="tk-segnote">Their Bazaar value is added to your coin gain.</small>
         </div>
-        <label class="trk-f" style="margin-top:12px"><span>Auto-refresh</span><select id="tk-int"><option value="10">Every 10 seconds (fastest)</option><option value="15" selected>Every 15 seconds</option><option value="30">Every 30 seconds</option><option value="60">Every minute</option><option value="0">Off, I will press Refresh</option></select><small id="tk-intnote">Hypixel itself only saves your profile every few minutes, so faster checks catch the update sooner but cannot show anything newer.</small></label>
         <div class="trk-actions">
           <button id="tk-start" class="trk-btn pri" type="button">Start</button>
           <button id="tk-pause" class="trk-btn" type="button" disabled>Pause</button>
@@ -15950,8 +15949,7 @@ function tkButtons(){
     const c=$('tk-clock');if(c) c.textContent=tkDur(tkElapsed());
     if(tab==='track'&&(++TKT)%5===0) renderTrack();
   },1000);
-  TK.int=+(TKS.int??15);$('tk-int').value=String(TK.int);
-  $('tk-int').onchange=()=>{TK.int=+$('tk-int').value;tkSave()};
+  TK.int=15;
   setInterval(()=>{if(TK.int>0&&TK.running&&!TK.paused&&!TK.busy&&Date.now()>TKBACK&&Date.now()-TK.lastFetch>=TK.int*1000-400) tkRefresh(true)},1000);
 })();
 RENDER.track=renderTrack;
