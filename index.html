@@ -43,15 +43,52 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
 .jerr{margin:4px 0 8px;color:#e8a24a;font-size:13px}.jfoot{margin-top:8px}
 .mini th{font:600 11px var(--body);color:var(--muted);text-align:left;padding:2px 8px}.mini th.num{text-align:right}
 .mini-btn{padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 12px var(--body);cursor:pointer}
-.trk-card{padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin-bottom:14px}
-.trk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 14px}
-.trk-stat{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
-.trk-stat b{display:block;font:700 22px var(--head);margin-top:2px}.trk-stat span{font-size:12px;color:var(--muted)}
-.trk-stat.big{border-color:var(--accent)}
-.trk-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
-.trk-two h4{margin:0 0 6px;font:700 15px var(--head)}
-.trk-err{color:#e8a24a}.trk-ok{color:#7fd35a}
+.trk-top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin:4px 0 18px}
+.trk-h{margin:0;font:800 30px var(--head);letter-spacing:-.01em}.trk-sub{margin:6px 0 0;color:var(--muted);max-width:62ch;line-height:1.5}
+.trk-status{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13px;color:var(--muted);max-width:min(560px,100%)}
+.trk-status:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#6b7280}
+.trk-status.ok:before{background:#7fd35a;box-shadow:0 0 0 4px rgba(127,211,90,.18)}.trk-status.err{color:#f0b46a}.trk-status.err:before{background:#e8a24a}
+.trk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-bottom:18px}
+.trk-panel{padding:20px 22px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.trk-ph{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.trk-ph b{display:block;font:700 17px var(--head)}.trk-ph span:not(.trk-n){display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.trk-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1a1204;font:800 14px var(--head)}
+.trk-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media (max-width:620px){.trk-fields{grid-template-columns:1fr}}
+.trk-f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.trk-f>span{font:600 11.5px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.trk-f small{font-size:12px;color:var(--muted)}
+.trk-f input,.trk-f select{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);font:500 14px var(--body);outline:none;transition:border-color .15s,box-shadow .15s}
+.trk-f input:focus,.trk-f select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,184,61,.18)}
+.trk-f select option,.trk-f select optgroup{background:#15122b;color:#eee}
+.trk-seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.trk-seg button{padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 13px var(--body);cursor:pointer}
+.trk-seg button.on{background:var(--accent);color:#1a1204}
+.trk-btn{padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:700 13.5px var(--body);cursor:pointer;transition:transform .1s,background .15s}
+.trk-btn:hover:not(:disabled){background:rgba(255,255,255,.12)}.trk-btn:active:not(:disabled){transform:scale(.98)}
+.trk-btn.pri{background:var(--accent);border-color:var(--accent);color:#1a1204}.trk-btn.pri:hover:not(:disabled){background:#ffc65c}
+.trk-btn.danger{color:#ff8f8f;border-color:rgba(255,120,120,.35)}
+.trk-btn:disabled{opacity:.4;cursor:default}
+.trk-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.trk-help{margin-top:14px;font-size:13px;color:var(--muted)}.trk-help summary{cursor:pointer;color:var(--ink)}.trk-help p{line-height:1.5;margin:8px 0}.trk-help a{color:var(--accent)}
+.trk-h3{margin:26px 0 10px;font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.trk-foot{margin:14px 0 0;font-size:12px;line-height:1.55;color:var(--muted);max-width:90ch}
+.trk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 18px}
+.trk-stat{padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.trk-stat>span:first-child{font:600 11.5px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.trk-stat b{display:block;font:800 26px var(--head);margin-top:6px;letter-spacing:-.01em}
+.trk-stat.big{background:linear-gradient(180deg,rgba(245,184,61,.14),rgba(245,184,61,.04));border-color:rgba(245,184,61,.5)}
+.trk-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.trk-two>div{padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.trk-two h4{margin:0 0 10px;font:700 15px var(--head)}
 .mini-btn:disabled{opacity:.45;cursor:default}
+.trk-combo{position:relative}
+.trk-combo input{cursor:text}
+.trk-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;max-height:320px;overflow:auto;padding:6px;border-radius:12px;background:#17132f;border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.trk-list .g{padding:8px 10px 4px;font:700 10.5px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.trk-list .o{padding:8px 10px;border-radius:8px;font:500 14px var(--body);color:#eee;cursor:pointer}
+.trk-list .o.on,.trk-list .o:hover{background:rgba(245,184,61,.18);color:#fff}
+.trk-list .none{padding:12px;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -545,33 +582,43 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
     <div class="scroll" id="t-farm"></div>
   </section>
   <section id="p-track" role="tabpanel" aria-labelledby="tab-track" hidden>
-    <div class="meta-head"><div><h2>Session tracker</h2><p>Connect your Hypixel API key, press Start, then go slay, farm or mine. Press Refresh (or let it refresh by itself) and the page compares your profile now with when you started: coins, item drops, kills, slayer bosses, time and coins per hour.</p></div></div>
-    <div class="trk-card">
-      <div class="tools">
-        <label>API key <input id="tk-key" type="password" autocomplete="off" placeholder="paste your key" style="width:300px"></label>
-        <label>Minecraft name <input id="tk-name" type="text" autocomplete="off" placeholder="your name" style="width:160px"></label>
-        <button id="tk-connect" class="mini-btn" type="button">Connect</button>
-        <label>Profile <select id="tk-prof"><option value="">connect first</option></select></label>
+    <div class="trk-top"><div><h2 class="trk-h">Session tracker</h2><p class="trk-sub">Press Start, go play, and see your real profit, drops and coins per hour. It compares your Hypixel profile now with when you started.</p></div><div id="tk-status" class="trk-status">Not connected.</div></div>
+    <div class="trk-grid">
+      <div class="trk-panel">
+        <div class="trk-ph"><span class="trk-n">1</span><div><b>Connect</b><span>Once. It remembers you on this PC.</span></div></div>
+        <div class="trk-fields">
+          <label class="trk-f"><span>Hypixel API key</span><input id="tk-key" type="password" autocomplete="off" placeholder="Paste your key"></label>
+          <label class="trk-f"><span>Minecraft name</span><input id="tk-name" type="text" autocomplete="off" placeholder="Your in-game name"></label>
+        </div>
+        <button id="tk-connect" class="trk-btn pri" type="button">Connect</button>
+        <label class="trk-f" style="margin-top:12px"><span>SkyBlock profile</span><select id="tk-prof"><option value="">Connect first</option></select></label>
+        <details class="trk-help"><summary>Where do I get a key?</summary>
+          <p>Sign in at <a href="https://developer.hypixel.net/" target="_blank" rel="noopener">developer.hypixel.net</a>, create a personal development key and paste it here. It stays in this browser and is only sent to Hypixel. Never share it. Development keys expire, so paste a new one if you see "Invalid key".</p>
+          <p>If your browser blocks the request, enter the address of your own proxy (for example a free Cloudflare Worker that forwards to api.hypixel.net).</p>
+          <label class="trk-f"><span>Proxy address (optional)</span><input id="tk-proxy" type="text" placeholder="https://your-worker.example.workers.dev"></label>
+        </details>
       </div>
-      <details class="crop-edit"><summary>Where do I get a key? How is it used?</summary>
-        <p class="note" style="margin-top:8px">Sign in at <a href="https://developer.hypixel.net/" target="_blank" rel="noopener">developer.hypixel.net</a>, create a personal development key and paste it here. It is stored only in this browser (local storage) and is sent only to api.hypixel.net. Never share it. Development keys expire after a while, so paste a new one if you get "Invalid key". If your browser blocks the request, put the address of your own proxy in the box below (optional, for example a free Cloudflare Worker that forwards to api.hypixel.net).</p>
-        <label>Proxy address (optional) <input id="tk-proxy" type="text" placeholder="https://your-worker.example.workers.dev" style="width:340px"></label>
-      </details>
-      <div class="tools" style="margin-top:10px">
-        <label>Activity <input id="tk-label" type="text" placeholder="e.g. Voidgloom T4" style="width:180px"></label>
-        <label>Drops <select id="tk-drops"><option value="keep">I keep them (count their value)</option><option value="sell">I sell them as I go (coins already include them)</option></select></label>
-        <button id="tk-start" class="mini-btn" type="button">Start</button>
-        <button id="tk-pause" class="mini-btn" type="button" disabled>Pause</button>
-        <button id="tk-refresh" class="mini-btn" type="button" disabled>Refresh now</button>
-        <button id="tk-stop" class="mini-btn" type="button" disabled>Stop and save</button>
+      <div class="trk-panel">
+        <div class="trk-ph"><span class="trk-n">2</span><div><b>Session</b><span>Pick what you are doing, then start.</span></div></div>
+        <div class="trk-f"><span>Activity</span><div class="trk-combo"><input id="tk-act" type="text" autocomplete="off" spellcheck="false" placeholder="Type to search, e.g. Voidgloom, F7, Potato..." role="combobox" aria-expanded="false" aria-controls="tk-list"><div id="tk-list" class="trk-list" role="listbox" hidden></div><select id="tk-label" hidden><option value="">Choose what you are doing</option><optgroup label="Slayers"><option>Revenant Horror T3</option><option>Revenant Horror T4</option><option>Revenant Horror T5</option><option>Tarantula Broodfather T3</option><option>Tarantula Broodfather T4</option><option>Tarantula Broodfather T5</option><option>Sven Packmaster T3</option><option>Sven Packmaster T4</option><option>Voidgloom Seraph T3</option><option>Voidgloom Seraph T4</option><option>Inferno Demonlord T3</option><option>Inferno Demonlord T4</option><option>Riftstalker Bloodfiend T3</option><option>Riftstalker Bloodfiend T4</option><option>Riftstalker Bloodfiend T5</option></optgroup><optgroup label="Dungeons"><option>Catacombs F1</option><option>Catacombs F2</option><option>Catacombs F3</option><option>Catacombs F4</option><option>Catacombs F5</option><option>Catacombs F6</option><option>Catacombs F7</option><option>Master Mode M1</option><option>Master Mode M2</option><option>Master Mode M3</option><option>Master Mode M4</option><option>Master Mode M5</option><option>Master Mode M6</option><option>Master Mode M7</option></optgroup><optgroup label="Kuudra"><option>Kuudra Basic</option><option>Kuudra Hot</option><option>Kuudra Burning</option><option>Kuudra Fiery</option><option>Kuudra Infernal</option></optgroup><optgroup label="Combat grinding"><option>Zealots</option><option>Bruisers</option><option>Voidlings</option><option>Endermen</option><option>Blazes and Crimson Isle mobs</option><option>Spider's Den mobs</option><option>Other combat</option></optgroup><optgroup label="Farming"><option>Wheat</option><option>Carrot</option><option>Potato</option><option>Pumpkin</option><option>Melon</option><option>Cocoa Beans</option><option>Sugar Cane</option><option>Cactus</option><option>Nether Wart</option><option>Mushroom</option><option>Sunflower</option><option>Moonflower</option><option>Wild Rose</option></optgroup><optgroup label="Mining"><option>Dwarven Mines</option><option>Crystal Hollows</option><option>Glacite Tunnels</option><option>Glacite Mineshafts</option><option>Other mining</option></optgroup><optgroup label="Fishing"><option>Water fishing</option><option>Lava fishing</option><option>Ice fishing</option><option>Other fishing</option></optgroup><optgroup label="Foraging"><option>Foraging on Galatea</option><option>Foraging in the Park</option><option>Other foraging</option></optgroup><optgroup label="Other"><option>Something else</option></optgroup></select></div></div>
+        <div class="trk-f" style="margin-top:12px"><span>What happens to your drops?</span>
+          <div class="trk-seg" id="tk-seg"><button type="button" data-v="keep" class="on">I keep them</button><button type="button" data-v="sell">I sell them as I go</button></div>
+          <input id="tk-drops" type="hidden" value="keep">
+          <small id="tk-segnote">Their Bazaar value is added to your coin gain.</small>
+        </div>
+        <div class="trk-actions">
+          <button id="tk-start" class="trk-btn pri" type="button">Start</button>
+          <button id="tk-pause" class="trk-btn" type="button" disabled>Pause</button>
+          <button id="tk-refresh" class="trk-btn" type="button" disabled>Refresh</button>
+          <button id="tk-stop" class="trk-btn danger" type="button" disabled>Stop and save</button>
+        </div>
       </div>
-      <div class="sub" id="tk-status" style="margin-top:6px">Not connected.</div>
     </div>
     <div id="tk-sum"></div>
     <div id="tk-tables"></div>
-    <h3 class="evsec">Saved sessions</h3>
+    <h3 class="trk-h3">Saved sessions</h3>
     <div id="tk-hist"></div>
-    <p class="meta-foot">Hypixel only updates your profile data every few minutes and when you change area or log out, so the numbers can lag. If nothing moves, wait a minute or switch lobby and press Refresh. Items only show up if they are in a collection or a sack (rare drops that go to your inventory only, like Judgement Core, are not visible to the API). Time is measured on your computer's clock from when you press Start.</p>
+    <p class="trk-foot">Hypixel only updates your profile every few minutes and when you change area or log out, so numbers can lag. If nothing moves, wait a minute or switch lobby, then press Refresh. Items only show up if they are in a collection or a sack, so inventory-only rare drops like Judgement Core are invisible to the API. Time runs on your computer's clock from when you press Start.</p>
   </section>
 </main>
 </div>
@@ -15638,7 +15685,7 @@ let TKT=0;
 const TKS=(()=>{try{return JSON.parse(localStorage.getItem('sbtrk')||'{}')}catch(e){return {}}})();
 const TK={key:TKS.key||'',name:TKS.name||'',uuid:TKS.uuid||'',pid:TKS.pid||'',proxy:TKS.proxy||'',profiles:[],start:TKS.start||null,cur:TKS.cur||null,running:!!TKS.running,paused:!!TKS.paused,accum:TKS.accum||0,resumeAt:TKS.resumeAt||0,label:TKS.label||'',drops:TKS.drops||'keep',hist:TKS.hist||[],busy:false,msg:'',err:false,lastFetch:0};
 function tkSave(){try{localStorage.setItem('sbtrk',JSON.stringify({key:TK.key,name:TK.name,uuid:TK.uuid,pid:TK.pid,proxy:TK.proxy,start:TK.start,cur:TK.cur,running:TK.running,paused:TK.paused,accum:TK.accum,resumeAt:TK.resumeAt,label:TK.label,drops:TK.drops,hist:TK.hist.slice(0,30)}))}catch(e){}}
-function tkMsg(t,err){TK.msg=t;TK.err=!!err;const el=$('tk-status');if(el){el.textContent=t;el.className='sub'+(err?' trk-err':'')}}
+function tkMsg(t,err){TK.msg=t;TK.err=!!err;const el=$('tk-status');if(el){el.textContent=t;el.className='trk-status'+(err?' err':(TK.running||TK.uuid?' ok':''))}}
 const SLAYN={zombie:'Revenant Horror',spider:'Tarantula Broodfather',wolf:'Sven Packmaster',enderman:'Voidgloom Seraph',blaze:'Inferno Demonlord',vampire:'Riftstalker Bloodfiend'};
 const ROMN=['I','II','III','IV','V'];
 async function tkGet(path,useKey){
@@ -15707,6 +15754,7 @@ function tkElapsed(){const now=Date.now();return (TK.accum||0)+(TK.running&&!TK.
 async function tkStart(){
   if(TK.busy) return;
   TK.pid=$('tk-prof').value||TK.pid;TK.label=$('tk-label').value.trim();TK.drops=$('tk-drops').value;
+  if(!TK.label){tkMsg('Pick an activity first.',true);return}
   if(TK.running&&!confirm('A session is already running. Discard it and start a new one?')) return;
   TK.busy=true;tkMsg('Taking the starting snapshot...');
   try{
@@ -15770,7 +15818,7 @@ function renderTrack(){
   if(!$('tk-sum')) return;
   const c=tkCompute();
   if(!c){
-    $('tk-sum').innerHTML=TK.running?'<div class="empty">Waiting for the first update.</div>':'<div class="empty">No session running. Connect, pick your profile and press Start.</div>';
+    $('tk-sum').innerHTML=TK.running?'<div class="empty">Waiting for the first update.</div>':'<div class="empty" style="padding:26px 0">No session running yet.</div>';
     $('tk-tables').innerHTML='';tkHist();return;
   }
   const st=(label,val,big)=>`<div class="trk-stat${big?' big':''}"><span>${label}</span><b>${val}</b></div>`;
@@ -15795,7 +15843,7 @@ function renderTrack(){
 }
 function tkHist(){
   const el=$('tk-hist');if(!el) return;
-  el.innerHTML=TK.hist.length?'<div class="scroll"><table class="mini"><thead><tr><th>When</th><th>Activity</th><th class="num">Time</th><th class="num">Profit</th><th class="num">Per hour</th><th class="num">Kills</th><th></th></tr></thead><tbody>'+TK.hist.map((x,i)=>`<tr><td>${esc(new Date(x.at).toLocaleString([],{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(x.label||'-')}</td><td class="num">${tkDur(x.el)}</td><td class="num">${pn(x.profit)}</td><td class="num">${x.hr==null?'-':pn(x.hr)}</td><td class="num">${fmt(x.kills)}</td><td><button class="mini-btn" data-tkdel="${i}" type="button">Delete</button></td></tr>`).join('')+'</tbody></table></div>':'<p class="note">Finished sessions are saved here, in this browser only.</p>';
+  el.innerHTML=TK.hist.length?'<div class="scroll"><table class="mini"><thead><tr><th>When</th><th>Activity</th><th class="num">Time</th><th class="num">Profit</th><th class="num">Per hour</th><th class="num">Kills</th><th></th></tr></thead><tbody>'+TK.hist.map((x,i)=>`<tr><td>${esc(new Date(x.at).toLocaleString([],{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(x.label||'-')}</td><td class="num">${tkDur(x.el)}</td><td class="num">${pn(x.profit)}</td><td class="num">${x.hr==null?'-':pn(x.hr)}</td><td class="num">${fmt(x.kills)}</td><td><button class="trk-btn" style="padding:4px 10px" data-tkdel="${i}" type="button">Delete</button></td></tr>`).join('')+'</tbody></table></div>':'<p class="note">Finished sessions are saved here, in this browser only.</p>';
 }
 function tkStop(){
   if(!TK.running) return;
@@ -15804,18 +15852,56 @@ function tkStop(){
   TK.running=false;TK.paused=false;TK.start=null;TK.cur=null;TK.accum=0;TK.resumeAt=0;
   tkSave();tkMsg('Session saved.');tkButtons();renderTrack();
 }
+
+function tkCombo(){
+  const inp=$('tk-act'),sel=$('tk-label'),box=$('tk-list');
+  const ITEMS=[];sel.querySelectorAll('optgroup').forEach(g=>g.querySelectorAll('option').forEach(o=>ITEMS.push({g:g.label,t:o.textContent})));
+  let idx=-1,shown=[];
+  const norm=x=>x.toLowerCase().replace(/[^a-z0-9 ]/g,'');
+  function render(q){
+    const ws=norm(q).split(/\s+/).filter(Boolean);
+    shown=ITEMS.filter(it=>{const h=norm(it.t+' '+it.g);return ws.every(w=>h.indexOf(w)>=0)});
+    idx=shown.length&&ws.length?0:-1;
+    let h='',last='';
+    shown.forEach((it,i)=>{if(it.g!==last){h+='<div class="g">'+esc(it.g)+'</div>';last=it.g}h+='<div class="o'+(i===idx?' on':'')+'" role="option" data-i="'+i+'">'+esc(it.t)+'</div>'});
+    box.innerHTML=h||'<div class="none">No match. Try another word.</div>';
+    box.hidden=false;inp.setAttribute('aria-expanded','true');
+  }
+  function hide(){box.hidden=true;inp.setAttribute('aria-expanded','false')}
+  function pick(i){const it=shown[i];if(!it) return;sel.value=it.t;inp.value=it.t;TK.label=it.t;hide()}
+  function sync(){inp.value=sel.value||''}
+  function mark(){box.querySelectorAll('.o').forEach(e=>e.classList.toggle('on',+e.dataset.i===idx));const e=box.querySelector('.o.on');if(e) e.scrollIntoView({block:'nearest'})}
+  inp.addEventListener('focus',()=>{inp.select();render('')});
+  inp.addEventListener('click',()=>{if(box.hidden) render('')});
+  inp.addEventListener('input',()=>{if(!inp.value.trim()){sel.value='';TK.label=''}render(inp.value)});
+  inp.addEventListener('keydown',e=>{
+    if(box.hidden&&(e.key==='ArrowDown'||e.key==='Enter')){render(inp.value);e.preventDefault();return}
+    if(e.key==='ArrowDown'){idx=Math.min(shown.length-1,idx+1);mark();e.preventDefault()}
+    else if(e.key==='ArrowUp'){idx=Math.max(0,idx-1);mark();e.preventDefault()}
+    else if(e.key==='Enter'){if(idx>=0) pick(idx);e.preventDefault()}
+    else if(e.key==='Escape'){hide();sync()}
+  });
+  box.addEventListener('mousedown',e=>{const o=e.target.closest('.o');if(o){e.preventDefault();pick(+o.dataset.i)}});
+  inp.addEventListener('blur',()=>{setTimeout(()=>{hide();const m=ITEMS.find(it=>it.t.toLowerCase()===inp.value.trim().toLowerCase());if(m){sel.value=m.t;inp.value=m.t}else sync()},120)});
+  sync();
+}
+function tkSeg(){
+  const v=$('tk-drops').value;
+  document.querySelectorAll('#tk-seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('tk-segnote').textContent=v==='keep'?'Their Bazaar value is added to your coin gain.':'Your coins already include the sales, so drops are not added again.';
+}
 function tkButtons(){
   const on=TK.running;
-  $('tk-start').disabled=TK.busy||!TK.uuid;$('tk-start').textContent=on?'Restart':'Start';
+  $('tk-start').disabled=TK.busy||!TK.uuid;$('tk-start').textContent=on?'Restart':'Start session';
   $('tk-pause').disabled=!on;$('tk-pause').textContent=TK.paused?'Resume':'Pause';
   $('tk-refresh').disabled=!on||TK.busy;$('tk-stop').disabled=!on;
   $('tk-connect').disabled=TK.busy;
 }
 (function(){
-  $('tk-key').value=TK.key;$('tk-name').value=TK.name;$('tk-proxy').value=TK.proxy;$('tk-label').value=TK.label;$('tk-drops').value=TK.drops;
+  $('tk-key').value=TK.key;$('tk-name').value=TK.name;$('tk-proxy').value=TK.proxy;if(TK.label) $('tk-label').value=TK.label;$('tk-drops').value=TK.drops;tkSeg();tkCombo();
   if(TK.uuid&&TK.pid){TK.profiles=[{id:TK.pid,n:'saved profile',sel:true}];tkFillProfiles()}
   $('tk-connect').onclick=tkConnect;$('tk-start').onclick=tkStart;$('tk-refresh').onclick=()=>tkRefresh(false);$('tk-pause').onclick=tkPause;$('tk-stop').onclick=tkStop;
-  $('tk-drops').onchange=()=>{TK.drops=$('tk-drops').value;tkSave();renderTrack()};
+  $('tk-seg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b) return;$('tk-drops').value=b.dataset.v;TK.drops=b.dataset.v;tkSeg();tkSave();renderTrack()});
   $('tk-prof').onchange=()=>{TK.pid=$('tk-prof').value;tkSave()};
   $('tk-hist').addEventListener('click',e=>{const b=e.target.closest('[data-tkdel]');if(b){TK.hist.splice(+b.dataset.tkdel,1);tkSave();tkHist()}});
   tkButtons();
