@@ -135,6 +135,19 @@ header.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
     <span class="bk"><button id="bk-load" class="bk-btn bk-load" type="button">Load prices</button><button id="look-theme" class="bk-btn" type="button" title="Switch between automatic, dark and light">Theme: Auto</button><span class="swatches" id="look-sw" aria-label="Accent color"></span><button id="bk-exp" class="bk-btn" type="button" title="Save your watchlist, alerts, price overrides and saved sessions to a file">Export</button><button id="bk-imp" class="bk-btn" type="button" title="Load a backup file made by Export">Import</button><input id="bk-file" type="file" accept="application/json,.json" hidden></span>
   </div>
 </header>
+<details class="acct" id="acct">
+  <summary><span class="acct-dot" id="acct-dot"></span><img id="acct-head" class="acct-head" alt="" hidden><b>Account</b><span id="acct-sum">Not connected</span></summary>
+  <div class="acct-body">
+    <p class="note" style="margin:0 0 10px">Put your Hypixel key and name here once. Every tab that needs your profile uses it, and it is saved only in this browser.</p>
+    <div class="acct-row"><label class="trk-f"><span>Hypixel API key</span><input id="tk-key" type="password" autocomplete="off" placeholder="Paste your key"></label><label class="trk-f"><span>Minecraft name</span><input id="tk-name" type="text" autocomplete="off" placeholder="Your in-game name"></label><label class="trk-f"><span>SkyBlock profile</span><select id="tk-prof"><option value="">Connect first</option></select></label><div class="trk-f"><span>&nbsp;</span><button id="tk-connect" class="trk-btn pri" type="button">Connect</button></div></div>
+    <div id="acct-status" class="trk-status" style="margin:8px 0 0">Not connected.</div>
+    <details class="trk-help"><summary>Where do I get a key?</summary>
+          <p>Sign in at <a href="https://developer.hypixel.net/" target="_blank" rel="noopener">developer.hypixel.net</a>, create a personal development key and paste it here. It stays in this browser and is only sent to Hypixel. Never share it. Development keys expire, so paste a new one if you see "Invalid key".</p>
+          <p>If your browser blocks the request, enter the address of your own proxy (for example a free Cloudflare Worker that forwards to api.hypixel.net).</p>
+          <label class="trk-f"><span>Proxy address (optional)</span><input id="tk-proxy" type="text" placeholder="https://your-worker.example.workers.dev"></label>
+        </details>
+  </div>
+</details>
 
 <style>
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
@@ -540,6 +553,18 @@ body.sc .navbtns{margin-top:22px}
 .pc-tip{position:absolute;pointer-events:none;background:rgba(10,16,13,.95);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.5;white-space:nowrap}
 .pc-empty{padding:30px 16px;text-align:center;color:var(--muted);background:rgba(0,0,0,.2);border:1px dashed var(--line);border-radius:12px}
 @media (max-width:900px){.dsplit{display:block}.pc-stats{grid-template-columns:repeat(2,1fr)}}
+
+.acct{margin:0 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.acct>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 16px;font:600 14px var(--body)}
+.acct>summary::-webkit-details-marker{display:none}
+.acct>summary #acct-sum{color:var(--muted);font-weight:500}
+.acct-dot{width:10px;height:10px;border-radius:50%;background:#e0584f;flex:none}.acct-dot.on{background:var(--good,#3ddc84)}
+.acct-body{padding:2px 16px 14px}
+.acct-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.acct .trk-f{display:flex;flex-direction:column;gap:4px}
+.acct .trk-f span{font-size:12px;color:var(--muted)}
+.acct .trk-f input,.acct .trk-f select{width:100%}
+.acct-head{width:28px;height:28px;border-radius:6px;image-rendering:pixelated;flex:none}
 </style>
 <main>
   <div class="tabs" role="tablist" id="tabs">
@@ -565,6 +590,7 @@ body.sc .navbtns{margin-top:22px}
     <button class="tab" role="tab" id="tab-pet" aria-selected="false" aria-controls="p-pet" data-tab="pet">Pet cost</button>
     <button class="tab" role="tab" id="tab-ench" aria-selected="false" aria-controls="p-ench" data-tab="ench">Enchant cost</button>
     <button class="tab" role="tab" id="tab-acf" aria-selected="false" aria-controls="p-acf" data-tab="acf">Craft to AH</button>
+    <button class="tab" role="tab" id="tab-coll" aria-selected="false" aria-controls="p-coll" data-tab="coll">Collections</button>
     <button class="tab" role="tab" id="tab-meta" aria-selected="false" aria-controls="p-meta" data-tab="meta">Meta</button>
     <button class="tab" role="tab" id="tab-updates" aria-selected="false" aria-controls="p-updates" data-tab="updates">Updates <span id="upd-badge" class="badge" hidden></span></button>
   </div>
@@ -793,10 +819,7 @@ body.sc .navbtns{margin-top:22px}
     <section id="p-grow" role="tabpanel" aria-labelledby="tab-grow" hidden>
     <div class="trk-top"><div><h2 class="trk-h">My upgrades</h2><p class="trk-sub">Connect once and see what you are closest to unlocking: skill levels, slayers, Catacombs, Heart of the Mountain, collections and minion slots, with how much is left and what to grind. Uses the same key as the Session tracker and keeps it only in this browser.</p></div></div>
     <div class="fset">
-      <label class="ff-f"><span>Hypixel API key</span><input id="up-key" type="password" autocomplete="off" placeholder="Paste your key"></label>
-      <label class="ff-f"><span>Minecraft name</span><input id="up-name" type="text" autocomplete="off" placeholder="Your name"></label>
-      <label class="ff-f"><span>Profile</span><select id="up-prof"><option value="">connect first</option></select></label>
-      <div class="ff-f"><span>&nbsp;</span><button id="up-go" class="btn" type="button">Check my upgrades</button></div>
+      <div class="ff-f"><span>&nbsp;</span><button id="up-go" class="btn" type="button">Load my upgrades</button></div>
       <label class="ff-f" style="flex-direction:row;align-items:center;gap:8px"><input id="up-auto" type="checkbox" checked style="width:auto"><span>Update every minute</span></label>
     </div>
     <p class="note" id="up-status" style="margin:0 0 10px">Turn on the API settings in SkyBlock (Settings, API Settings) for Skills, Collections and Inventory, or parts will be empty.</p>
@@ -852,22 +875,24 @@ body.sc .navbtns{margin-top:22px}
     <details class="about"><summary>How accurate is this</summary><p class="note">The sell price is just under the cheapest Buy It Now listing of the same item with the same rarity. If the cheapest listing is far below the next one, it is treated as a mistake and the second one is used. Items listed with stars, enchants, reforges or other upgrades have different names or rarity, so they are not mixed in. While this page stays open it also records real sales from the Auction House every minute, so you can see what an item actually sold for. Prices still move fast, so check the listing in game before you craft many. Listing fees: 1% under 10M, 2% under 100M, 2.5% above, plus 1% when you collect 1M or more, plus the listing time fee. Materials use your Bazaar buy setting from Settings.</p></details>
     <div id="t-acf"></div>
   </section>
+  <section id="p-coll" role="tabpanel" aria-labelledby="tab-coll" hidden>
+    <div class="trk-top"><div><h2 class="trk-h">Collections</h2><p class="trk-sub">Pick any collection to see every tier, what you need for it and what it unlocks. If you connected My upgrades, your own progress is filled in. Otherwise type an amount to see where you would be.</p></div></div>
+    <div class="fset">
+      <label class="ff-f"><span>Category</span><select id="coll-cat"><option value="all">All categories</option></select></label>
+      <label class="ff-f"><span>Search</span><input id="coll-q" type="search" placeholder="e.g. wheat" autocomplete="off"></label>
+      <label class="ff-f"><span>Collection</span><select id="coll-pick"></select></label>
+      <label class="ff-f"><span>Amount (optional)</span><input id="coll-amt" type="number" min="0" step="1000" placeholder="your amount"></label>
+    </div>
+    <div id="coll-out"></div>
+    <p class="note" style="margin-top:12px">Boss collections such as Bonzo or Necron are not part of the public collection list, so they are not shown here.</p>
+  </section>
 <section id="p-track" role="tabpanel" aria-labelledby="tab-track" hidden>
     <div class="trk-top"><div><h2 class="trk-h">Session tracker</h2><p class="trk-sub">Press Start, go play, and see your real profit, drops and coins per hour. It compares your Hypixel profile now with when you started.</p></div><div id="tk-status" class="trk-status">Not connected.</div></div>
     <div class="trk-grid">
       <div class="trk-panel">
         <div class="trk-ph"><span class="trk-n">1</span><div><b>Connect</b><span>Once. It remembers you on this PC.</span></div></div>
-        <div class="trk-fields">
-          <label class="trk-f"><span>Hypixel API key</span><input id="tk-key" type="password" autocomplete="off" placeholder="Paste your key"></label>
-          <label class="trk-f"><span>Minecraft name</span><input id="tk-name" type="text" autocomplete="off" placeholder="Your in-game name"></label>
-        </div>
-        <button id="tk-connect" class="trk-btn pri" type="button">Connect</button>
-        <label class="trk-f" style="margin-top:12px"><span>SkyBlock profile</span><select id="tk-prof"><option value="">Connect first</option></select></label>
-        <details class="trk-help"><summary>Where do I get a key?</summary>
-          <p>Sign in at <a href="https://developer.hypixel.net/" target="_blank" rel="noopener">developer.hypixel.net</a>, create a personal development key and paste it here. It stays in this browser and is only sent to Hypixel. Never share it. Development keys expire, so paste a new one if you see "Invalid key".</p>
-          <p>If your browser blocks the request, enter the address of your own proxy (for example a free Cloudflare Worker that forwards to api.hypixel.net).</p>
-          <label class="trk-f"><span>Proxy address (optional)</span><input id="tk-proxy" type="text" placeholder="https://your-worker.example.workers.dev"></label>
-        </details>
+        <p class="note" style="margin:6px 0 0">Your account is set once in the Account box at the top of the page. It is used here and in every other tab.</p>
+        <button id="tk-open-acct" class="trk-btn" type="button" style="margin-top:10px">Open the Account box</button>
       </div>
       <div class="trk-panel">
         <div class="trk-ph"><span class="trk-n">2</span><div><b>Session</b><span>Pick what you are doing, then start.</span></div></div>
@@ -15351,7 +15376,7 @@ const RENDER={events:renderEvents,craft:renderCraft,forge:renderForge,flip:rende
 function renderAll(){
   document.body.classList.toggle('has-prices',P.size>0);
   RENDER[tab](settings());
-  $('filters').hidden=['farm','mine','fish','minion','updates','todo','watch','route','ahf','meta','events','track','grow','shard','pet','ench','acf'].includes(tab);
+  $('filters').hidden=['farm','mine','fish','minion','updates','todo','watch','route','ahf','meta','events','track','grow','shard','pet','ench','acf','coll'].includes(tab);
   histNote();$('s-worth').hidden=tab==='mob'||tab==='fish';
   const s=$('status');
   if(!P.size){s.textContent='No prices loaded';s.className='chip'}
@@ -16073,7 +16098,10 @@ let TKT=0,TKBACK=0;
 const TKS=(()=>{try{return JSON.parse(localStorage.getItem('sbtrk')||'{}')}catch(e){return {}}})();
 const TK={key:TKS.key||'',name:TKS.name||'',uuid:TKS.uuid||'',pid:TKS.pid||'',proxy:TKS.proxy||'',profiles:[],start:TKS.start||null,cur:TKS.cur||null,running:!!TKS.running,paused:!!TKS.paused,accum:TKS.accum||0,resumeAt:TKS.resumeAt||0,label:TKS.label||'',drops:TKS.drops||'keep',hist:TKS.hist||[],series:TKS.series||[],busy:false,msg:'',err:false,lastFetch:0};
 function tkSave(){try{localStorage.setItem('sbtrk',JSON.stringify({key:TK.key,name:TK.name,uuid:TK.uuid,pid:TK.pid,proxy:TK.proxy,int:TK.int,series:TK.series,start:TK.start,cur:TK.cur,running:TK.running,paused:TK.paused,accum:TK.accum,resumeAt:TK.resumeAt,label:TK.label,drops:TK.drops,hist:TK.hist.slice(0,30)}))}catch(e){}}
-function tkMsg(t,err){TK.msg=t;TK.err=!!err;const el=$('tk-status');if(el){el.textContent=t;el.className='trk-status'+(err?' err':(TK.running||TK.uuid?' ok':''))}}
+function tkMsg(t,err){TK.msg=t;TK.err=!!err;const el=$('tk-status');if(el){el.textContent=t;el.className='trk-status'+(err?' err':(TK.running||TK.uuid?' ok':''))}const a=$('acct-status');if(a){a.textContent=t;a.className='trk-status'+(err?' err':(TK.uuid?' ok':''))}try{acctSum()}catch(e){}}
+function acctSum(){const el=$('acct-sum'),d=$('acct-dot');if(!el) return;const p=(TK.profiles||[]).find(x=>x.id===TK.pid);el.textContent=TK.uuid&&TK.name?'Connected as '+TK.name+(p?' · '+p.n:''):'Not connected';if(d) d.className='acct-dot'+(TK.uuid?' on':'');const hd=$('acct-head');if(hd){if(TK.uuid){const u=TK.uuid;if(hd.dataset.u!==u){hd.dataset.u=u;hd.dataset.t='0';hd.src='https://mc-heads.net/avatar/'+u+'/64'}hd.hidden=false;if(d) d.hidden=true}else{hd.hidden=true;if(d) d.hidden=false}}}
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.id==='acct-head'&&t.dataset.t==='0'){t.dataset.t='1';t.src='https://crafatar.com/avatars/'+t.dataset.u+'?size=64&overlay'}else if(t&&t.id==='acct-head'){t.hidden=true;const d=$('acct-dot');if(d) d.hidden=false}},true);
+function openAcct(){const a=$('acct');if(a){a.open=true;a.scrollIntoView({block:'center',behavior:'smooth'})}}
 const SLAYN={zombie:'Revenant Horror',spider:'Tarantula Broodfather',wolf:'Sven Packmaster',enderman:'Voidgloom Seraph',blaze:'Inferno Demonlord',vampire:'Riftstalker Bloodfiend'};
 const ROMN=['I','II','III','IV','V'];
 async function tkGet(path,useKey){
@@ -16348,7 +16376,8 @@ function tkButtons(){
   if(TK.uuid&&TK.pid){TK.profiles=[{id:TK.pid,n:'saved profile',sel:true}];tkFillProfiles()}
   $('tk-connect').onclick=tkConnect;$('tk-start').onclick=tkStart;$('tk-refresh').onclick=()=>tkRefresh(false);$('tk-pause').onclick=tkPause;$('tk-stop').onclick=tkStop;
   $('tk-seg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b) return;$('tk-drops').value=b.dataset.v;TK.drops=b.dataset.v;tkSeg();tkSave();renderTrack()});
-  $('tk-prof').onchange=()=>{TK.pid=$('tk-prof').value;tkSave()};
+  $('tk-prof').onchange=()=>{TK.pid=$('tk-prof').value;tkSave();acctSum();if(UP.d){UP.d=null;UP.tried=false;UP.at=0;renderAll()}};
+  $('tk-open-acct').onclick=openAcct;acctSum();if(!TK.key||!TK.uuid){const a=$('acct');if(a) a.open=true}else{tkMsg('Connected as '+TK.name+'.')}
   $('tk-hist').addEventListener('click',e=>{const b=e.target.closest('[data-tkdel]');if(b){TK.hist.splice(+b.dataset.tkdel,1);tkSave();tkHist()}});
   tkButtons();
   if(TK.running) tkMsg('Session restored from your last visit. Press Refresh to update.');
@@ -16371,16 +16400,11 @@ function upLvl(tbl,xp,cap){let lv=0,x=xp;while(lv<cap&&lv<tbl.length&&x>=tbl[lv]
 function upMsg(t,err){UP.msg=t;UP.err=!!err;const el=$('up-status');if(el){el.textContent=t;el.style.color=err?'var(--bad,#ff8a80)':''}}
 async function upLoad(auto){
   if(UP.busy) return;
-  const key=auto?TK.key:$('up-key').value.trim(),name=auto?TK.name:$('up-name').value.trim();
-  if(!key||!name){if(!auto) upMsg('Enter your API key and your Minecraft name.',true);return}
+  const key=TK.key,name=TK.name;
+  if(!key||!name){if(!auto){upMsg('Connect your account first, in the Account box at the top of the page.',true);openAcct()}return}
   UP.busy=true;$('up-go').disabled=true;
   try{
-    if(!auto&&(key!==TK.key||name!==TK.name||!TK.uuid)){
-      $('tk-key').value=key;$('tk-name').value=name;
-      await tkConnect();
-      if(!TK.uuid||TK.key!==key){throw new Error(TK.msg||'Could not connect.')}
-    }
-    const want=auto?'':$('up-prof').value;if(want&&TK.profiles.some(p=>p.id===want)) TK.pid=want;
+    if(!TK.uuid){await tkConnect();if(!TK.uuid){throw new Error(TK.msg||'Could not connect.')}}
     if(!auto) upMsg('Loading your profile...');
     const j=await tkGet('/v2/skyblock/profiles?uuid='+TK.uuid,true);
     const p=(j.profiles||[]).find(x=>x.profile_id===TK.pid)||(j.profiles||[]).find(x=>x.selected);
@@ -16437,7 +16461,7 @@ function renderGrow(S){
   const el=$('up-out');if(!el) return;
   S=S||settings();
   const d=UP.d;
-  if(!d){el.innerHTML='<div class="empty">Enter your key and name above, then press Check my upgrades.</div>';return}
+  if(!d){el.innerHTML='<div class="empty">Connect your account in the Account box at the top of the page, then press Load my upgrades.</div>';return}
   const near=[];
   if(d.hasSk) for(const s of d.skills) if(!s.max&&s.pct>0) near.push({k:'Skill',n:s.n+' '+(s.lv+1),rem:upN(s.rem)+' XP',pct:s.pct,go:s.go});
   for(const s of d.sl) if(!s.max&&s.xp>s.prev) near.push({k:'Slayer',n:s.n+' '+(s.lv+1),rem:upN(s.rem)+' XP',pct:(s.xp-s.prev)/Math.max(1,s.next-s.prev),go:'slayer'});
@@ -16481,8 +16505,6 @@ function renderGrow(S){
 }
 function ROM_(n){const r=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];return r[n]||String(n)}
 (function(){
-  $('up-key').value=TK.key;$('up-name').value=TK.name;
-  if(TK.uuid&&TK.pid){TK.profiles=TK.profiles.length?TK.profiles:[{id:TK.pid,n:'saved profile',sel:true}];upProfSel()}
   $('up-go').onclick=()=>{UP.tried=true;upLoad()};
   try{$('up-auto').checked=localStorage.getItem('sbupauto')!=='0'}catch(e){}
   $('up-auto').onchange=()=>{try{localStorage.setItem('sbupauto',$('up-auto').checked?'1':'0')}catch(e){}};
@@ -16949,6 +16971,54 @@ function renderAcf(S){
   cnt.textContent=rows.length?'Showing '+t.shown+' of '+t.total:'';
 }
 RENDER.acf=renderAcf;
+/* ===== Collections browser ===== */
+let CL_KEY='',CL_BUSY=false,CL_ERR='';
+async function loadCollTiers(){
+  if(UP.coll||CL_BUSY) return;CL_BUSY=true;CL_ERR='';
+  try{const r=await fetch('https://api.hypixel.net/v2/resources/skyblock/collections');const c=await r.json();if(c&&c.success) UP.coll=c.collections;else CL_ERR='The collection list could not be loaded.'}catch(e){CL_ERR='The collection list could not be loaded ('+(e&&e.message||'network')+').'}
+  CL_BUSY=false;renderAll();
+}
+function renderColl(S){
+  const el=$('coll-out');if(!el) return;
+  if(!UP.coll){
+    el.innerHTML='<div class="empty">'+(CL_ERR?esc(CL_ERR)+' <button class="btn" id="coll-retry" type="button">Try again</button>':'Loading collections...')+'</div>';
+    if(!CL_ERR) loadCollTiers();
+    const rb=$('coll-retry');if(rb) rb.onclick=()=>{CL_ERR='';loadCollTiers()};
+    return;
+  }
+  const cats=Object.keys(UP.coll);
+  const cs=$('coll-cat'),qs=$('coll-q'),ps=$('coll-pick');
+  if(cs.options.length!==cats.length+1){cs.innerHTML='<option value="all">All categories</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(UP.coll[c].name||c)+'</option>').join('')}
+  const cat=cs.value||'all',q=(qs.value||'').trim().toLowerCase();
+  const list=[];
+  for(const c of cats){if(cat!=='all'&&c!==cat) continue;const its=UP.coll[c].items||{};for(const id of Object.keys(its)){const n=its[id].name||id;if(q&&!n.toLowerCase().includes(q)) continue;list.push({id,c,n})}}
+  list.sort((a,b)=>a.n.localeCompare(b.n));
+  const key=cat+'|'+q+'|'+list.length;
+  if(key!==CL_KEY){const keep=ps.value;CL_KEY=key;ps.innerHTML=list.map(x=>'<option value="'+esc(x.c+'|'+x.id)+'">'+esc(x.n)+'</option>').join('');if(list.some(x=>x.c+'|'+x.id===keep)) ps.value=keep}
+  if(!list.length){el.innerHTML='<div class="empty">No collection matches that search.</div>';return}
+  const [pc,pid]=(ps.value||list[0].c+'|'+list[0].id).split('|');
+  const it=(UP.coll[pc]&&UP.coll[pc].items&&UP.coll[pc].items[pid]);if(!it){el.innerHTML='';return}
+  const tiers=it.tiers||[];
+  const mine=UP.d&&UP.d.coll&&UP.d.coll[pid]!=null?UP.d.coll[pid]:null;
+  const manual=$('coll-amt').value!==''?Math.max(0,+$('coll-amt').value||0):null;
+  const have=manual!=null?manual:(mine!=null?mine:0);
+  const src=manual!=null?'the amount you typed':(mine!=null?'your profile':'nothing yet, connect My upgrades or type an amount');
+  let t=0;while(t<tiers.length&&have>=tiers[t].amountRequired) t++;
+  const unit=buyUnit(P,pid,S);
+  const nx=tiers[t],prev=t?tiers[t-1].amountRequired:0;
+  let h='<div class="clhead">'+iconHtml(pid,it.name||pid,48)+'<div><h3 class="uph" style="margin:0">'+esc(it.name||pid)+'</h3><div class="upn">'+esc(UP.coll[pc].name||pc)+' · '+(t>=tiers.length?'all '+tiers.length+' tiers done':'tier '+t+' of '+tiers.length)+' · counting '+fq(have)+' ('+esc(src)+')</div></div></div>';
+  if(nx) h+='<div style="margin:10px 0">'+upBar((have-prev)/Math.max(1,nx.amountRequired-prev))+'<div class="upn">'+Math.round((have-prev)/Math.max(1,nx.amountRequired-prev)*100)+'% to tier '+(t+1)+', '+fq(nx.amountRequired-have)+' more'+(unit?', about '+fmt(unit*(nx.amountRequired-have))+' coins to buy on the Bazaar':'')+'</div></div>';
+  h+='<div class="scroll"><table class="mini"><thead><tr><th>Tier</th><th class="num">Total needed</th><th class="num">Still needed</th><th class="num">Bazaar cost to finish it</th><th>Rewards</th></tr></thead><tbody>';
+  tiers.forEach((x,i)=>{
+    const done=have>=x.amountRequired,rem=Math.max(0,x.amountRequired-have);
+    h+='<tr'+(i===t?' style="background:var(--accent-soft)"':'')+'><td>'+(done?'<span class="pbd">&#10003;</span> ':'')+ROM_(x.tier||i+1)+'</td><td class="num">'+fq(x.amountRequired)+'</td><td class="num">'+(done?'<span class="pbd">done</span>':fq(rem))+'</td><td class="num">'+(done||!unit?'':money(unit*rem))+'</td><td>'+((x.unlocks||[]).map(esc).join('<br>')||'<span class="sub">no reward listed</span>')+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  if(!unit) h+='<p class="note" style="margin:8px 0 0">This item is not sold on the Bazaar, so no buy cost is shown.</p>';
+  el.innerHTML=h;
+}
+RENDER.coll=renderColl;
+
 
 (function(){
   document.addEventListener('click',e=>{
