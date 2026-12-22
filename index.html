@@ -136,7 +136,7 @@ header.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
   </div>
 </header>
 <details class="acct" id="acct">
-  <summary><span class="acct-dot" id="acct-dot"></span><img id="acct-head" class="acct-head" alt="" hidden><b>Account</b><span id="acct-sum">Not connected</span></summary>
+  <summary><span class="acct-dot" id="acct-dot"></span><canvas id="acct-skin" class="acct-head" width="8" height="8" hidden></canvas><img id="acct-head" class="acct-head" alt="" hidden><b>Account</b><span id="acct-sum">Not connected</span></summary>
   <div class="acct-body">
     <p class="note" style="margin:0 0 10px">Put your Hypixel key and name here once. Every tab that needs your profile uses it, and it is saved only in this browser.</p>
     <div class="acct-row"><label class="trk-f"><span>Hypixel API key</span><input id="tk-key" type="password" autocomplete="off" placeholder="Paste your key"></label><label class="trk-f"><span>Minecraft name</span><input id="tk-name" type="text" autocomplete="off" placeholder="Your in-game name"></label><label class="trk-f"><span>SkyBlock profile</span><select id="tk-prof"><option value="">Connect first</option></select></label><div class="trk-f"><span>&nbsp;</span><button id="tk-connect" class="trk-btn pri" type="button">Connect</button></div></div>
@@ -565,6 +565,17 @@ body.sc .navbtns{margin-top:22px}
 .acct .trk-f span{font-size:12px;color:var(--muted)}
 .acct .trk-f input,.acct .trk-f select{width:100%}
 .acct-head{width:28px;height:28px;border-radius:6px;image-rendering:pixelated;flex:none}
+
+.fggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.fgcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.fgcard.done{border-color:var(--good,#3ddc84);box-shadow:0 0 0 1px var(--good,#3ddc84) inset}
+.fghead{display:flex;gap:10px;align-items:center}.fghead b{display:block}.fghead .sub{font-size:12px}
+.fgtime{font:700 22px 'Montserrat',var(--body)}
+.fgnote{margin:0 0 12px;padding:8px 14px;border-radius:12px;background:var(--accent-soft);font-size:13px}
+.nwbars{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.nwrow{display:grid;grid-template-columns:140px 1fr 110px;gap:12px;align-items:center}.nwrow b{text-align:right}
+.upbar i.fgbar{display:block;height:100%}
+@media (max-width:700px){.nwrow{grid-template-columns:100px 1fr 90px}}
 </style>
 <main>
   <div class="tabs" role="tablist" id="tabs">
@@ -591,6 +602,9 @@ body.sc .navbtns{margin-top:22px}
     <button class="tab" role="tab" id="tab-ench" aria-selected="false" aria-controls="p-ench" data-tab="ench">Enchant cost</button>
     <button class="tab" role="tab" id="tab-acf" aria-selected="false" aria-controls="p-acf" data-tab="acf">Craft to AH</button>
     <button class="tab" role="tab" id="tab-coll" aria-selected="false" aria-controls="p-coll" data-tab="coll">Collections</button>
+    <button class="tab" role="tab" id="tab-forgetm" aria-selected="false" aria-controls="p-forgetm" data-tab="forgetm">Forge timers</button>
+    <button class="tab" role="tab" id="tab-nw" aria-selected="false" aria-controls="p-nw" data-tab="nw">Net worth</button>
+    <button class="tab" role="tab" id="tab-hour" aria-selected="false" aria-controls="p-hour" data-tab="hour">Best hour</button>
     <button class="tab" role="tab" id="tab-meta" aria-selected="false" aria-controls="p-meta" data-tab="meta">Meta</button>
     <button class="tab" role="tab" id="tab-updates" aria-selected="false" aria-controls="p-updates" data-tab="updates">Updates <span id="upd-badge" class="badge" hidden></span></button>
   </div>
@@ -885,6 +899,22 @@ body.sc .navbtns{margin-top:22px}
     </div>
     <div id="coll-out"></div>
     <p class="note" style="margin-top:12px">Boss collections such as Bonzo or Necron are not part of the public collection list, so they are not shown here.</p>
+  </section>
+  <section id="p-forgetm" role="tabpanel" aria-labelledby="tab-forgetm" hidden>
+    <div class="trk-top"><div><h2 class="trk-h">Forge timers</h2><p class="trk-sub">See what is in your forge and how long each item has left. It counts down live, shows when it will be ready and tells you when it finishes while this page is open.</p></div><div class="tools" style="margin:0"><button class="btn" id="fg-notify" type="button">Notify me when done</button></div></div>
+    <div id="fg-out"></div>
+  </section>
+  <section id="p-nw" role="tabpanel" aria-labelledby="tab-nw" hidden>
+    <div class="trk-top"><div><h2 class="trk-h">Net worth</h2><p class="trk-sub">What your coins, sacks and inventories are worth right now, from your profile and live prices.</p></div></div>
+    <div id="nw-out"></div>
+  </section>
+  <section id="p-hour" role="tabpanel" aria-labelledby="tab-hour" hidden>
+    <div class="trk-top"><div><h2 class="trk-h">Best hour to buy or sell</h2><p class="trk-sub">Prices on the Bazaar often rise and fall at the same times each day. This looks at the price history saved by this page and shows the cheapest hour to buy and the best hour to sell.</p></div></div>
+    <div class="fset">
+      <label class="ff-f"><span>Item</span><input id="hr-q" type="search" list="pl-list" placeholder="e.g. Enchanted Diamond" autocomplete="off"></label>
+      <label class="ff-f"><span>Min items traded per week (for the list)</span><input id="hr-min" type="number" min="0" step="10000" value="50000"></label>
+    </div>
+    <div id="hr-out"></div>
   </section>
 <section id="p-track" role="tabpanel" aria-labelledby="tab-track" hidden>
     <div class="trk-top"><div><h2 class="trk-h">Session tracker</h2><p class="trk-sub">Press Start, go play, and see your real profit, drops and coins per hour. It compares your Hypixel profile now with when you started.</p></div><div id="tk-status" class="trk-status">Not connected.</div></div>
@@ -15376,7 +15406,7 @@ const RENDER={events:renderEvents,craft:renderCraft,forge:renderForge,flip:rende
 function renderAll(){
   document.body.classList.toggle('has-prices',P.size>0);
   RENDER[tab](settings());
-  $('filters').hidden=['farm','mine','fish','minion','updates','todo','watch','route','ahf','meta','events','track','grow','shard','pet','ench','acf','coll'].includes(tab);
+  $('filters').hidden=['farm','mine','fish','minion','updates','todo','watch','route','ahf','meta','events','track','grow','shard','pet','ench','acf','coll','forgetm','nw','hour'].includes(tab);
   histNote();$('s-worth').hidden=tab==='mob'||tab==='fish';
   const s=$('status');
   if(!P.size){s.textContent='No prices loaded';s.className='chip'}
@@ -16096,11 +16126,25 @@ RENDER.meta=renderMeta;
 /* ---------------- Session tracker ---------------- */
 let TKT=0,TKBACK=0;
 const TKS=(()=>{try{return JSON.parse(localStorage.getItem('sbtrk')||'{}')}catch(e){return {}}})();
-const TK={key:TKS.key||'',name:TKS.name||'',uuid:TKS.uuid||'',pid:TKS.pid||'',proxy:TKS.proxy||'',profiles:[],start:TKS.start||null,cur:TKS.cur||null,running:!!TKS.running,paused:!!TKS.paused,accum:TKS.accum||0,resumeAt:TKS.resumeAt||0,label:TKS.label||'',drops:TKS.drops||'keep',hist:TKS.hist||[],series:TKS.series||[],busy:false,msg:'',err:false,lastFetch:0};
-function tkSave(){try{localStorage.setItem('sbtrk',JSON.stringify({key:TK.key,name:TK.name,uuid:TK.uuid,pid:TK.pid,proxy:TK.proxy,int:TK.int,series:TK.series,start:TK.start,cur:TK.cur,running:TK.running,paused:TK.paused,accum:TK.accum,resumeAt:TK.resumeAt,label:TK.label,drops:TK.drops,hist:TK.hist.slice(0,30)}))}catch(e){}}
+const TK={skin:TKS.skin||'',key:TKS.key||'',name:TKS.name||'',uuid:TKS.uuid||'',pid:TKS.pid||'',proxy:TKS.proxy||'',profiles:[],start:TKS.start||null,cur:TKS.cur||null,running:!!TKS.running,paused:!!TKS.paused,accum:TKS.accum||0,resumeAt:TKS.resumeAt||0,label:TKS.label||'',drops:TKS.drops||'keep',hist:TKS.hist||[],series:TKS.series||[],busy:false,msg:'',err:false,lastFetch:0};
+function tkSave(){try{localStorage.setItem('sbtrk',JSON.stringify({skin:TK.skin,key:TK.key,name:TK.name,uuid:TK.uuid,pid:TK.pid,proxy:TK.proxy,int:TK.int,series:TK.series,start:TK.start,cur:TK.cur,running:TK.running,paused:TK.paused,accum:TK.accum,resumeAt:TK.resumeAt,label:TK.label,drops:TK.drops,hist:TK.hist.slice(0,30)}))}catch(e){}}
 function tkMsg(t,err){TK.msg=t;TK.err=!!err;const el=$('tk-status');if(el){el.textContent=t;el.className='trk-status'+(err?' err':(TK.running||TK.uuid?' ok':''))}const a=$('acct-status');if(a){a.textContent=t;a.className='trk-status'+(err?' err':(TK.uuid?' ok':''))}try{acctSum()}catch(e){}}
-function acctSum(){const el=$('acct-sum'),d=$('acct-dot');if(!el) return;const p=(TK.profiles||[]).find(x=>x.id===TK.pid);el.textContent=TK.uuid&&TK.name?'Connected as '+TK.name+(p?' · '+p.n:''):'Not connected';if(d) d.className='acct-dot'+(TK.uuid?' on':'');const hd=$('acct-head');if(hd){if(TK.uuid){const u=TK.uuid;if(hd.dataset.u!==u){hd.dataset.u=u;hd.dataset.t='0';hd.src='https://mc-heads.net/avatar/'+u+'/64'}hd.hidden=false;if(d) d.hidden=true}else{hd.hidden=true;if(d) d.hidden=false}}}
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.id==='acct-head'&&t.dataset.t==='0'){t.dataset.t='1';t.src='https://crafatar.com/avatars/'+t.dataset.u+'?size=64&overlay'}else if(t&&t.id==='acct-head'){t.hidden=true;const d=$('acct-dot');if(d) d.hidden=false}},true);
+function acctSum(){const el=$('acct-sum'),d=$('acct-dot');if(!el) return;const p=(TK.profiles||[]).find(x=>x.id===TK.pid);el.textContent=TK.uuid&&TK.name?'Connected as '+TK.name+(p?' · '+p.n:''):'Not connected';if(d) d.className='acct-dot'+(TK.uuid?' on':'');acctHead()}
+function acctHead(){
+  const hd=$('acct-head'),cv=$('acct-skin'),d=$('acct-dot');if(!hd||!cv) return;
+  if(!TK.uuid){hd.hidden=true;cv.hidden=true;if(d) d.hidden=false;return}
+  if(d) d.hidden=true;
+  const key=TK.uuid+'|'+(TK.skin||'');if(cv.dataset.k===key) return;cv.dataset.k=key;
+  const useImg=()=>{cv.hidden=true;hd.dataset.u=TK.uuid;hd.dataset.n=TK.name||'';hd.dataset.t='0';hd.src='https://minotar.net/helm/'+encodeURIComponent(TK.name||TK.uuid)+'/64.png';hd.hidden=false};
+  if(!TK.skin){
+    if(TK.name&&!TK.skinTried){TK.skinTried=true;fetch('https://playerdb.co/api/player/minecraft/'+encodeURIComponent(TK.name)).then(r=>r.json()).then(j=>{const p=j&&j.data&&j.data.player;if(p&&p.skin_texture){TK.skin=p.skin_texture;tkSave();cv.dataset.k='';acctHead()}else useImg()}).catch(useImg)}else useImg();
+    return;
+  }
+  const im=new Image();
+  im.onload=()=>{try{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,8,8);c.drawImage(im,8,8,8,8,0,0,8,8);c.drawImage(im,40,8,8,8,0,0,8,8);cv.hidden=false;hd.hidden=true}catch(e){useImg()}};
+  im.onerror=useImg;im.src=TK.skin;
+}
+document.addEventListener('error',e=>{const t=e.target;if(!t||t.id!=='acct-head') return;if(t.dataset.t==='0'){t.dataset.t='1';t.src='https://mc-heads.net/avatar/'+encodeURIComponent(t.dataset.n||t.dataset.u)+'/64'}else if(t.dataset.t==='1'){t.dataset.t='2';t.src='https://crafatar.com/avatars/'+t.dataset.u+'?size=64&overlay'}else{t.hidden=true;const d=$('acct-dot');if(d) d.hidden=false}},true);
 function openAcct(){const a=$('acct');if(a){a.open=true;a.scrollIntoView({block:'center',behavior:'smooth'})}}
 const SLAYN={zombie:'Revenant Horror',spider:'Tarantula Broodfather',wolf:'Sven Packmaster',enderman:'Voidgloom Seraph',blaze:'Inferno Demonlord',vampire:'Riftstalker Bloodfiend'};
 const ROMN=['I','II','III','IV','V'];
@@ -16124,7 +16168,7 @@ async function tkConnect(){
     let uuid='';
     try{
       const r=await fetch('https://playerdb.co/api/player/minecraft/'+encodeURIComponent(TK.name));
-      const j=await r.json();uuid=j&&j.data&&j.data.player&&j.data.player.raw_id||'';
+      const j=await r.json();uuid=j&&j.data&&j.data.player&&j.data.player.raw_id||'';TK.skin=j&&j.data&&j.data.player&&j.data.player.skin_texture||'';
     }catch(e){}
     if(!uuid) throw new Error('Could not find that Minecraft name. Check the spelling.');
     TK.uuid=uuid;
@@ -16377,7 +16421,7 @@ function tkButtons(){
   $('tk-connect').onclick=tkConnect;$('tk-start').onclick=tkStart;$('tk-refresh').onclick=()=>tkRefresh(false);$('tk-pause').onclick=tkPause;$('tk-stop').onclick=tkStop;
   $('tk-seg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b) return;$('tk-drops').value=b.dataset.v;TK.drops=b.dataset.v;tkSeg();tkSave();renderTrack()});
   $('tk-prof').onchange=()=>{TK.pid=$('tk-prof').value;tkSave();acctSum();if(UP.d){UP.d=null;UP.tried=false;UP.at=0;renderAll()}};
-  $('tk-open-acct').onclick=openAcct;acctSum();if(!TK.key||!TK.uuid){const a=$('acct');if(a) a.open=true}else{tkMsg('Connected as '+TK.name+'.')}
+  $('tk-open-acct').onclick=openAcct;$('fg-notify').onclick=async()=>{try{if(!window.Notification){alert('This browser cannot show notifications.');return}const r=await Notification.requestPermission();$('fg-notify').textContent=r==='granted'?'Notifications on':'Notifications blocked'}catch(e){}};try{if(window.Notification&&Notification.permission==='granted') $('fg-notify').textContent='Notifications on'}catch(e){};acctSum();if(!TK.key||!TK.uuid){const a=$('acct');if(a) a.open=true}else{tkMsg('Connected as '+TK.name+'.')}
   $('tk-hist').addEventListener('click',e=>{const b=e.target.closest('[data-tkdel]');if(b){TK.hist.splice(+b.dataset.tkdel,1);tkSave();tkHist()}});
   tkButtons();
   if(TK.running) tkMsg('Session restored from your last visit. Press Refresh to update.');
@@ -16510,7 +16554,7 @@ function ROM_(n){const r=['','I','II','III','IV','V','VI','VII','VIII','IX','X',
   $('up-auto').onchange=()=>{try{localStorage.setItem('sbupauto',$('up-auto').checked?'1':'0')}catch(e){}};
   setInterval(()=>{
     if(document.hidden||UP.busy||Date.now()<TKBACK) return;
-    if(!UP.d){if(tab==='grow'&&!UP.tried&&TK.key&&TK.uuid&&TK.pid){UP.tried=true;upLoad(true)}return}
+    if(!UP.d){if(['grow','forgetm','nw'].includes(tab)&&!UP.tried&&TK.key&&TK.uuid&&TK.pid){UP.tried=true;upLoad(true)}return}
     if(!$('up-auto').checked) return;
     if(Date.now()-(UP.at||0)>=60000) upLoad(true);
   },5000);
@@ -16658,11 +16702,24 @@ function upParseExtra(m,prof){
   const sacks=Object.assign({},g(m,'inventory.sacks_counts')||{});
   const purse=g(m,'currencies.coin_purse')??m.coin_purse??null;
   const bank=g(prof||{},'banking.balance')??null;
-  return {pets,kills,bag,mpApi,sel,sacks,purse,bank,hasSacks:Object.keys(sacks).length>0,shard:upShardOwn(upFindShards(m)),hasBest:Object.keys(kills).length>0};
+  const fp=g(m,'forge.forge_processes')||{},forge=[];
+  for(const kind of Object.keys(fp)){const sl=fp[kind]||{};for(const k of Object.keys(sl)){const o=sl[k];if(o&&o.id) forge.push({slot:+o.slot||+k,id:o.id,start:+o.startTime||0})}}
+  const qf=g(m,'mining_core.nodes.forge_time');
+  const inv=g(m,'inventory')||{},cont=[],addc=(grp,v)=>{if(v&&v.data) cont.push([grp,v.data])};
+  addc('Inventory',inv.inv_contents);addc('Armor',inv.inv_armor);addc('Equipment',inv.equipment_contents);addc('Ender chest',inv.ender_chest_contents);addc('Wardrobe',inv.wardrobe_contents);addc('Personal vault',inv.personal_vault_contents);
+  const bc=inv.bag_contents||{};addc('Accessory bag',bc.talisman_bag);addc('Potion bag',bc.potion_bag);addc('Fishing bag',bc.fishing_bag);addc('Quiver',bc.quiver);
+  const bp=inv.backpack_contents||{};for(const k of Object.keys(bp)) addc('Backpacks',bp[k]);
+  return {pets,kills,bag,mpApi,sel,sacks,purse,bank,forge,qf,cont,forgeHidden:!g(m,'forge'),hasSacks:Object.keys(sacks).length>0,shard:upShardOwn(upFindShards(m)),hasBest:Object.keys(kills).length>0};
 }
 async function upAsync(d,auto){
   if(d.bag){try{d.accIds=await nbtItemIds(d.bag)}catch(e){d.accErr='Could not read your accessory bag ('+(e.message||e)+').'}}
   else d.accErr='Inventory API is off, so your accessory bag could not be read.';
+  if(auto&&UP.nw&&Date.now()-UP.nwAt<300000){d.nw=UP.nw}
+  else if(d.cont&&d.cont.length){
+    const all=[];let bad=0;
+    for(const [grp,b64] of d.cont){try{for(const it of await nbtItems(b64)){it.grp=grp;all.push(it)}}catch(e){bad++}}
+    d.nw=all;UP.nw=all;UP.nwAt=Date.now();if(bad&&!all.length) d.nwErr='Your inventory could not be decoded.'
+  }else d.nwErr='Inventory API is off for your profile.';
   if(!auto||!UP.mus||Date.now()-UP.musAt>300000){
     try{
       const j=await tkGet('/v2/skyblock/museum?profile='+TK.pid,true);
@@ -17018,6 +17075,180 @@ function renderColl(S){
   el.innerHTML=h;
 }
 RENDER.coll=renderColl;
+/* ===== Forge timers, Best hour, Net worth ===== */
+const FGMAP=new Map();
+function fgInit(){if(FGMAP.size||!EX.forge.length) return;for(const r of EX.forge) FGMAP.set(r.id,r)}
+function fgRed(d,S){
+  if(d&&d.qf!=null){const L=+d.qf||0;if(L>0) return {pct:Math.min(30,10+L*0.5+(L>=20?10:0)),src:'your Quick Forge level '+L}}
+  return {pct:S.forgeRed||0,src:'the Forge time reduction setting ('+(S.forgeRed||0)+'%)'};
+}
+const FGN=new Set();try{for(const k of JSON.parse(localStorage.getItem('sbfgn')||'[]')) FGN.add(k)}catch(e){}
+function fgTime(ms){if(ms<=0) return 'done';const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'}
+function renderForgeTm(S){
+  const el=$('fg-out');if(!el) return;
+  fgInit();
+  const d=UP.d;
+  if(!d&&(UP.busy||(TK.key&&TK.uuid&&!UP.err))){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
+  if(!d){el.innerHTML='<div class="empty">Connect your account in the Account box at the top. Your forge is read from your profile as soon as you open this tab.</div>';return}
+  if(!d.forge||!d.forge.length){el.innerHTML='<div class="empty">'+(d.forgeHidden?'Your forge data is hidden. Turn on the API settings in SkyBlock (Settings, API Settings).':'Nothing is in your forge right now. Hypixel updates your profile every few minutes, so a new item can take a moment to show up.')+'</div>';return}
+  const red=fgRed(d,S);
+  const rows=d.forge.map(f=>{
+    const r=FGMAP.get(f.id);
+    const dur=r?r.d*1000*(1-red.pct/100):null;
+    const end=dur!=null&&f.start?f.start+dur:null;
+    const unit=r&&P.size?sellUnit(P,f.id,S):null;
+    return {f,r,dur,end,name:nameOf(f.id),val:unit!=null?unit*(r?r.c:1):null};
+  }).sort((a,b)=>(a.end||9e15)-(b.end||9e15));
+  let h='<div class="fgnote">Reduction used: <b>'+red.pct.toFixed(1)+'%</b> from '+esc(red.src)+'. Slots that are not listed are empty or not unlocked yet.</div><div class="fggrid">';
+  let tot=0;
+  for(const x of rows){
+    if(x.val) tot+=x.val;
+    h+='<div class="fgcard" data-end="'+(x.end||0)+'" data-start="'+(x.f.start||0)+'" data-name="'+esc(x.name)+'" data-key="'+esc(x.f.slot+'|'+x.f.start)+'">'+
+      '<div class="fghead">'+iconHtml(x.f.id,x.name,36)+'<div><b>'+esc(x.name)+'</b><span class="sub">Slot '+x.f.slot+(x.r&&x.r.c>1?' · makes '+x.r.c:'')+'</span></div></div>';
+    if(x.end){h+='<div class="fgtime"><span class="fgcd">...</span></div><span class="upbar"><i class="fgbar" style="width:0"></i></span><div class="upn">Ready at '+new Date(x.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(new Date(x.end).toDateString()!==new Date().toDateString()?' ('+new Date(x.end).toLocaleDateString([],{weekday:'short'})+')':'')+(x.val?' · worth '+money(x.val)+' when sold':'')+'</div>'}
+    else h+='<div class="fgtime"><span class="sub">Forge time unknown for this item</span></div>'+(x.val?'<div class="upn">Worth '+money(x.val)+' when sold</div>':'');
+    h+='</div>';
+  }
+  h+='</div>'+(tot?'<p class="note" style="margin-top:10px">Everything in your forge is worth about <b>'+money(tot)+'</b> at the Bazaar instant sell price.</p>':'');
+  el.innerHTML=h;fgTick();
+}
+function fgTick(){
+  const cards=document.querySelectorAll('.fgcard[data-end]');let soon=null;
+  const now=Date.now();
+  for(const c of cards){
+    const end=+c.dataset.end,st=+c.dataset.start;if(!end) continue;
+    const left=end-now,cd=c.querySelector('.fgcd'),bar=c.querySelector('.fgbar');
+    if(cd) cd.textContent=left>0?fgTime(left)+' left':'Done, go collect it';
+    c.classList.toggle('done',left<=0);
+    if(bar) bar.style.width=Math.max(0,Math.min(100,(now-st)/Math.max(1,end-st)*100))+'%';
+    if(left>0&&(soon==null||left<soon.left)) soon={left,name:c.dataset.name};
+    if(left<=0&&!FGN.has(c.dataset.key)){
+      FGN.add(c.dataset.key);try{localStorage.setItem('sbfgn',JSON.stringify([...FGN].slice(-60)))}catch(e){}
+      try{if(window.Notification&&Notification.permission==='granted') new Notification('Forge finished',{body:c.dataset.name+' is ready to collect.'})}catch(e){}
+    }
+  }
+  try{document.title=soon?'Forge '+fgTime(soon.left).replace(/ \d+s$/,'')+' · SkyBlock Calculator':'Hypixel SkyBlock Calculator'}catch(e){}
+}
+setInterval(()=>{if(document.querySelector('.fgcard')||document.title.startsWith('Forge')) fgTick()},1000);
+RENDER.forgetm=renderForgeTm;
+
+/* ---- Best hour ---- */
+const HRC={key:'',rows:null};
+function hrCalc(o,arr){
+  const n=o.t.length,W=12*3.6e6,sb=new Array(24).fill(0),cn=new Array(24).fill(0);
+  let lo=0,hi=0,sum=0,c=0;
+  for(let i=0;i<n;i++){
+    while(hi<n&&o.t[hi]<=o.t[i]+W){if(arr[hi]>0){sum+=arr[hi];c++}hi++}
+    while(lo<n&&o.t[lo]<o.t[i]-W){if(arr[lo]>0){sum-=arr[lo];c--}lo++}
+    if(arr[i]>0&&c>5){const h=new Date(o.t[i]).getHours();sb[h]+=arr[i]/(sum/c);cn[h]++}
+  }
+  return sb.map((v,h)=>cn[h]>=3?v/cn[h]:null);
+}
+function hourStats(id){
+  const o=HIST.series.get(id);if(!o||o.t.length<60) return null;
+  const n=o.t.length,span=(o.t[n-1]-o.t[0])/3.6e6;if(span<24) return null;
+  const bb=hrCalc(o,o.b),ss=hrCalc(o,o.s);
+  if(bb.some(x=>x==null)||ss.some(x=>x==null)) return null;
+  let bi=0,si=0;for(let h=1;h<24;h++){if(bb[h]<bb[bi]) bi=h;if(ss[h]>ss[si]) si=h}
+  return {id,bb,ss,buyH:bi,sellH:si,buyPct:(bb[bi]-1)*100,sellPct:(ss[si]-1)*100,swing:(ss[si]/bb[bi]-1)*100,span};
+}
+function hourLab(h){return String(h).padStart(2,'0')+':00'}
+function hourChart(st){
+  const w=720,hh=240,L=46,R=10,T=14,B=26;
+  const all=st.bb.concat(st.ss),mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn)*.15||0.01,lo=mn-pad,hi=mx+pad;
+  const X=h=>L+h/23*(w-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(hh-T-B);
+  let g='';
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v).toFixed(1);g+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+y+'" y2="'+y+'" stroke="rgba(255,255,255,.08)"/><text x="'+(L-6)+'" y="'+(+y+4)+'" text-anchor="end" font-size="11" fill="#9fb0a6">'+((v-1)*100>=0?'+':'')+((v-1)*100).toFixed(1)+'%</text>'}
+  for(let h=0;h<24;h+=3) g+='<text x="'+X(h).toFixed(1)+'" y="'+(hh-8)+'" text-anchor="middle" font-size="11" fill="#9fb0a6">'+hourLab(h)+'</text>';
+  const line=(a,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linejoin="round" points="'+a.map((v,h)=>X(h).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'"/>';
+  const dot=(h,v,c)=>'<circle cx="'+X(h).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="5" fill="'+c+'" stroke="#0b110e" stroke-width="2"/>';
+  return '<svg viewBox="0 0 '+w+' '+hh+'" class="pchart" role="img" aria-label="Average price by hour">'+g+line(st.bb,'#f5b83d')+line(st.ss,'#3ddc84')+dot(st.buyH,st.bb[st.buyH],'#f5b83d')+dot(st.sellH,st.ss[st.sellH],'#3ddc84')+'</svg>';
+}
+function renderHour(S){
+  const el=$('hr-out');if(!el) return;
+  const snaps=HIST.snaps.length,spanH=snaps>1?(HIST.snaps[snaps-1].t-HIST.snaps[0].t)/3.6e6:0;
+  const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return 'your time'}})();
+  let h='<div class="fgnote">Times are in '+esc(tz)+'. The page has <b>'+fmtH(spanH)+'</b> of saved price history ('+snaps+' snapshots, one every 20 minutes). Patterns need at least a day, and they get better after 3 to 7 days.</div>';
+  if(!P.size){el.innerHTML=h+'<div class="empty">'+LOAD+'</div>';return}
+  if(spanH<24){el.innerHTML=h+'<div class="empty">Not enough history yet. Keep this page open (a pinned tab is fine) and come back tomorrow. History is saved in your browser, so it keeps growing every day you leave the page open.</div>';return}
+  const minV=num('hr-min',50000),key=snaps+'|'+minV;
+  if(HRC.key!==key){
+    const rows=[];
+    for(const id of HIST.series.keys()){const p=P.get(id);if(!p) continue;const v=Math.min(p.sw||0,p.bw||0);if(v<minV) continue;const st=hourStats(id);if(st&&st.swing>0.3) rows.push(st)}
+    rows.sort((a,b)=>b.swing-a.swing);HRC.key=key;HRC.rows=rows;
+  }
+  const q=($('hr-q').value||'').trim().toLowerCase();
+  let one=null;
+  if(q){let id=null;for(const k of P.keys()){if(nameOf(k).toLowerCase()===q||k.toLowerCase()===q){id=k;break}}
+    if(!id){const m=[...P.keys()].filter(k=>nameOf(k).toLowerCase().includes(q)).slice(0,6);h+='<p class="note">'+(m.length?'Did you mean: '+m.map(k=>esc(nameOf(k))).join(', ')+'?':'No Bazaar item with that name.')+'</p>'}
+    else{one=hourStats(id);if(!one) h+='<p class="note">Not enough steady price history for '+esc(nameOf(id))+' yet.</p>';else{
+      h+='<div class="clhead">'+iconHtml(id,nameOf(id),44)+'<div><h3 class="uph" style="margin:0">'+esc(nameOf(id))+'</h3><div class="upn">Based on '+fmtH(one.span)+' of history</div></div></div>'+
+      '<div class="pc-stats" style="grid-template-columns:repeat(4,1fr);margin:10px 0"><div><span>Cheapest to buy</span><b>'+hourLab(one.buyH)+'</b></div><div><span>Usually</span><b>'+one.buyPct.toFixed(1)+'% below average</b></div><div><span>Best to sell</span><b>'+hourLab(one.sellH)+'</b></div><div><span>Usually</span><b>+'+one.sellPct.toFixed(1)+'% above average</b></div></div>'+
+      '<div class="pc-box">'+hourChart(one)+'</div><div class="pc-top" style="margin-top:6px"><span class="pc-leg"><i style="background:#f5b83d"></i>Buy price by hour <i style="background:#3ddc84"></i>Sell price by hour</span></div>'}}}
+  const rows=HRC.rows||[];
+  h+='<h3 class="uph">Items with the strongest daily pattern</h3>';
+  if(!rows.length) h+='<div class="empty">No item shows a clear daily pattern yet with at least '+fq(minV)+' trades per week. Try lowering the minimum or wait for more history.</div>';
+  else{
+    h+='<div class="scroll"><table class="mini"><thead><tr><th>Item</th><th>Buy around</th><th class="num">Cheaper than average by</th><th>Sell around</th><th class="num">Dearer than average by</th><th class="num">Gap</th><th class="num">History</th></tr></thead><tbody>';
+    for(const r of rows.slice(0,40)) h+='<tr class="hrow" data-hr="'+esc(r.id)+'" style="cursor:pointer"><td><div class="itemline">'+iconHtml(r.id,nameOf(r.id),26)+'<div>'+esc(nameOf(r.id))+'</div></div></td><td>'+hourLab(r.buyH)+'</td><td class="num">'+(-r.buyPct).toFixed(1)+'%</td><td>'+hourLab(r.sellH)+'</td><td class="num">'+r.sellPct.toFixed(1)+'%</td><td class="num"><b>'+r.swing.toFixed(1)+'%</b></td><td class="num">'+fmtH(r.span)+'</td></tr>';
+    h+='</tbody></table></div><p class="note" style="margin-top:8px">The gap is how much higher the best selling hour is than the best buying hour, on average. Click a row to see its chart. It is a habit seen in the past, not a promise, and the Bazaar tax and the time you wait still apply.</p>';
+  }
+  el.innerHTML=h;
+}
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('tr[data-hr]');if(r){$('hr-q').value=nameOf(r.dataset.hr);renderAll();window.scrollTo({top:0,behavior:'smooth'})}});
+RENDER.hour=renderHour;
+
+/* ---- Net worth ---- */
+async function nbtItems(b64){
+  const root=nbtParse(await gunzipB64(b64));const out=[];
+  for(const it of (root&&root.i)||[]){const ea=it&&it.tag&&it.tag.ExtraAttributes;if(!ea||!ea.id) continue;out.push({id:ea.id,n:Math.max(1,it.Count||1),ench:ea.enchantments||null})}
+  return out;
+}
+function nwPrice(it){
+  if(it.id==='ENCHANTED_BOOK'&&it.ench){let v=0,ok=false;for(const k of Object.keys(it.ench)){const p=P.get('ENCHANTMENT_'+k.toUpperCase()+'_'+it.ench[k]);if(p&&p.s>0){v+=p.s;ok=true}}return ok?{v,src:'Bazaar'}:null}
+  const p=P.get(it.id);if(p&&p.s>0) return {v:p.s,src:'Bazaar'};
+  const a=AHN[ahKey(nameOf(it.id))];if(a) return {v:a,src:'Auction House'};
+  return null;
+}
+function nwBuild(d){
+  const groups=new Map(),items=[];let unpriced=0,unN=0;
+  const bump=(g,v)=>groups.set(g,(groups.get(g)||0)+v);
+  for(const it of d.nw||[]){
+    const pr=nwPrice(it);
+    if(!pr){unpriced++;unN+=it.n;continue}
+    const tot=pr.v*it.n;bump(it.grp,tot);
+    const key=it.id==='ENCHANTED_BOOK'&&it.ench?Object.keys(it.ench).map(k=>k+' '+it.ench[k]).join(', '):it.id;
+    items.push({id:it.id,name:it.id==='ENCHANTED_BOOK'?'Book: '+key:nameOf(it.id),grp:it.grp,n:it.n,unit:pr.v,tot,src:pr.src});
+  }
+  let sack=0;if(P.size) for(const id of Object.keys(d.sacks||{})){const p=P.get(id);if(p&&p.s>0) sack+=p.s*d.sacks[id]}
+  return {groups,items,unpriced,unN,sack};
+}
+let NWAH=false;
+function renderNw(S){
+  const el=$('nw-out');if(!el) return;
+  const d=UP.d;
+  if(!d&&(UP.busy||(TK.key&&TK.uuid&&!UP.err))){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
+  if(!d){el.innerHTML='<div class="empty">Connect your account in the Account box at the top. Your inventory is read from your profile when you open this tab.</div>';return}
+  if(!P.size){el.innerHTML='<div class="empty">'+LOAD+'</div>';return}
+  if(!AHT&&!NWAH){NWAH=true;autoAH()}
+  const purse=d.purse||0,bank=d.bank||0;
+  if(!d.nw||!d.nw.length){el.innerHTML='<div class="empty">'+(d.nwErr?esc(d.nwErr):'Your inventory could not be read. Turn on the Inventory API in SkyBlock (Settings, API Settings), wait a few minutes and press Load my upgrades.')+'</div>';return}
+  const b=nwBuild(d),itemsTot=[...b.groups.values()].reduce((a,x)=>a+x,0),total=purse+bank+b.sack+itemsTot;
+  const parts=[['Purse',purse],['Bank',bank],['Sacks',b.sack]].concat([...b.groups.entries()]).filter(x=>x[1]>0).sort((a,c)=>c[1]-a[1]);
+  let h='<div class="upgrid"><div class="upcard"><div class="upk">Total net worth</div><b style="font-size:26px">'+money(total)+'</b><div class="upn">Coins '+money(purse+bank)+' · things '+money(b.sack+itemsTot)+'</div></div>'+
+    '<div class="upcard"><div class="upk">Most valuable place</div><b>'+esc(parts[0]?parts[0][0]:'-')+'</b><div class="upn">'+(parts[0]?money(parts[0][1])+' ('+Math.round(parts[0][1]/total*100)+'%)':'')+'</div></div>'+
+    '<div class="upcard"><div class="upk">Not priced</div><b>'+fq(b.unpriced)+' stacks</b><div class="upn">Items with no Bazaar or Auction House price are not counted'+(AHT?'':'. The Auction House has not loaded yet')+'.</div></div></div>';
+  h+='<h3 class="uph">Where your worth is</h3><div class="nwbars">';
+  for(const [n,v] of parts) h+='<div class="nwrow"><span>'+esc(n)+'</span><span class="upbar"><i style="width:'+Math.max(1,Math.round(v/total*100))+'%"></i></span><b>'+money(v)+'</b></div>';
+  h+='</div>';
+  const top=b.items.sort((x,y)=>y.tot-x.tot).slice(0,30);
+  h+='<h3 class="uph">Most valuable stacks</h3><div class="scroll"><table class="mini"><thead><tr><th>Item</th><th>Where</th><th class="num">Amount</th><th class="num">Price each</th><th class="num">Worth</th><th>Price from</th></tr></thead><tbody>';
+  for(const x of top) h+='<tr><td><div class="itemline">'+iconHtml(x.id,x.name,24)+'<div>'+esc(x.name)+'</div></div></td><td>'+esc(x.grp)+'</td><td class="num">'+fq(x.n)+'</td><td class="num">'+money(x.unit)+'</td><td class="num"><b>'+money(x.tot)+'</b></td><td>'+x.src+'</td></tr>';
+  h+='</tbody></table></div><p class="note" style="margin-top:8px">Items are priced at the Bazaar instant sell price, or the lowest Buy It Now on the Auction House for items not on the Bazaar. Stars, reforges, gems, enchantments on gear, pets and your museum are not counted, so the real value is higher than this. A few items may be priced by one cheap or inflated listing. Armour and weapons are counted as plain items.</p>';
+  el.innerHTML=h;
+}
+RENDER.nw=renderNw;
+
 
 
 (function(){
@@ -17145,6 +17376,7 @@ function setTab(t){
   for(const k of Object.keys(RENDER)) $('p-'+k).hidden=k!==t;
   
   renderAll();
+  if(['grow','forgetm','nw'].includes(t)&&!UP.d&&!UP.busy&&TK.key&&TK.uuid&&TK.pid){UP.tried=true;upLoad(true)}
   if(t==='updates') markSeen(); else if(was==='updates'){NEWIDS=new Set();updateBadge()}
 }
 document.addEventListener('click',e=>{
