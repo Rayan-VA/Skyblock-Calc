@@ -591,6 +591,7 @@ body.sc .navbtns{margin-top:22px}
 .clcard:hover{border-color:rgba(25,195,95,.6)}
 .clcard.sel{border-color:#19c35f;box-shadow:0 0 0 1px #19c35f inset}
 .clcard.zero{opacity:.5}
+.clmax{font:800 10px var(--body);font-style:normal;background:#ffb21f;color:#241a00;border-radius:5px;padding:1px 5px;margin-left:4px;vertical-align:1px}
 .clb{flex:1;min-width:0}
 .cln{font-weight:700}.cln b{margin-left:3px}
 .clcard.max .cln,.clcard.max .cln b{color:#ffb21f}
@@ -14933,6 +14934,7 @@ function iconHtml(id,name,size){
     const u='https://textures.minecraft.net/texture/'+p.slice(1),k=size/8;
     return `<span class="ico head${g}" style="width:${size}px;height:${size}px;background-image:url(${u}),url(${u});background-size:${64*k}px auto;background-position:${-40*k}px ${-8*k}px,${-8*k}px ${-8*k}px"></span>`;
   }
+  if(p==='item/paper'&&/^[A-Z0-9_]+$/.test(id)) return `<img class="ico${g}" width="${size}" height="${size}" src="https://sky.shiiyu.moe/item/${id}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=function(){this.style.display='none';this.nextSibling.className='sn'};this.src='${TEXBASE}item/paper.png'">`;
   return `<img class="ico${g}" width="${size}" height="${size}" src="${TEXBASE+p}.png" alt="" loading="lazy" onerror="this.style.display='none';this.nextSibling.className='sn'">`;
 }
 function slotHtml(name,id,q){
@@ -16581,7 +16583,7 @@ function ROM_(n){const r=['','I','II','III','IV','V','VI','VII','VIII','IX','X',
   $('up-auto').onchange=()=>{try{localStorage.setItem('sbupauto',$('up-auto').checked?'1':'0')}catch(e){}};
   setInterval(()=>{
     if(document.hidden||UP.busy||Date.now()<TKBACK) return;
-    if(!UP.d){if(['grow','forgetm','nw'].includes(tab)&&!UP.tried&&TK.key&&TK.uuid&&TK.pid){UP.tried=true;upLoad(true)}return}
+    if(!UP.d){if(['grow','forgetm','nw','coll'].includes(tab)&&!UP.tried&&TK.key&&TK.uuid&&TK.pid){UP.tried=true;upLoad(true)}return}
     if(!$('up-auto').checked) return;
     if(Date.now()-(UP.at||0)>=60000) upLoad(true);
   },5000);
@@ -17067,7 +17069,7 @@ async function loadCollTiers(){
   try{const r=await fetch('https://api.hypixel.net/v2/resources/skyblock/collections');const c=await r.json();if(c&&c.success) UP.coll=c.collections;else CL_ERR='The collection list could not be loaded.'}catch(e){CL_ERR='The collection list could not be loaded ('+(e&&e.message||'network')+').'}
   CL_BUSY=false;renderAll();
 }
-let CL_CAT='all',CL_SEL='';
+let CL_CAT='all',CL_SEL='',CL_ST='all';
 const CLT=c=>String(c||'').toLowerCase().replace(/\b\w/g,x=>x.toUpperCase());
 function renderColl(S){
   const el=$('coll-out');if(!el) return;
@@ -17083,10 +17085,17 @@ function renderColl(S){
   const tierOf=(it,have)=>{const t=it.tiers||[];let n=0;while(n<t.length&&have>=t[n].amountRequired) n++;return n};
   let maxed=0,total=0;
   for(const c of cats) for(const id of Object.keys(UP.coll[c].items||{})){total++;const it=UP.coll[c].items[id];const hv=mineAll&&mineAll[id]||0;if(it.tiers&&it.tiers.length&&tierOf(it,hv)>=it.tiers.length) maxed++}
+  const conn=!!(TK.key&&TK.uuid&&TK.pid),empty=mineAll&&!Object.keys(mineAll).length;
+  if(!mineAll&&conn&&UP.busy) $('coll-sum').innerHTML='Loading your collections...';
+  else if(!mineAll&&conn) $('coll-sum').innerHTML='Your profile is not loaded yet. <button class="chipbtn" id="up-retry" type="button">Load my profile</button> <b>'+total+'</b> collections listed.';
+  else if(empty) $('coll-sum').innerHTML='Hypixel did not send your collections. Turn on the Collections API in SkyBlock (Settings, API Settings), wait a few minutes and reload. <b>'+total+'</b> collections listed.';
+  else
   $('coll-sum').innerHTML=mineAll?'Maxed collections: <b>'+maxed+' / '+total+'</b>':'Connect your account at the top to see your own tiers. <b>'+total+'</b> collections listed.';
   $('coll-cats').innerHTML=['all'].concat(cats).map(c=>'<button type="button" class="clpill'+(CL_CAT===c?' on':'')+'" data-clc="'+esc(c)+'">'+(c==='all'?'All':esc(UP.coll[c].name||CLT(c)))+'</button>').join('');
+  if(mineAll) $('coll-cats').innerHTML+='<div class="clpills" style="margin-top:-8px">'+[['all','Any status'],['max','Maxed'],['prog','In progress'],['new','Not started']].map(x=>'<button type="button" class="clpill'+(CL_ST===x[0]?' on':'')+'" data-cls="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
   const list=[];
-  for(const c of cats){if(CL_CAT!=='all'&&c!==CL_CAT) continue;const its=UP.coll[c].items||{};for(const id of Object.keys(its)){const it=its[id];const n=it.name||id;if(q&&!n.toLowerCase().includes(q)) continue;const have=mineAll&&mineAll[id]||0;list.push({id,c,n,it,have,t:tierOf(it,have)})}}
+  const stOk=x=>{if(CL_ST==='all'||!mineAll) return true;const full=x.it.tiers&&x.it.tiers.length&&x.t>=x.it.tiers.length;return CL_ST==='max'?full:CL_ST==='prog'?(!full&&x.have>0):(!x.have)};
+  for(const c of cats){if(CL_CAT!=='all'&&c!==CL_CAT) continue;const its=UP.coll[c].items||{};for(const id of Object.keys(its)){const it=its[id];const n=it.name||id;if(q&&!n.toLowerCase().includes(q)) continue;const have=mineAll&&mineAll[id]||0;{const o={id,c,n,it,have,t:tierOf(it,have)};if(stOk(o)) list.push(o)}}}
   list.sort((a,b)=>a.n.localeCompare(b.n));
   if(!list.length){el.innerHTML='<div class="empty">No collection matches that search.</div>';$('coll-det').innerHTML='';return}
   const m=list.filter(x=>x.it.tiers&&x.it.tiers.length&&x.t>=x.it.tiers.length).length;
@@ -17095,7 +17104,7 @@ function renderColl(S){
     const tiers=x.it.tiers||[],full=tiers.length&&x.t>=tiers.length,nx=tiers[x.t],prev=x.t?tiers[x.t-1].amountRequired:0;
     const left=nx?nx.amountRequired-x.have:0;
     h+='<button type="button" class="clcard'+(full?' max':'')+(mineAll&&!x.have?' zero':'')+((x.c+'|'+x.id)===CL_SEL?' sel':'')+'" data-cl="'+esc(x.c+'|'+x.id)+'">'+iconHtml(x.id,x.n,34)+
-      '<div class="clb"><div class="cln"><span>'+esc(x.n)+'</span> <b>'+(mineAll?x.t:'')+'</b></div>'+
+      '<div class="clb"><div class="cln"><span>'+esc(x.n)+'</span> <b>'+(mineAll?x.t:'')+'</b>'+(full&&mineAll?' <i class="clmax">MAX</i>':'')+'</div>'+
       '<div class="cla">'+(mineAll?'Amount: <b>'+fq(x.have)+'</b>':tiers.length+' tiers')+'</div>'+
       (mineAll&&nx?'<span class="upbar"><i style="width:'+Math.max(2,Math.round((x.have-prev)/Math.max(1,nx.amountRequired-prev)*100))+'%"></i></span><div class="cll">'+fq(left)+' left for tier '+(x.t+1)+'</div>':(mineAll&&full?'<div class="cll">All tiers done</div>':''))+
       '</div></button>';
@@ -17128,6 +17137,7 @@ function renderColl(S){
 }
 document.addEventListener('click',e=>{
   const p=e.target.closest&&e.target.closest('[data-clc]');if(p){CL_CAT=p.dataset.clc;renderAll();return}
+  const sp=e.target.closest&&e.target.closest('[data-cls]');if(sp){CL_ST=sp.dataset.cls;renderAll();return}
   const c=e.target.closest&&e.target.closest('[data-cl]');if(c){CL_SEL=c.dataset.cl;const ma=$('coll-amt');if(ma) ma.value='';renderAll();const b=$('coll-detbox');if(b&&b.scrollIntoView) b.scrollIntoView({behavior:'smooth',block:'start'})}
 });
 RENDER.coll=renderColl;
@@ -17136,7 +17146,7 @@ const FGMAP=new Map();
 function fgInit(){if(FGMAP.size||!EX.forge.length) return;for(const r of EX.forge) FGMAP.set(r.id,r)}
 function fgRed(d,S){
   if(d&&d.qf!=null){const L=+d.qf||0;if(L>0) return {pct:Math.min(30,10+L*0.5+(L>=20?10:0)),src:'your Quick Forge level '+L}}
-  return {pct:S.forgeRed||0,src:'the Forge time reduction setting ('+(S.forgeRed||0)+'%)'};
+  return {pct:S.forgeRed||0,src:'the Forge time reduction setting ('+(S.forgeRed||0)+'%). I could not find your Quick Forge level in your profile, so change that setting on the Forge tab if your times look too long'};
 }
 const FGN=new Set();try{for(const k of JSON.parse(localStorage.getItem('sbfgn')||'[]')) FGN.add(k)}catch(e){}
 function fgTime(ms){if(ms<=0) return 'done';const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'}
@@ -17494,7 +17504,7 @@ function setTab(t){
   for(const k of Object.keys(RENDER)) $('p-'+k).hidden=k!==t;
   
   renderAll();
-  if(['grow','forgetm','nw'].includes(t)&&!UP.d&&!UP.busy&&TK.key&&TK.uuid&&TK.pid){UP.tried=true;upLoad(true)}
+  if(['grow','forgetm','nw','coll'].includes(t)&&!UP.d&&!UP.busy&&TK.key&&TK.uuid&&TK.pid){UP.tried=true;upLoad(true)}
   if(t==='updates') markSeen(); else if(was==='updates'){NEWIDS=new Set();updateBadge()}
 }
 document.addEventListener('click',e=>{
