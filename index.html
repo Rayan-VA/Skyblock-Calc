@@ -52,7 +52,7 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
 .trk-panel{padding:20px 22px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .trk-ph{display:flex;gap:12px;align-items:center;margin-bottom:16px}
 .trk-ph b{display:block;font:700 17px var(--head)}.trk-ph span:not(.trk-n){display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
-.trk-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1a1204;font:800 14px var(--head)}
+.trk-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent,#1a1204);font:800 14px var(--head)}
 .trk-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 @media (max-width:620px){.trk-fields{grid-template-columns:1fr}}
 .trk-f{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -63,10 +63,10 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
 .trk-f select option,.trk-f select optgroup{background:#15122b;color:#eee}
 .trk-seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
 .trk-seg button{padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 13px var(--body);cursor:pointer}
-.trk-seg button.on{background:var(--accent);color:#1a1204}
+.trk-seg button.on{background:var(--accent);color:var(--on-accent,#1a1204)}
 .trk-btn{padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:700 13.5px var(--body);cursor:pointer;transition:transform .1s,background .15s}
 .trk-btn:hover:not(:disabled){background:rgba(255,255,255,.12)}.trk-btn:active:not(:disabled){transform:scale(.98)}
-.trk-btn.pri{background:var(--accent);border-color:var(--accent);color:#1a1204}.trk-btn.pri:hover:not(:disabled){background:#ffc65c}
+.trk-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#1a1204)}.trk-btn.pri:hover:not(:disabled){background:#ffc65c}
 .trk-btn.danger{color:#ff8f8f;border-color:rgba(255,120,120,.35)}
 .trk-btn:disabled{opacity:.4;cursor:default}
 .trk-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
@@ -111,6 +111,12 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
   .evmayor{padding:14px}
   .trk-list{max-height:260px}
 }
+.trk-chart{padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);margin:0 0 18px}
+.trk-chart h4{margin:0 0 8px;font:700 15px var(--head)}
+.trk-cnote{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.swatches{display:inline-flex;gap:6px;align-items:center;padding:0 4px}
+.swatches button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;outline-offset:2px}
+.swatches button.on{border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -129,8 +135,8 @@ header.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
     <h1>Hypixel SkyBlock Calculator</h1>
     <p>Find the most profitable crafts, flips, forge items, minions, slayers and crops from live Bazaar and Auction House prices. Your settings stay in your browser.</p>
   </div>
-  <div class="top-r"><span id="status" class="chip">No prices loaded</span>
-    <span class="bk"><button id="bk-exp" class="bk-btn" type="button" title="Save your watchlist, alerts, price overrides and saved sessions to a file">Export</button><button id="bk-imp" class="bk-btn" type="button" title="Load a backup file made by Export">Import</button><input id="bk-file" type="file" accept="application/json,.json" hidden></span>
+  <div class="top-r" id="top-r"><span id="status" class="chip">No prices loaded</span><button id="opt-btn" class="bk-btn opt-btn" type="button" aria-expanded="false">Options</button>
+    <span class="bk"><button id="bk-load" class="bk-btn bk-load" type="button">Load prices</button><button id="look-theme" class="bk-btn" type="button" title="Switch between automatic, dark and light">Theme: Auto</button><span class="swatches" id="look-sw" aria-label="Accent color"></span><button id="bk-exp" class="bk-btn" type="button" title="Save your watchlist, alerts, price overrides and saved sessions to a file">Export</button><button id="bk-imp" class="bk-btn" type="button" title="Load a backup file made by Export">Import</button><input id="bk-file" type="file" accept="application/json,.json" hidden></span>
   </div>
 </header>
 
@@ -412,9 +418,57 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
 .meta-foot{margin:6px 0 0;font-size:12px;color:var(--muted);max-width:90ch}
 .meta-foot a{color:var(--accent)}
 @media (max-width:760px){.meta-grid{grid-template-columns:1fr}.meta-pills{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.meta-pills button{white-space:nowrap}.mtile{width:58px;height:58px}}
+
+.opt-btn,.bk-load,.tabmenu{display:none}
+@media (max-width:760px){
+  body{overflow-x:clip}
+  main{display:contents}
+  main>*{order:5}
+  .tools label{text-align:left;align-items:stretch!important}
+  #setpanel{order:4}
+  .tools{align-items:end}
+  header.top{order:0;gap:6px;align-items:center}
+  header.top>div:first-child p{display:none}
+  header.top h1{font-size:19px;letter-spacing:-.5px}
+  .top-r{width:100%;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .opt-btn{display:inline-block}
+  .bk{display:none;width:100%;flex-wrap:wrap;gap:8px;padding:10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);align-items:center}
+  .top-r.open .bk{display:flex}
+  .bk-load{display:inline-block}
+  .bk-btn{padding:8px 14px;font-size:13px}
+  .chip{font-size:12px;padding:5px 9px;max-width:calc(100% - 100px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tabs{order:1;position:sticky;top:0;z-index:40;display:block;overflow:visible;margin:0 -10px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+  :root:not([data-theme="light"]) #tabs{background:rgba(14,18,40,.97)}
+  :root[data-theme="light"] #tabs{background:rgba(238,244,250,.97)}
+  .tabmenu{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 15px var(--body);cursor:pointer;text-align:left}
+  .tabmenu #tabmenu-l{flex:1}.tabmenu .tm-i{font-size:17px;color:var(--accent)}.tabmenu .tm-c{color:var(--muted);transition:transform .15s}
+  #tabs.open .tm-c{transform:rotate(180deg)}
+  #tabs .tab{display:none}
+  #tabs.open{max-height:100vh}
+  #tabs.open .tab{display:block;width:calc(50% - 4px);margin:8px 0 0;padding:12px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:left;white-space:normal;font-size:14px}
+  #tabs.open .tab[aria-selected="true"]{border-color:var(--accent);color:var(--accent)}
+  #tabs.open{display:flex;flex-wrap:wrap;gap:0 8px;overflow-y:auto;max-height:78vh}
+  #tabs.open .tabmenu{margin-bottom:0}
+  #setup{order:2}#setpanel{order:3}#filters{order:4}
+  .has-prices:not(.setup-open) #setup{display:none}
+  .panel{border-radius:14px}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tools label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);flex:none;min-width:0}
+  .tools label input,.tools label select{width:100%;font-size:15px}
+  .tools .btn,.tools button{grid-column:auto}
+  .tools select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px}
+  .scroll>table:not(.mini) tr.row{padding:10px 12px}
+  .note{font-size:13px}
+}
+
+.jb{margin-left:0}
+.jpick{border:1px solid var(--line);cursor:pointer;background:transparent;color:var(--muted);font:600 12px var(--body)}
+.jpick.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#1a1204)}
+.jpick:hover{border-color:var(--accent)}
 </style>
 <main>
-  <div class="tabs" role="tablist">
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tabmenu" id="tabmenu" type="button" aria-expanded="false"><span class="tm-i">&#9776;</span><span id="tabmenu-l">What to do now</span><span class="tm-c">&#9662;</span></button>
     <button class="tab" role="tab" id="tab-todo" aria-selected="true" aria-controls="p-todo" data-tab="todo">What to do now</button>
     <button class="tab" role="tab" id="tab-craft" aria-selected="false" aria-controls="p-craft" data-tab="craft">Craft profit</button>
     <button class="tab" role="tab" id="tab-route" aria-selected="false" aria-controls="p-route" data-tab="route">Cheapest route</button>
@@ -14733,62 +14787,70 @@ function renderMinion(S){
   renderList('minion',rows,cols,detail,'No minions match. Loosen the filters or load prices.',LOAD);
 }
 
-/* ---- Jacob's Farming Contests ---- */
-let JC=null,JCERR='',JCT=0;
-const JBASE=1797761700,JSTEP=3600,JLEN=1200; /* contests start every SkyBlock 3 days = 1 real hour, last 20 minutes; phase taken from the Elite schedule */
+/* ---- Jacob's Farming Contests ----
+   The contest crops are not published by Hypixel in a form a web page may use, and the Elite API needs permission for public sites.
+   So the times are computed and you tick the three crops of each contest yourself (the in-game calendar and Jacob's menu show them). */
+const JBASE=1797761700,JSTEP=3600,JLEN=1200; /* a contest starts every SkyBlock 3 days = 1 real hour and lasts 20 minutes */
+let JMAN={};
+try{JMAN=JSON.parse(localStorage.getItem('sb-jacob')||'{}')||{}}catch(e){JMAN={}}
+function jSave(){
+  const now=Date.now()/1000;
+  Object.keys(JMAN).forEach(k=>{if(+k+JLEN<now-3600) delete JMAN[k]});
+  try{localStorage.setItem('sb-jacob',JSON.stringify(JMAN))}catch(e){}
+}
+let JAUTO={},JOK=false,JERR='',JCT=0;
 async function loadJacob(force){
-  if(!force&&JC&&Date.now()-JCT<30*60*1000) return;
-  const urls=['https://api.elitebot.dev/contests/at/now','https://api.eliteskyblock.com/contests/at/now'];
-  let err='';
-  for(const u of urls){
-    try{
-      const r=await fetch(u,{cache:'no-store'});
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      const j=await r.json();
-      if(!j||!j.contests) throw new Error('unexpected reply');
-      JC=Object.keys(j.contests).map(k=>({t:+k,c:j.contests[k]})).sort((a,b)=>a.t-b.t);JCT=Date.now();JCERR='';
-      if($('p-farm')&&!$('p-farm').hidden) renderJacob();
-      return;
-    }catch(e){err=e&&e.message||String(e)}
-  }
-  JCERR='Could not load the contest crops ('+err+'). The timing below is still right, only the crops are unknown.';
-  if($('p-farm')&&!$('p-farm').hidden) renderJacob();
+  if(!force&&JOK&&Date.now()-JCT<15*60*1000) return;
+  try{
+    const r=await fetch('https://jacobs.strassburger.dev/api/jacobcontests',{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    if(!Array.isArray(j)||!j.length||!j[0].cropNames) throw new Error('unexpected reply');
+    const m={};j.forEach(e=>{m[Math.round(e.timestamp/1000)]=e.cropNames});
+    JAUTO=m;JOK=true;JERR='';JCT=Date.now();
+  }catch(e){JOK=false;JERR=e&&e.message||String(e)}
+  if($('p-farm')&&!$('p-farm').hidden){renderJacob();renderFarm(settings())}
 }
 function jList(){
   const now=Date.now()/1000;
-  if(JC){
-    const L=JC.filter(x=>x.t+JLEN>now).slice(0,12);
-    if(L.length) return L;
-  }
   const first=JBASE+Math.max(0,Math.floor((now-JLEN-JBASE)/JSTEP))*JSTEP;
-  const out=[];for(let i=0;i<12;i++) out.push({t:first+i*JSTEP,c:null});
+  const out=[];for(let i=0;i<12;i++){const t=first+i*JSTEP;out.push({t:t,c:JAUTO[t]?JAUTO[t]:((JMAN[t]&&JMAN[t].length)?JMAN[t]:null)})}
   return out.filter(x=>x.t+JLEN>now);
 }
 function jmmss(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;return h?h+'h '+String(m).padStart(2,'0')+'m':m+':'+String(s2).padStart(2,'0')}
 function jBadge(k){
-  const nm=JNAME[k];if(!nm||!JC) return '';
+  const nm=JNAME[k];if(!nm) return '';
   const now=Date.now()/1000;
   const x=jList().find(e=>e.c&&e.c.indexOf(nm)>=0);
   if(!x) return '';
   const live=x.t<=now;
-  return ' <span class="jb'+(live?' live':'')+'" data-jt="'+x.t+'" title="Jacob\'s contest for '+esc(nm)+'">'+(live?'CONTEST NOW · ends in '+jmmss(x.t+JLEN-now):'Contest in '+jmmss(x.t-now))+'</span>';
+  return '<span class="jb'+(live?' live':'')+'" data-jt="'+x.t+'" title="Jacob\'s contest for '+esc(nm)+'">'+(live?'CONTEST NOW · ends in '+jmmss(x.t+JLEN-now):'Contest in '+jmmss(x.t-now))+'</span>';
 }
 function renderJacob(){
   const el=$('jacob');if(!el) return;
   const L=jList(),now=Date.now()/1000;
-  const mine=new Set(CROPS.map(c=>JNAME[c.k]));
-  const chip=c=>'<span class="jc'+(mine.has(c)?'':' jx')+'">'+esc(c)+'</span>';
+  const names=Object.keys(JNAME).map(k=>JNAME[k]);
   const row=(x,i)=>{
     const live=x.t<=now;
     const when=live?'<b class="jlive">NOW</b> · ends in <span data-jt="'+x.t+'" data-je="1">'+jmmss(x.t+JLEN-now)+'</span>':'in <span data-jt="'+x.t+'">'+jmmss(x.t-now)+'</span>';
     const at=new Date(x.t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-    return '<div class="jrow'+(live?' live':'')+'"><div class="jw">'+when+'<span class="sub"> · '+at+'</span></div><div class="jcs">'+(x.c?x.c.map(chip).join(''):'<span class="sub">crops not loaded</span>')+'</div></div>';
+    const sel=x.c||[];
+    const mine=new Set(names);
+    const chips=(JOK&&JAUTO[x.t])?JAUTO[x.t].map(n=>'<span class="jc'+(mine.has(n)?'':' jx')+'">'+esc(n)+'</span>').join(''):JOK?'<span class="sub">not known yet</span>':names.map(n=>'<button type="button" class="jc jpick'+(sel.indexOf(n)>=0?' on':'')+'" data-jt2="'+x.t+'" data-jn="'+esc(n)+'">'+esc(n)+'</button>').join('');
+    return '<div class="jrow'+(live?' live':'')+'"><div class="jw">'+when+'<span class="sub"> · '+at+'</span></div><div class="jcs">'+chips+'</div></div>';
   };
-  el.innerHTML='<div class="jh"><b>Jacob\'s Farming Contests</b><span class="sub"> one starts every hour and lasts 20 minutes. Crops that have a contest soon are marked in the table.</span><button class="mini-btn" id="jrefresh" type="button">Refresh</button></div>'
-    +(JCERR?'<div class="jerr">'+esc(JCERR)+'</div>':'')
+  el.innerHTML='<div class="jh"><b>Jacob\'s Farming Contests</b><span class="sub"> a contest starts every hour and lasts 20 minutes. Crops with a contest are marked in the table.</span><button class="mini-btn" id="jclear" type="button">'+(JOK?'Refresh':'Clear')+'</button></div>'
+    +(!JOK&&JERR?'<div class="jerr">Could not load the contest crops ('+esc(JERR)+'). Tap the crops of a contest yourself instead (Jacob\'s menu in game shows them).</div>':'')
     +L.slice(0,6).map(row).join('')
-    +'<div class="sub jfoot">Contest crops come from the Elite SkyBlock contest schedule (api.elitebot.dev). Crops in grey are not in the table below.</div>';
-  const b=$('jrefresh');if(b) b.onclick=()=>{JCT=0;loadJacob(true)};
+    +'<div class="sub jfoot">Contest crops: <a href="https://jacobs.strassburger.dev/" target="_blank" rel="noopener">jacobs.strassburger.dev</a>. Crops in grey are not in the table below.</div>';
+  const b=$('jclear');if(b) b.onclick=()=>{if(JOK){loadJacob(true);return}JMAN={};jSave();renderJacob();renderFarm(settings())};
+  el.onclick=e=>{
+    const c=e.target.closest('.jpick');if(!c) return;
+    const t=c.getAttribute('data-jt2'),n=c.getAttribute('data-jn');
+    const a=(JMAN[t]||[]).slice(),i=a.indexOf(n);
+    if(i>=0) a.splice(i,1);else{if(a.length>=3) a.shift();a.push(n)}
+    JMAN[t]=a;jSave();renderJacob();renderFarm(settings());
+  };
 }
 function tickJacob(){
   if(document.hidden) return;
@@ -14813,7 +14875,8 @@ function renderFarm(S){
   if(!P.size){el.innerHTML='<div class="empty">'+LOAD+'</div>';return}
   const rows=farmRows(RMAP,P,S,cropsFromInputs(),nameOf).map(r=>(r.id=r.key,r));
   const cols=[
-    {k:'name',label:'Crop',cell:r=>esc(r.name)+jBadge(r.key)},
+    {k:'name',label:'Crop',cell:r=>esc(r.name)},
+    {k:'jacob',label:'Jacob contest',cell:r=>jBadge(r.key)||'<span class="sub">-</span>'},
     {k:'coinsHr',label:'Coins / hour',num:1,cell:r=>pn(r.coinsHr)},
     {k:'perDay',label:'Coins / day',num:1,cell:r=>money(r.perDay)},
     {k:'drops',label:'Crops / hour',num:1,cell:r=>fmt(r.drops)},
@@ -14927,7 +14990,7 @@ function reloadUpdates(){
 }
 fetchLiveNews();
 setInterval(()=>fetchLiveNews(),30*60*1000);
-loadJacob();setInterval(()=>{loadJacob()},10*60*1000);setInterval(tickJacob,1000);
+loadJacob();setInterval(()=>{loadJacob()},15*60*1000);setInterval(tickJacob,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) fetchLiveNews()});
 function ahStatus(t){for(const id of ['ah-status','ahf-status']){const e=$(id);if(e) e.textContent=t}}
 async function loadAH(){
@@ -15046,6 +15109,7 @@ function renderEvents(){
 
 const RENDER={events:renderEvents,craft:renderCraft,forge:renderForge,flip:renderFlip,npc:renderNpc,mob:renderMob,minion:renderMinion,slayer:renderSlayer,updates:()=>{renderUpdates()},farm:renderFarm};
 function renderAll(){
+  document.body.classList.toggle('has-prices',P.size>0);
   RENDER[tab](settings());
   $('filters').hidden=['farm','minion','updates','todo','watch','route','ahf','meta','events','track'].includes(tab);
   histNote();$('s-worth').hidden=tab==='mob';
@@ -15707,8 +15771,8 @@ RENDER.meta=renderMeta;
 /* ---------------- Session tracker ---------------- */
 let TKT=0,TKBACK=0;
 const TKS=(()=>{try{return JSON.parse(localStorage.getItem('sbtrk')||'{}')}catch(e){return {}}})();
-const TK={key:TKS.key||'',name:TKS.name||'',uuid:TKS.uuid||'',pid:TKS.pid||'',proxy:TKS.proxy||'',profiles:[],start:TKS.start||null,cur:TKS.cur||null,running:!!TKS.running,paused:!!TKS.paused,accum:TKS.accum||0,resumeAt:TKS.resumeAt||0,label:TKS.label||'',drops:TKS.drops||'keep',hist:TKS.hist||[],busy:false,msg:'',err:false,lastFetch:0};
-function tkSave(){try{localStorage.setItem('sbtrk',JSON.stringify({key:TK.key,name:TK.name,uuid:TK.uuid,pid:TK.pid,proxy:TK.proxy,int:TK.int,start:TK.start,cur:TK.cur,running:TK.running,paused:TK.paused,accum:TK.accum,resumeAt:TK.resumeAt,label:TK.label,drops:TK.drops,hist:TK.hist.slice(0,30)}))}catch(e){}}
+const TK={key:TKS.key||'',name:TKS.name||'',uuid:TKS.uuid||'',pid:TKS.pid||'',proxy:TKS.proxy||'',profiles:[],start:TKS.start||null,cur:TKS.cur||null,running:!!TKS.running,paused:!!TKS.paused,accum:TKS.accum||0,resumeAt:TKS.resumeAt||0,label:TKS.label||'',drops:TKS.drops||'keep',hist:TKS.hist||[],series:TKS.series||[],busy:false,msg:'',err:false,lastFetch:0};
+function tkSave(){try{localStorage.setItem('sbtrk',JSON.stringify({key:TK.key,name:TK.name,uuid:TK.uuid,pid:TK.pid,proxy:TK.proxy,int:TK.int,series:TK.series,start:TK.start,cur:TK.cur,running:TK.running,paused:TK.paused,accum:TK.accum,resumeAt:TK.resumeAt,label:TK.label,drops:TK.drops,hist:TK.hist.slice(0,30)}))}catch(e){}}
 function tkMsg(t,err){TK.msg=t;TK.err=!!err;const el=$('tk-status');if(el){el.textContent=t;el.className='trk-status'+(err?' err':(TK.running||TK.uuid?' ok':''))}}
 const SLAYN={zombie:'Revenant Horror',spider:'Tarantula Broodfather',wolf:'Sven Packmaster',enderman:'Voidgloom Seraph',blaze:'Inferno Demonlord',vampire:'Riftstalker Bloodfiend'};
 const ROMN=['I','II','III','IV','V'];
@@ -15786,7 +15850,7 @@ async function tkStart(){
   TK.busy=true;tkMsg('Taking the starting snapshot...');
   try{
     const sn=await tkPoll();
-    TK.start=sn;TK.cur=sn;TK.accum=0;TK.paused=false;TK.running=true;TK.resumeAt=Date.now();
+    TK.start=sn;TK.cur=sn;TK.series=[{e:0,p:0}];TK.accum=0;TK.paused=false;TK.running=true;TK.resumeAt=Date.now();
     tkSave();
     tkMsg('Session running since '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'. Go play, then press Refresh.');
     if(!sn.hasColl) tkMsg('Session running, but your Collections API looks off, so item drops will not show. Turn it on in SkyBlock settings.',true);
@@ -15800,7 +15864,9 @@ async function tkRefresh(quiet){
     const prev=TK.cur,nx=await tkPoll();
     const same=prev&&prev.sig===nx.sig;
     nx.ch=same?(prev.ch||prev.t):Date.now();
-    TK.cur=nx;tkSave();
+    TK.cur=nx;
+    {const c0=tkCompute();if(c0){TK.series.push({e:c0.el,p:c0.profit});if(TK.series.length>600) TK.series=TK.series.filter((x,i)=>i%2===0||i===TK.series.length-1)}}
+    tkSave();
     const tm=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     if(same){
       const ago=Math.round((Date.now()-nx.ch)/60000);
@@ -15869,7 +15935,7 @@ function renderTrack(){
     +(c.totalKills>0&&c.h>0.003?st('Kills per hour',fmt(c.totalKills/c.h)):'')
     +(c.totalKills>0?st('Profit per kill',pn(c.profit/c.totalKills)):'')
     +'</div>';
-  $('tk-sum').innerHTML=h;
+  $('tk-sum').innerHTML=h+tkChart();
   let t='<div class="trk-two">';
   t+='<div><h4>Item drops</h4>'+(c.items.length?'<div class="scroll"><table class="mini"><thead><tr><th>Item</th><th class="num">Amount</th><th class="num">Price each</th><th class="num">Worth</th></tr></thead><tbody>'+c.items.slice(0,60).map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${fq(x.n)}</td><td class="num">${x.noPrice?'<span class="sub">not on Bazaar</span>':fmt(x.u)}</td><td class="num">${fmt(x.v)}</td></tr>`).join('')+'</tbody></table></div>':'<p class="note">No new collection or sack items yet.</p>')+'</div>';
   t+='<div><h4>Kills, slayers and skills</h4>'+(c.slayer.length?'<table class="mini"><thead><tr><th>Boss</th><th class="num">Killed</th><th class="num">Slayer XP</th></tr></thead><tbody>'+c.slayer.map(x=>`<tr><td>${esc(x.t)}</td><td class="num">${x.tiers||'-'}</td><td class="num">${fmt(x.xp)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No slayer bosses killed yet.</p>')
@@ -15879,6 +15945,35 @@ function renderTrack(){
   $('tk-tables').innerHTML=t;
   tkHist();
 }
+
+function tkChart(){
+  const pts=TK.series||[];
+  if(pts.length<2) return '<div class="trk-chart"><h4>Profit over time</h4><p class="note">The chart appears after the first updates from Hypixel.</p></div>';
+  const W=720,H=240,L=58,R=14,T=16,B=30;
+  const xs=pts.map(p=>p.e),ys=pts.map(p=>p.p);
+  const x0=0,x1=Math.max(xs[xs.length-1],60000);
+  let y0=Math.min(0,...ys),y1=Math.max(1,...ys);
+  const pad=(y1-y0)*0.08;y1+=pad;if(y0<0)y0-=pad;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+  let d='';pts.forEach((p,i)=>{d+=(i?'L':'M')+X(p.e).toFixed(1)+' '+Y(p.p).toFixed(1)});
+  const area=d+'L'+X(xs[xs.length-1]).toFixed(1)+' '+Y(Math.max(0,y0)).toFixed(1)+'L'+X(0).toFixed(1)+' '+Y(Math.max(0,y0)).toFixed(1)+'Z';
+  let grid='';
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4,yy=Y(v);grid+=`<line x1="${L}" x2="${W-R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${(yy+4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="11">${fmt(v)}</text>`}
+  const ticks=4;for(let i=0;i<=ticks;i++){const v=x1*i/ticks;grid+=`<text x="${X(v).toFixed(1)}" y="${H-8}" text-anchor="middle" fill="var(--muted)" font-size="11">${tkDur(v).replace(/ \d+s$/,'')}</text>`}
+  const dots=pts.length<=120?pts.map(p=>`<circle cx="${X(p.e).toFixed(1)}" cy="${Y(p.p).toFixed(1)}" r="3" fill="var(--accent)"><title>${tkDur(p.e)}: ${fmt(p.p)} coins</title></circle>`).join(''):'';
+  const last=pts[pts.length-1];
+  // fastest and slowest stretch (at least 3 minutes apart)
+  let best=null,worst=null;
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const dt=pts[j].e-pts[i].e;if(dt<180000) continue;
+    const r=(pts[j].p-pts[i].p)/(dt/3600000);
+    if(!best||r>best.r) best={r,a:pts[i].e,b:pts[j].e};
+    if(!worst||r<worst.r) worst={r,a:pts[i].e,b:pts[j].e};
+  }
+  let note='';
+  if(best) note='<p class="trk-cnote"><b>Fastest stretch:</b> '+fmt(best.r)+' per hour ('+tkDur(best.a).replace(/ \d+s$/,'')+' to '+tkDur(best.b).replace(/ \d+s$/,'')+' into the session). <b>Slowest:</b> '+fmt(worst.r)+' per hour ('+tkDur(worst.a).replace(/ \d+s$/,'')+' to '+tkDur(worst.b).replace(/ \d+s$/,'')+'). Hypixel saves your profile in jumps, so short stretches look uneven.</p>';
+  return `<div class="trk-chart"><h4>Profit over time</h4><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Profit over time" style="display:block;font-family:var(--mono)">${grid}<path d="${area}" fill="var(--accent)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}<circle cx="${X(last.e).toFixed(1)}" cy="${Y(last.p).toFixed(1)}" r="5" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/></svg>${note}</div>`;
+}
 function tkHist(){
   const el=$('tk-hist');if(!el) return;
   el.innerHTML=TK.hist.length?'<div class="scroll"><table class="mini"><thead><tr><th>When</th><th>Activity</th><th class="num">Time</th><th class="num">Profit</th><th class="num">Per hour</th><th class="num">Kills</th><th></th></tr></thead><tbody>'+TK.hist.map((x,i)=>`<tr><td>${esc(new Date(x.at).toLocaleString([],{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(x.label||'-')}</td><td class="num">${tkDur(x.el)}</td><td class="num">${pn(x.profit)}</td><td class="num">${x.hr==null?'-':pn(x.hr)}</td><td class="num">${fmt(x.kills)}</td><td><button class="trk-btn" style="padding:4px 10px" data-tkdel="${i}" type="button">Delete</button></td></tr>`).join('')+'</tbody></table></div>':'<p class="note">Finished sessions are saved here, in this browser only.</p>';
@@ -15887,7 +15982,7 @@ function tkStop(){
   if(!TK.running) return;
   const c=tkCompute();
   if(c){TK.hist.unshift({at:Date.now(),label:TK.label,el:c.el,profit:c.profit,hr:c.hr,kills:c.totalKills,coins:c.coins,drops:c.dropVal})}
-  TK.running=false;TK.paused=false;TK.start=null;TK.cur=null;TK.accum=0;TK.resumeAt=0;
+  TK.running=false;TK.paused=false;TK.start=null;TK.cur=null;TK.series=[];TK.accum=0;TK.resumeAt=0;
   tkSave();tkMsg('Session saved.');tkButtons();renderTrack();
 }
 
@@ -15953,15 +16048,52 @@ function tkButtons(){
   setInterval(()=>{if(TK.int>0&&TK.running&&!TK.paused&&!TK.busy&&Date.now()>TKBACK&&Date.now()-TK.lastFetch>=TK.int*1000-400) tkRefresh(true)},1000);
 })();
 RENDER.track=renderTrack;
+
+
+(function(){
+  const tabs=document.getElementById('tabs'),mb=document.getElementById('tabmenu');
+  function lab(){const a=document.querySelector('.tab[aria-selected="true"]');if(a){const l=document.getElementById('tabmenu-l');if(l) l.textContent=a.textContent.replace(/\s*\d*\s*$/,'').trim()||a.textContent.trim()}}
+  mb.addEventListener('click',()=>{const o=tabs.classList.toggle('open');mb.setAttribute('aria-expanded',String(o))});
+  tabs.addEventListener('click',e=>{if(e.target.closest('.tab')){tabs.classList.remove('open');mb.setAttribute('aria-expanded','false');setTimeout(lab,0);if(!/jsdom/i.test(navigator.userAgent))window.scrollTo({top:0})}});
+  document.addEventListener('click',e=>{if(tabs.classList.contains('open')&&!e.target.closest('#tabs')){tabs.classList.remove('open')}});
+  const tr=document.getElementById('top-r'),ob=document.getElementById('opt-btn');
+  ob.addEventListener('click',()=>{const o=tr.classList.toggle('open');ob.setAttribute('aria-expanded',String(o))});
+  document.getElementById('bk-load').addEventListener('click',()=>{document.body.classList.toggle('setup-open');tr.classList.remove('open');const su=document.getElementById('setup');if(su) su.scrollIntoView({behavior:'smooth',block:'start'})});
+  window.__tabLabel=lab;lab();
+})();
+/* ---------------- Look: theme and accent ---------------- */
+(function(){
+  const ACC=[['Gold','#e3a642','#a8650d'],['Green','#52c585','#1b7a45'],['Blue','#5aa9ff','#1f6fd1'],['Pink','#ff7ab8','#c2347c'],['Purple','#a78bfa','#6d45d6'],['Red','#ff7b6b','#c0392b']];
+  let L={theme:'auto',accent:0};
+  try{Object.assign(L,JSON.parse(localStorage.getItem('sb-look')||'{}'))}catch(e){}
+  const root=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:true,addEventListener(){}};
+  function dark(){return L.theme==='dark'||(L.theme==='auto'&&mq.matches)}
+  function apply(){
+    if(L.theme==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',L.theme);
+    const a=ACC[L.accent]||ACC[0],d=dark();
+    if(L.accent===0&&d){root.style.removeProperty('--accent');root.style.removeProperty('--accent-soft')}
+    else{root.style.setProperty('--accent',d?a[1]:a[2]);root.style.setProperty('--accent-soft',d?'color-mix(in srgb,'+a[1]+' 22%,#111714)':'color-mix(in srgb,'+a[2]+' 16%,#ffffff)')}
+    root.style.setProperty('--on-accent',d?'#10130f':'#ffffff');
+    const tb=document.getElementById('look-theme');if(tb) tb.textContent='Theme: '+({auto:'Auto',dark:'Dark',light:'Light'}[L.theme]);
+    document.querySelectorAll('#look-sw button').forEach((b,i)=>b.classList.toggle('on',i===L.accent));
+    try{localStorage.setItem('sb-look',JSON.stringify(L))}catch(e){}
+  }
+  const sw=document.getElementById('look-sw');
+  sw.innerHTML=ACC.map((a,i)=>`<button type="button" title="${a[0]}" aria-label="${a[0]} accent" style="background:${a[1]}" data-i="${i}"></button>`).join('');
+  sw.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b) return;L.accent=+b.dataset.i;apply()});
+  document.getElementById('look-theme').onclick=()=>{L.theme=L.theme==='auto'?'dark':L.theme==='dark'?'light':'auto';apply()};
+  if(mq.addEventListener) mq.addEventListener('change',()=>{if(L.theme==='auto') apply()});
+  apply();
+})();
 /* ---------------- Export / import ---------------- */
 (function(){
-  const KEYS=['bz-watch','bz-alerts','bz-ovr','upd-seen','sbtrk'];
+  const KEYS=['bz-watch','bz-alerts','bz-ovr','upd-seen','sbtrk','sb-look'];
   function ex(){
     const data={};
     for(const k of KEYS){
       let v=null;try{v=localStorage.getItem(k)}catch(e){}
       if(v==null) continue;
-      if(k==='sbtrk'){try{const o=JSON.parse(v);delete o.key;o.running=false;o.start=null;o.cur=null;o.paused=false;o.accum=0;o.resumeAt=0;v=JSON.stringify(o)}catch(e){continue}}
+      if(k==='sbtrk'){try{const o=JSON.parse(v);delete o.key;o.running=false;o.series=[];o.start=null;o.cur=null;o.paused=false;o.accum=0;o.resumeAt=0;v=JSON.stringify(o)}catch(e){continue}}
       data[k]=v;
     }
     const blob=new Blob([JSON.stringify({app:'skyblock-calc',v:1,at:new Date().toISOString(),data},null,1)],{type:'application/json'});
