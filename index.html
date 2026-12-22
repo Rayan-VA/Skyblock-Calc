@@ -16280,7 +16280,7 @@ async function upLoad(auto){
     const p=(j.profiles||[]).find(x=>x.profile_id===TK.pid)||(j.profiles||[]).find(x=>x.selected);
     if(!p||!p.members||!p.members[TK.uuid]) throw new Error('Your profile data is hidden. Turn on the API settings in SkyBlock (Settings, API Settings).');
     TK.pid=p.profile_id;tkSave();
-    UP.d=Object.assign(upParse(p.members[TK.uuid],p),upParseExtra(p.members[TK.uuid]));await upAsync(UP.d,auto);
+    UP.d=Object.assign(upParse(p.members[TK.uuid],p),upParseExtra(p.members[TK.uuid],p));await upAsync(UP.d,auto);
     UP.at=Date.now();UP.ok=true;
     if(!UP.coll){try{if(!auto) upMsg('Loading collection tiers...');const r=await fetch('https://api.hypixel.net/v2/resources/skyblock/collections');const c=await r.json();if(c&&c.success) UP.coll=c.collections}catch(e){}}
     upMsg('Loaded '+(TK.profiles.find(x=>x.id===TK.pid)||{n:'profile'}).n+' at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'. Hypixel updates profiles every few minutes.'+(UP.coll?'':' Collection tiers could not be loaded, so that part is missing.'));
@@ -16370,7 +16370,7 @@ function renderGrow(S){
     for(const c of rows.slice(0,120)) h+='<tr><td>'+esc(c.name)+'</td><td class="num">'+c.tier+' / '+c.max+'</td><td>'+upBar(c.pct)+' '+Math.round(c.pct*100)+'%</td><td class="num">'+upN(c.rem)+'</td><td class="num">'+(c.buy?money(c.buy):'-')+'</td><td>'+esc(c.unlocks)+'</td></tr>';
     h+='</tbody></table></div><p class="note">Showing '+Math.min(120,rows.length)+' of '+rows.length+', closest first. Coins to buy the rest uses the instant buy price and only shows for items on the Bazaar (load prices first). Only your own collection counts.</p>';
   }
-  h+=upAccHtml(d,S)+upBestHtml(d)+upMuseumHtml()+upPetsHtml(d);
+  h+=upSackHtml(d,S)+upAccHtml(d,S)+upBestHtml(d)+upMuseumHtml()+upPetsHtml(d);
   el.innerHTML=h;
 }
 function ROM_(n){const r=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];return r[n]||String(n)}
@@ -16520,14 +16520,17 @@ function upShardOwn(found){
   }
   return {path:found.path,own};
 }
-function upParseExtra(m){
+function upParseExtra(m,prof){
   const g=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k]!=null?a[k]:undefined,o);
   const pets=(g(m,'pets_data.pets')||m.pets||[]).map(p=>({type:p.type,exp:p.exp||0,tier:p.tier||'COMMON',held:p.heldItem||''}));
   const kills=g(m,'bestiary.kills')||{};
   const bag=g(m,'inventory.bag_contents.talisman_bag.data')||'';
   const mpApi=g(m,'accessory_bag_storage.highest_magical_power');
   const sel=g(m,'accessory_bag_storage.selected_power')||'';
-  return {pets,kills,bag,mpApi,sel,shard:upShardOwn(upFindShards(m)),hasBest:Object.keys(kills).length>0};
+  const sacks=Object.assign({},g(m,'inventory.sacks_counts')||{});
+  const purse=g(m,'currencies.coin_purse')??m.coin_purse??null;
+  const bank=g(prof||{},'banking.balance')??null;
+  return {pets,kills,bag,mpApi,sel,sacks,purse,bank,hasSacks:Object.keys(sacks).length>0,shard:upShardOwn(upFindShards(m)),hasBest:Object.keys(kills).length>0};
 }
 async function upAsync(d,auto){
   if(d.bag){try{d.accIds=await nbtItemIds(d.bag)}catch(e){d.accErr='Could not read your accessory bag ('+(e.message||e)+').'}}
@@ -16569,6 +16572,29 @@ function upAccHtml(d,S){
   h+='<p class="note" style="margin:10px 0 6px">Cheapest ways to gain Magical Power, by coins per point. Bazaar instant buy price, or the lowest Auction House price for items not on the Bazaar.</p><div class="scroll"><table class="mini"><thead><tr><th>Accessory</th><th>Rarity</th><th class="num">MP gained</th><th class="num">Price</th><th class="num">Coins per MP</th><th>From</th></tr></thead><tbody>';
   for(const r of a.rows.slice(0,25)) h+='<tr><td>'+esc(r.name)+'</td><td>'+RARN[r.r]+'</td><td class="num">+'+r.gain+'</td><td class="num">'+upCoin(r.price)+'</td><td class="num">'+upCoin(r.per)+'</td><td>'+r.src+'</td></tr>';
   return h+'</tbody></table></div>';
+}
+
+function upSackHtml(d,S){
+  let h='<h3 class="uph">Sacks and coins</h3>';
+  const rows=[];let tot=0,unp=0,cnt=0;
+  for(const id of Object.keys(d.sacks||{})){
+    const n=d.sacks[id];if(!(n>0)) continue;cnt++;
+    const pr=P.size?sellUnit(P,id,S):null;
+    if(!pr){unp++;continue}
+    const v=pr*n;tot+=v;rows.push({id,n,pr,v});
+  }
+  rows.sort((a,b)=>b.v-a.v);
+  h+='<div class="upgrid">';
+  if(d.purse!=null) h+='<div class="upcard"><div class="upk">Purse</div><b>'+upCoin(d.purse)+'</b></div>';
+  if(d.bank!=null) h+='<div class="upcard"><div class="upk">Bank</div><b>'+upCoin(d.bank)+'</b></div>';
+  if(d.hasSacks) h+='<div class="upcard"><div class="upk">Sacks</div><b>'+(P.size?upCoin(tot):'Load prices')+'</b><div class="upn">'+cnt+' kinds of items'+(unp?', '+unp+' not on the Bazaar':'')+'</div></div>';
+  if(P.size&&d.hasSacks&&d.purse!=null) h+='<div class="upcard"><div class="upk">Total</div><b>'+upCoin((d.purse||0)+(d.bank||0)+tot)+'</b><div class="upn">purse, bank and sacks</div></div>';
+  h+='</div>';
+  if(!d.hasSacks) return h+'<div class="empty">Sacks are not visible. Turn on the Inventory API setting in SkyBlock.</div>';
+  if(!P.size) return h+'<div class="empty">Load prices to value your sacks.</div>';
+  h+='<p class="note" style="margin:10px 0 6px">What is worth the most in your sacks, at instant sell after tax:</p><div class="scroll"><table class="mini"><thead><tr><th>Item</th><th class="num">Amount</th><th class="num">Price each</th><th class="num">Worth</th><th class="num">Share</th></tr></thead><tbody>';
+  for(const r of rows.slice(0,25)) h+='<tr><td>'+esc(nameOf(r.id))+'</td><td class="num">'+upN(r.n)+'</td><td class="num">'+upCoin(r.pr)+'</td><td class="num">'+upCoin(r.v)+'</td><td class="num">'+(tot?Math.round(r.v/tot*100):0)+'%</td></tr>';
+  return h+'</tbody></table></div><p class="note">Items that are not on the Bazaar are left out. Selling a very large stack in one go lowers the price, so treat this as an upper limit.</p>';
 }
 function upBestHtml(d){
   let h='<h3 class="uph">Bestiary</h3>';
