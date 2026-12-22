@@ -85,10 +85,32 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
 .trk-combo{position:relative}
 .trk-combo input{cursor:text}
 .trk-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;max-height:320px;overflow:auto;padding:6px;border-radius:12px;background:#17132f;border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.trk-list[hidden]{display:none}
 .trk-list .g{padding:8px 10px 4px;font:700 10.5px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .trk-list .o{padding:8px 10px;border-radius:8px;font:500 14px var(--body);color:#eee;cursor:pointer}
 .trk-list .o.on,.trk-list .o:hover{background:rgba(245,184,61,.18);color:#fff}
 .trk-list .none{padding:12px;color:var(--muted);font-size:13px}
+.top-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bk{display:inline-flex;gap:6px}
+.bk-btn{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 12.5px var(--body);cursor:pointer}
+.bk-btn:hover{border-color:var(--accent)}
+@media (max-width:760px){
+  header.top{align-items:flex-start}
+  .top-r{width:100%;justify-content:space-between}
+  .trk-grid,.trk-two{grid-template-columns:1fr}
+  .trk-panel{padding:16px}.trk-h{font-size:24px}
+  .trk-actions .trk-btn{flex:1 1 calc(50% - 10px)}
+  .trk-cards{grid-template-columns:1fr 1fr;gap:10px}.trk-stat{padding:12px 14px}.trk-stat b{font-size:20px}
+  .trk-two>div{overflow-x:auto;padding:14px}
+  .trk-status{border-radius:14px;max-width:100%}
+  .jw{min-width:0;width:100%}.jacob{padding:10px 12px}
+  .jb{display:block;margin:4px 0 0;width:max-content}
+  #mtip{font-size:13.5px;padding:10px 12px;max-width:calc(100vw - 16px)}
+  #mtip .tip-name{font-size:16px}
+  .meta-head h2{font-size:22px}
+  .evmayor{padding:14px}
+  .trk-list{max-height:260px}
+}
 </style>
 </head>
 <body>
@@ -107,7 +129,9 @@ header.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
     <h1>Hypixel SkyBlock Calculator</h1>
     <p>Find the most profitable crafts, flips, forge items, minions, slayers and crops from live Bazaar and Auction House prices. Your settings stay in your browser.</p>
   </div>
-  <span id="status" class="chip">No prices loaded</span>
+  <div class="top-r"><span id="status" class="chip">No prices loaded</span>
+    <span class="bk"><button id="bk-exp" class="bk-btn" type="button" title="Save your watchlist, alerts, price overrides and saved sessions to a file">Export</button><button id="bk-imp" class="bk-btn" type="button" title="Load a backup file made by Export">Import</button><input id="bk-file" type="file" accept="application/json,.json" hidden></span>
+  </div>
 </header>
 
 <style>
@@ -15931,6 +15955,49 @@ function tkButtons(){
   setInterval(()=>{if(TK.int>0&&TK.running&&!TK.paused&&!TK.busy&&Date.now()>TKBACK&&Date.now()-TK.lastFetch>=TK.int*1000-400) tkRefresh(true)},1000);
 })();
 RENDER.track=renderTrack;
+/* ---------------- Export / import ---------------- */
+(function(){
+  const KEYS=['bz-watch','bz-alerts','bz-ovr','upd-seen','sbtrk'];
+  function ex(){
+    const data={};
+    for(const k of KEYS){
+      let v=null;try{v=localStorage.getItem(k)}catch(e){}
+      if(v==null) continue;
+      if(k==='sbtrk'){try{const o=JSON.parse(v);delete o.key;o.running=false;o.start=null;o.cur=null;o.paused=false;o.accum=0;o.resumeAt=0;v=JSON.stringify(o)}catch(e){continue}}
+      data[k]=v;
+    }
+    const blob=new Blob([JSON.stringify({app:'skyblock-calc',v:1,at:new Date().toISOString(),data},null,1)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='skyblock-calc-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+    alert('Backup saved. It holds your watchlist, alerts, price overrides and saved sessions. Your API key is left out on purpose, so paste it again after importing on a new browser.');
+  }
+  async function im(f){
+    let j;
+    try{j=JSON.parse(await f.text())}catch(e){alert('That file is not a valid backup.');return}
+    if(!j||j.app!=='skyblock-calc'||!j.data){alert('That file is not a backup from this calculator.');return}
+    const have=KEYS.filter(k=>j.data[k]!=null);
+    if(!have.length){alert('The backup is empty.');return}
+    if(!confirm('Import this backup? Your watchlist, alerts and price overrides will be replaced by the ones in the file. Saved sessions are merged with the ones you have now.')) return;
+    for(const k of have){
+      try{
+        if(k==='sbtrk'){
+          const inc=JSON.parse(j.data[k]);let cur={};try{cur=JSON.parse(localStorage.getItem('sbtrk')||'{}')}catch(e){}
+          const seen=new Set((cur.hist||[]).map(x=>x.at));
+          cur.hist=(cur.hist||[]).concat((inc.hist||[]).filter(x=>!seen.has(x.at))).sort((a,b)=>b.at-a.at).slice(0,30);
+          for(const f2 of ['name','uuid','pid','proxy','int','label','drops']) if(cur[f2]==null&&inc[f2]!=null) cur[f2]=inc[f2];
+          localStorage.setItem(k,JSON.stringify(cur));
+        }else localStorage.setItem(k,j.data[k]);
+      }catch(e){}
+    }
+    alert('Backup imported. The page will reload now.');
+    location.reload();
+  }
+  $('bk-exp').onclick=ex;
+  $('bk-imp').onclick=()=>$('bk-file').click();
+  $('bk-file').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f) im(f);e.target.value=''};
+})();
+
 
 document.addEventListener('click',e=>{const mc=e.target.closest&&e.target.closest('[data-mc]');if(mc){metaCat=mc.dataset.mc;renderAll()}});
 
