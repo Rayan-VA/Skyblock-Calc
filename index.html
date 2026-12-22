@@ -15291,10 +15291,13 @@ async function loadAH(){
   const btns=[$('ah-load'),$('ahf-load'),$('acf-load')];
   for(const b of btns) if(b) b.disabled=true;
   try{
-    const map={},F=new Map();
+    const map={},F=new Map(),m2={};
     const take=j=>{for(const a of j.auctions||[]){
       if(!a.bin||a.claimed) continue;
       const nm=String(a.item_name||''),k=ahKey(nm);
+      const pm=/^\[Lvl (\d+)\] (.+)$/.exec(nm.replace(/\u00a7./g,''));
+      if(pm){const pk=ahKey(pm[2]),lv=+pm[1],t=a.tier||'';const k1='pet|'+t+'|'+pk;if(!(m2[k1]<=a.starting_bid)) m2[k1]=a.starting_bid;if(lv>=100){const k2='pet100|'+t+'|'+pk;if(!(m2[k2]<=a.starting_bid)) m2[k2]=a.starting_bid}continue}
+      {const k3=(a.tier||'')+'|'+k;if(!(m2[k3]<=a.starting_bid)) m2[k3]=a.starting_bid}
       if(!(map[k]<=a.starting_bid)) map[k]=a.starting_bid;
       const fk=(a.tier||'')+'|'+k;let e=F.get(fk);
       if(!e){e={name:nm.replace(/\u00a7./g,''),tier:a.tier||'',p:[],n:0};F.set(fk,e)}
@@ -15313,9 +15316,9 @@ async function loadAH(){
       }
     }
     await Promise.all([1,2,3,4,5].map(worker));
-    AHN=map;AHT=Date.now();AHF=[...F.values()].filter(e=>e.n>=2);
+    AHN=map;AHM=m2;AHT=Date.now();AHF=[...F.values()].filter(e=>e.n>=2);
     try{loadSold()}catch(e){}
-    if(HIST.db) idb('a','readwrite',s=>s.put({k:'ah',t:AHT,map,f:AHF}));
+    if(HIST.db) idb('a','readwrite',s=>s.put({k:'ah',t:AHT,map,f:AHF,m2}));
     else{try{localStorage.setItem('bz-ah',JSON.stringify({t:AHT,map}))}catch(e){}}
     ahStatus('Auction House loaded: '+Object.keys(map).length+' items, '+AHF.length+' with 2 or more listings, at '+new Date(AHT).toLocaleTimeString());
   }catch(e){ahStatus('Auction House could not be loaded ('+(e&&e.message||e)+'), you can type prices into the rows')}
@@ -15577,7 +15580,7 @@ async function histLoad(){
   }catch(e){HIST.db=null}
   if(!HIST.db){autoAH();return}
   const sv=await idb('a','readonly',s=>s.get('ah'));
-  if(sv&&sv.t>AHT){AHN=sv.map||{};AHT=sv.t;AHF=sv.f||[];ahStatus('saved Auction House prices from '+new Date(AHT).toLocaleString())}
+  if(sv&&sv.t>AHT){AHN=sv.map||{};AHM=sv.m2||{};AHT=sv.t;AHF=sv.f||[];ahStatus('saved Auction House prices from '+new Date(AHT).toLocaleString())}
   autoAH();
   HIST.snaps=((await idb('s','readonly',s=>s.getAll()))||[]).sort((a,b)=>a.t-b.t);
   for(const m of ((await idb('m','readonly',s=>s.getAll()))||[])) HIST.metas.set(m.ver,m);
@@ -15877,7 +15880,7 @@ function renderRoute(S){
 }
 
 /* ===== Auction House flips ===== */
-let AHF=[];
+let AHF=[],AHM={};
 function ahFee(p){return (p<1e7?.01:p<1e8?.02:.025)+(p>=1e6?.01:0)}
 function renderAhf(S){
   const el=$('t-ahf'),cnt=$('count-ahf');
@@ -16707,18 +16710,23 @@ function upParseExtra(m,prof){
   const qf=g(m,'mining_core.nodes.forge_time');
   const inv=g(m,'inventory')||{},cont=[],addc=(grp,v)=>{if(v&&v.data) cont.push([grp,v.data])};
   addc('Inventory',inv.inv_contents);addc('Armor',inv.inv_armor);addc('Equipment',inv.equipment_contents);addc('Ender chest',inv.ender_chest_contents);addc('Wardrobe',inv.wardrobe_contents);addc('Personal vault',inv.personal_vault_contents);
-  const bc=inv.bag_contents||{};addc('Accessory bag',bc.talisman_bag);addc('Potion bag',bc.potion_bag);addc('Fishing bag',bc.fishing_bag);addc('Quiver',bc.quiver);
+  const known=new Set(['inv_contents','inv_armor','equipment_contents','ender_chest_contents','wardrobe_contents','personal_vault_contents','bag_contents','backpack_contents']);
+  const NMAP={sacks_bag:'Sacks bag'};
+  for(const k of Object.keys(inv)){if(!known.has(k)&&inv[k]&&typeof inv[k].data==='string') addc(NMAP[k]||k,inv[k])}
+  const bc=inv.bag_contents||{};addc('Sacks bag',bc.sacks_bag);addc('Accessory bag',bc.talisman_bag);addc('Potion bag',bc.potion_bag);addc('Fishing bag',bc.fishing_bag);addc('Quiver',bc.quiver);
+  const ess=g(m,'currencies.essence')||{};
+  const invKeys=Object.keys(inv).join(', ');
   const bp=inv.backpack_contents||{};for(const k of Object.keys(bp)) addc('Backpacks',bp[k]);
-  return {pets,kills,bag,mpApi,sel,sacks,purse,bank,forge,qf,cont,forgeHidden:!g(m,'forge'),hasSacks:Object.keys(sacks).length>0,shard:upShardOwn(upFindShards(m)),hasBest:Object.keys(kills).length>0};
+  return {ess,invKeys,pets,kills,bag,mpApi,sel,sacks,purse,bank,forge,qf,cont,forgeHidden:!g(m,'forge'),hasSacks:Object.keys(sacks).length>0,shard:upShardOwn(upFindShards(m)),hasBest:Object.keys(kills).length>0};
 }
 async function upAsync(d,auto){
   if(d.bag){try{d.accIds=await nbtItemIds(d.bag)}catch(e){d.accErr='Could not read your accessory bag ('+(e.message||e)+').'}}
   else d.accErr='Inventory API is off, so your accessory bag could not be read.';
-  if(auto&&UP.nw&&Date.now()-UP.nwAt<300000){d.nw=UP.nw}
+  if(auto&&UP.nw&&Date.now()-UP.nwAt<300000){d.nw=UP.nw;d.nwSeen=UP.nwSeen}
   else if(d.cont&&d.cont.length){
-    const all=[];let bad=0;
-    for(const [grp,b64] of d.cont){try{for(const it of await nbtItems(b64)){it.grp=grp;all.push(it)}}catch(e){bad++}}
-    d.nw=all;UP.nw=all;UP.nwAt=Date.now();if(bad&&!all.length) d.nwErr='Your inventory could not be decoded.'
+    const all=[];let bad=0;d.nwSeen=[];
+    for(const [grp,b64] of d.cont){try{const its=await nbtItems(b64);for(const it of its){it.grp=grp;all.push(it)}d.nwSeen.push(grp+' '+its.length)}catch(e){bad++;d.nwSeen.push(grp+' failed ('+(e&&e.message||e)+')')}}
+    d.nw=all;UP.nw=all;UP.nwSeen=d.nwSeen;UP.nwAt=Date.now();if(bad&&!all.length) d.nwErr='Your inventory could not be decoded.'
   }else d.nwErr='Inventory API is off for your profile.';
   if(!auto||!UP.mus||Date.now()-UP.musAt>300000){
     try{
@@ -17201,27 +17209,83 @@ RENDER.hour=renderHour;
 /* ---- Net worth ---- */
 async function nbtItems(b64){
   const root=nbtParse(await gunzipB64(b64));const out=[];
-  for(const it of (root&&root.i)||[]){const ea=it&&it.tag&&it.tag.ExtraAttributes;if(!ea||!ea.id) continue;out.push({id:ea.id,n:Math.max(1,it.Count||1),ench:ea.enchantments||null})}
+  for(const it of (root&&root.i)||[]){const ea=it&&it.tag&&it.tag.ExtraAttributes;if(!ea||!ea.id) continue;
+    out.push({id:ea.id,n:Math.max(1,it.Count||1),ench:ea.enchantments||null,ea:{
+      hpb:ea.hot_potato_count||0,star:ea.upgrade_level||ea.dungeon_item_level||0,rc:ea.rarity_upgrades||0,
+      gems:ea.gems||null,sc:ea.ability_scroll||null,aow:ea.art_of_war_count||0,ffd:ea.farming_for_dummies_count||0,
+      ws:ea.wood_singularity_count||0,tt:ea.tuned_transmission||ea.transmission_tuner_count||0,md:ea.mana_disintegrator_count||0,
+      jal:ea.jalapeno_count||0,pv:ea.polarvoid_book_count||0,enr:ea.talisman_enrichment||'',
+      dr:[ea.drill_part_upgrade_module,ea.drill_part_engine,ea.drill_part_fuel_tank].filter(Boolean),
+      em:ea.ethermerge||0,pet:ea.petInfo||null}})}
   return out;
+}
+const NWTIER=['COMMON','UNCOMMON','RARE','EPIC','LEGENDARY','MYTHIC'];
+function nwBase(id){
+  const p=P.get(id);if(p&&p.s>0) return {v:p.s,src:'Bazaar'};
+  const nm=ahKey(nameOf(id)),t=RARM[id]||'';
+  const a=(t&&AHM[t+'|'+nm])||AHN[nm];if(a) return {v:a,src:'Auction House'};
+  return null;
+}
+function nwBz(id){const p=P.get(id);return p&&p.s>0?p.s:0}
+function nwExtra(it){
+  const e=it.ea;if(!e) return 0;let v=0;const k=0.85;
+  if(e.hpb){v+=nwBz('HOT_POTATO_BOOK')*Math.min(10,e.hpb)+nwBz('FUMING_POTATO_BOOK')*Math.max(0,e.hpb-10)}
+  if(e.star>5){const M=['FIRST','SECOND','THIRD','FOURTH','FIFTH'];for(let i=6;i<=Math.min(10,e.star);i++) v+=nwBz(M[i-6]+'_MASTER_STAR')}
+  if(e.rc) v+=nwBz('RECOMBOBULATOR_3000');
+  if(e.aow) v+=nwBz('THE_ART_OF_WAR');if(e.ffd) v+=nwBz('FARMING_FOR_DUMMIES')*e.ffd;if(e.ws) v+=nwBz('WOOD_SINGULARITY');
+  if(e.tt) v+=nwBz('TRANSMISSION_TUNER')*e.tt;if(e.md) v+=nwBz('MANA_DISINTEGRATOR')*e.md;if(e.jal) v+=nwBz('JALAPENO_BOOK');if(e.pv) v+=nwBz('POLARVOID_BOOK')*e.pv;
+  if(e.em) v+=nwBz('ETHERWARP_CONDUIT')+nwBz('ETHERWARP_MERGER');
+  if(e.enr) v+=nwBz('TALISMAN_ENRICHMENT_'+String(e.enr).toUpperCase());
+  for(const d of e.dr){const b=nwBase(String(d).toUpperCase());if(b) v+=b.v}
+  if(Array.isArray(e.sc)) for(const sc of e.sc) v+=nwBz(String(sc).toUpperCase());
+  if(e.gems&&typeof e.gems==='object'){
+    for(const gk of Object.keys(e.gems)){
+      if(gk==='unlocked_slots'||/_gem$/.test(gk)) continue;
+      const gv=e.gems[gk];const q=String(typeof gv==='object'&&gv?gv.quality:gv||'').toUpperCase();
+      let ty=e.gems[gk+'_gem'];if(!ty){const f=gk.split('_')[0];if(!['UNIVERSAL','COMBAT','OFFENSIVE','DEFENSIVE','MINING','CHISEL'].includes(f)) ty=f}
+      if(ty&&q) v+=nwBz(q+'_'+String(ty).toUpperCase()+'_GEM');
+    }
+  }
+  if(it.ench&&it.id!=='ENCHANTED_BOOK'){let ev=0;for(const en of Object.keys(it.ench)){const p=nwBz('ENCHANTMENT_'+en.toUpperCase()+'_'+it.ench[en]);if(p>=50000) ev+=p}v+=ev*0.85/k}
+  return v*k;
 }
 function nwPrice(it){
   if(it.id==='ENCHANTED_BOOK'&&it.ench){let v=0,ok=false;for(const k of Object.keys(it.ench)){const p=P.get('ENCHANTMENT_'+k.toUpperCase()+'_'+it.ench[k]);if(p&&p.s>0){v+=p.s;ok=true}}return ok?{v,src:'Bazaar'}:null}
-  const p=P.get(it.id);if(p&&p.s>0) return {v:p.s,src:'Bazaar'};
-  const a=AHN[ahKey(nameOf(it.id))];if(a) return {v:a,src:'Auction House'};
-  return null;
+  const b=nwBase(it.id);if(!b) return null;
+  const x=b.src==='Bazaar'?0:nwExtra(it);
+  return {v:b.v+x,src:b.src,x};
+}
+const PETXP={COMMON:5624785,UNCOMMON:8644220,RARE:12626665,EPIC:18608500,LEGENDARY:25353230,MYTHIC:25353230};
+function nwPet(p){
+  const nm=ahKey(String(p.type).replace(/_/g,' ')),t=p.tier,need=PETXP[t]||25353230;
+  const any=AHM['pet|'+t+'|'+nm],mx=AHM['pet100|'+t+'|'+nm];
+  if(!any&&!mx) return null;
+  let v;if(p.exp>=need&&mx) v=mx;else if(mx&&any) v=any+(mx-any)*Math.min(1,p.exp/need);else v=any||mx;
+  let held=0;if(p.held){const b=nwBase(String(p.held).toUpperCase());if(b) held=b.v}
+  return {v:v+held,lvl:p.exp>=need?'100':'<100'};
 }
 function nwBuild(d){
-  const groups=new Map(),items=[];let unpriced=0,unN=0;
+  const groups=new Map(),items=[],unNames=new Map();let unpriced=0,unN=0,petsMiss=0;
   const bump=(g,v)=>groups.set(g,(groups.get(g)||0)+v);
   for(const it of d.nw||[]){
     const pr=nwPrice(it);
-    if(!pr){unpriced++;unN+=it.n;continue}
+    if(!pr){unpriced++;unN+=it.n;const nm=nameOf(it.id);unNames.set(nm,(unNames.get(nm)||0)+it.n);continue}
     const tot=pr.v*it.n;bump(it.grp,tot);
     const key=it.id==='ENCHANTED_BOOK'&&it.ench?Object.keys(it.ench).map(k=>k+' '+it.ench[k]).join(', '):it.id;
-    items.push({id:it.id,name:it.id==='ENCHANTED_BOOK'?'Book: '+key:nameOf(it.id),grp:it.grp,n:it.n,unit:pr.v,tot,src:pr.src});
+    items.push({id:it.id,name:it.id==='ENCHANTED_BOOK'?'Book: '+key:nameOf(it.id),grp:it.grp,n:it.n,unit:pr.v,tot,src:pr.src,x:pr.x||0});
   }
+  for(const p of d.pets||[]){
+    const r=nwPet(p);if(!r){petsMiss++;continue}
+    bump('Pets',r.v);items.push({id:'',name:'Pet: '+String(p.type).replace(/_/g,' ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())+' ('+p.tier.toLowerCase()+', '+(r.lvl==='100'?'lvl 100':'under lvl 100')+')',grp:'Pets',n:1,unit:r.v,tot:r.v,src:'Auction House',x:0});
+  }
+  if(d.shard&&d.shard.own) for(const v of d.shard.own.values()){
+    if(!v.n||!v.o||!v.o.bz) continue;const p=P.get(v.o.bz);if(!p||!(p.s>0)) continue;
+    bump('Shards',p.s*v.n);items.push({id:v.o.bz,name:'Shard: '+v.o.n,grp:'Shards',n:v.n,unit:p.s,tot:p.s*v.n,src:'Bazaar',x:0});
+  }
+  let ess=0;for(const k of Object.keys(d.ess||{})){const c=(d.ess[k]&&d.ess[k].current)||0;const p=P.get('ESSENCE_'+k.toUpperCase());if(p&&p.s>0&&c) ess+=p.s*c}
+  if(ess>0) bump('Essence',ess);
   let sack=0;if(P.size) for(const id of Object.keys(d.sacks||{})){const p=P.get(id);if(p&&p.s>0) sack+=p.s*d.sacks[id]}
-  return {groups,items,unpriced,unN,sack};
+  return {groups,items,unpriced,unN,sack,unNames,petsMiss};
 }
 let NWAH=false;
 function renderNw(S){
@@ -17237,14 +17301,18 @@ function renderNw(S){
   const parts=[['Purse',purse],['Bank',bank],['Sacks',b.sack]].concat([...b.groups.entries()]).filter(x=>x[1]>0).sort((a,c)=>c[1]-a[1]);
   let h='<div class="upgrid"><div class="upcard"><div class="upk">Total net worth</div><b style="font-size:26px">'+money(total)+'</b><div class="upn">Coins '+money(purse+bank)+' · things '+money(b.sack+itemsTot)+'</div></div>'+
     '<div class="upcard"><div class="upk">Most valuable place</div><b>'+esc(parts[0]?parts[0][0]:'-')+'</b><div class="upn">'+(parts[0]?money(parts[0][1])+' ('+Math.round(parts[0][1]/total*100)+'%)':'')+'</div></div>'+
-    '<div class="upcard"><div class="upk">Not priced</div><b>'+fq(b.unpriced)+' stacks</b><div class="upn">Items with no Bazaar or Auction House price are not counted'+(AHT?'':'. The Auction House has not loaded yet')+'.</div></div></div>';
+    '<div class="upcard"><div class="upk">Not priced</div><b>'+fq(b.unpriced)+' stacks'+(b.petsMiss?' · '+b.petsMiss+' pets':'')+'</b><div class="upn">Items with no Bazaar or Auction House price are not counted'+(AHT?'':'. The Auction House has not loaded yet')+'.</div></div></div>';
   h+='<h3 class="uph">Where your worth is</h3><div class="nwbars">';
   for(const [n,v] of parts) h+='<div class="nwrow"><span>'+esc(n)+'</span><span class="upbar"><i style="width:'+Math.max(1,Math.round(v/total*100))+'%"></i></span><b>'+money(v)+'</b></div>';
   h+='</div>';
   const top=b.items.sort((x,y)=>y.tot-x.tot).slice(0,30);
   h+='<h3 class="uph">Most valuable stacks</h3><div class="scroll"><table class="mini"><thead><tr><th>Item</th><th>Where</th><th class="num">Amount</th><th class="num">Price each</th><th class="num">Worth</th><th>Price from</th></tr></thead><tbody>';
   for(const x of top) h+='<tr><td><div class="itemline">'+iconHtml(x.id,x.name,24)+'<div>'+esc(x.name)+'</div></div></td><td>'+esc(x.grp)+'</td><td class="num">'+fq(x.n)+'</td><td class="num">'+money(x.unit)+'</td><td class="num"><b>'+money(x.tot)+'</b></td><td>'+x.src+'</td></tr>';
-  h+='</tbody></table></div><p class="note" style="margin-top:8px">Items are priced at the Bazaar instant sell price, or the lowest Buy It Now on the Auction House for items not on the Bazaar. Stars, reforges, gems, enchantments on gear, pets and your museum are not counted, so the real value is higher than this. A few items may be priced by one cheap or inflated listing. Armour and weapons are counted as plain items.</p>';
+  h+='</tbody></table></div>';
+  const un=[...b.unNames.entries()].sort((x,y)=>y[1]-x[1]).slice(0,14);
+  if(un.length) h+='<details class="shlev" style="margin-top:10px"><summary>Items without a price ('+b.unpriced+' stacks)</summary><p class="note">'+un.map(x=>esc(x[0])+(x[1]>1?' x'+x[1]:'')).join(', ')+(b.unNames.size>14?', ...':'')+'</p></details>';
+  h+='<p class="note" style="margin-top:8px">Bazaar items use the instant sell price. Other items use the lowest Buy It Now on the Auction House with the same name and rarity, and pets use the lowest Buy It Now for the same pet and rarity (scaled by level under 100). On top of that I add the value of hot potato books, master stars, recombobulators, gems, scrolls, enchantments worth 50K or more, drill parts and other upgrades at 85%. Shards in your Hunting Box are counted at the Bazaar sell price. Not counted yet: dungeon stars 1 to 5, reforges, pet candy and skins, runes and the museum. Because the Auction House price is the cheapest listing, a rare item can come out low or high.</p>';
+  if(d.nwSeen&&d.nwSeen.length) h+='<p class="note">Read from your profile: '+esc(d.nwSeen.join(', '))+'. Other keys Hypixel sent: '+esc(d.invKeys||'-')+'.</p>';
   el.innerHTML=h;
 }
 RENDER.nw=renderNw;
