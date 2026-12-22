@@ -194,7 +194,9 @@ header.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
 .settings .hint{font-size:12px;color:var(--muted)}
 </style>
 <section class="panel" id="setpanel" aria-label="Settings">
-  <h2 style="font-size:19px;margin-bottom:12px">Settings</h2>
+  <details id="setdet">
+  <summary style="cursor:pointer;font-weight:700;font-size:16px">Profit settings <span style="font-weight:500;font-size:13px;opacity:.7">- Bazaar tax, minimum trades, your market share, budget. Click to change.</span></summary>
+  <p class="note" style="margin:8px 0 12px">These numbers decide how every profit figure is worked out, so they only show on tabs that calculate profit. The defaults are fine for most players. You only need to change the tax if you have the Bazaar Flipper perk.</p>
   <div class="settings">
     <label>Bazaar tax (%)<input id="tax" type="number" step="0.05" min="0" max="10" value="1.25"><span class="hint">1.25 base. Lower with the Bazaar Flipper perk.</span></label>
     <label hidden>Buy materials with<select id="buy-mode"><option value="order" selected>Buy orders (cheaper, slower)</option><option value="instant">Instant buy</option></select></label>
@@ -204,6 +206,7 @@ header.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
     <label>Coins to spend per hour<input id="budget" type="number" min="0" step="100000" value="5000000"></label>
     <label>Hide margins above (%)<input id="max-margin" type="number" min="1" step="10" value="300"><span class="hint">Very high margins are usually price manipulation.</span></label>
   </div>
+  </details>
 </section>
 
 <style>
@@ -576,6 +579,28 @@ body.sc .navbtns{margin-top:22px}
 .nwrow{display:grid;grid-template-columns:140px 1fr 110px;gap:12px;align-items:center}.nwrow b{text-align:right}
 .upbar i.fgbar{display:block;height:100%}
 @media (max-width:700px){.nwrow{grid-template-columns:100px 1fr 90px}}
+
+.clsum{margin:12px 0;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);font-size:15px}
+.clsearch{width:100%;box-sizing:border-box;padding:12px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:500 14px var(--body);margin-bottom:12px}
+.clpills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 16px}
+.clpill{border:0;background:transparent;color:var(--muted);font:600 14px var(--body);padding:8px 16px;border-radius:999px;cursor:pointer}
+.clpill.on{background:rgba(25,195,95,.22);color:var(--ink)}
+.clcount{font:700 14px var(--body);letter-spacing:.04em;margin:4px 0 10px}
+.clgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.clcard{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035);color:var(--ink);font:500 13px var(--body);cursor:pointer}
+.clcard:hover{border-color:rgba(25,195,95,.6)}
+.clcard.sel{border-color:#19c35f;box-shadow:0 0 0 1px #19c35f inset}
+.clcard.zero{opacity:.5}
+.clb{flex:1;min-width:0}
+.cln{font-weight:700}.cln b{margin-left:3px}
+.clcard.max .cln,.clcard.max .cln b{color:#ffb21f}
+.cla{font-size:12px;color:var(--muted)}.cla b{color:var(--ink)}
+.cll{font-size:11px;color:var(--muted);margin-top:2px}
+.clcard .upbar{display:block;height:5px;margin-top:5px}
+.cldet{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.clamt{margin-left:auto;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.clamt input{width:130px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.clhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 </style>
 <main>
   <div class="tabs" role="tablist" id="tabs">
@@ -890,14 +915,12 @@ body.sc .navbtns{margin-top:22px}
     <div id="t-acf"></div>
   </section>
   <section id="p-coll" role="tabpanel" aria-labelledby="tab-coll" hidden>
-    <div class="trk-top"><div><h2 class="trk-h">Collections</h2><p class="trk-sub">Pick any collection to see every tier, what you need for it and what it unlocks. If you connected My upgrades, your own progress is filled in. Otherwise type an amount to see where you would be.</p></div></div>
-    <div class="fset">
-      <label class="ff-f"><span>Category</span><select id="coll-cat"><option value="all">All categories</option></select></label>
-      <label class="ff-f"><span>Search</span><input id="coll-q" type="search" placeholder="e.g. wheat" autocomplete="off"></label>
-      <label class="ff-f"><span>Collection</span><select id="coll-pick"></select></label>
-      <label class="ff-f"><span>Amount (optional)</span><input id="coll-amt" type="number" min="0" step="1000" placeholder="your amount"></label>
-    </div>
+    <div class="trk-top"><div><h2 class="trk-h">Collections</h2><p class="trk-sub">Every collection with your tier and how much is left for the next one. Click a collection to see all its tiers, the cost to finish and the rewards. Connect your account at the top to see your own progress.</p></div></div>
+    <div id="coll-sum" class="clsum"></div>
+    <input id="coll-q" class="clsearch" type="search" placeholder="Search collections" autocomplete="off">
+    <div id="coll-cats" class="clpills"></div>
     <div id="coll-out"></div>
+    <div id="coll-det"></div>
     <p class="note" style="margin-top:12px">Boss collections such as Bonzo or Necron are not part of the public collection list, so they are not shown here.</p>
   </section>
   <section id="p-forgetm" role="tabpanel" aria-labelledby="tab-forgetm" hidden>
@@ -15409,6 +15432,7 @@ const RENDER={events:renderEvents,craft:renderCraft,forge:renderForge,flip:rende
 function renderAll(){
   document.body.classList.toggle('has-prices',P.size>0);
   RENDER[tab](settings());
+  {const sp=$('setpanel');if(sp) sp.hidden=['updates','meta','events','track','grow','shard','pet','ench','acf','coll','forgetm','nw','hour'].includes(tab)}
   $('filters').hidden=['farm','mine','fish','minion','updates','todo','watch','route','ahf','meta','events','track','grow','shard','pet','ench','acf','coll','forgetm','nw','hour'].includes(tab);
   histNote();$('s-worth').hidden=tab==='mob'||tab==='fish';
   const s=$('status');
@@ -17043,45 +17067,69 @@ async function loadCollTiers(){
   try{const r=await fetch('https://api.hypixel.net/v2/resources/skyblock/collections');const c=await r.json();if(c&&c.success) UP.coll=c.collections;else CL_ERR='The collection list could not be loaded.'}catch(e){CL_ERR='The collection list could not be loaded ('+(e&&e.message||'network')+').'}
   CL_BUSY=false;renderAll();
 }
+let CL_CAT='all',CL_SEL='';
+const CLT=c=>String(c||'').toLowerCase().replace(/\b\w/g,x=>x.toUpperCase());
 function renderColl(S){
   const el=$('coll-out');if(!el) return;
   if(!UP.coll){
     el.innerHTML='<div class="empty">'+(CL_ERR?esc(CL_ERR)+' <button class="btn" id="coll-retry" type="button">Try again</button>':'Loading collections...')+'</div>';
+    $('coll-det').innerHTML='';
     if(!CL_ERR) loadCollTiers();
     const rb=$('coll-retry');if(rb) rb.onclick=()=>{CL_ERR='';loadCollTiers()};
     return;
   }
-  const cats=Object.keys(UP.coll);
-  const cs=$('coll-cat'),qs=$('coll-q'),ps=$('coll-pick');
-  if(cs.options.length!==cats.length+1){cs.innerHTML='<option value="all">All categories</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(UP.coll[c].name||c)+'</option>').join('')}
-  const cat=cs.value||'all',q=(qs.value||'').trim().toLowerCase();
+  const cats=Object.keys(UP.coll),mineAll=UP.d&&UP.d.coll||null;
+  const q=($('coll-q').value||'').trim().toLowerCase();
+  const tierOf=(it,have)=>{const t=it.tiers||[];let n=0;while(n<t.length&&have>=t[n].amountRequired) n++;return n};
+  let maxed=0,total=0;
+  for(const c of cats) for(const id of Object.keys(UP.coll[c].items||{})){total++;const it=UP.coll[c].items[id];const hv=mineAll&&mineAll[id]||0;if(it.tiers&&it.tiers.length&&tierOf(it,hv)>=it.tiers.length) maxed++}
+  $('coll-sum').innerHTML=mineAll?'Maxed collections: <b>'+maxed+' / '+total+'</b>':'Connect your account at the top to see your own tiers. <b>'+total+'</b> collections listed.';
+  $('coll-cats').innerHTML=['all'].concat(cats).map(c=>'<button type="button" class="clpill'+(CL_CAT===c?' on':'')+'" data-clc="'+esc(c)+'">'+(c==='all'?'All':esc(UP.coll[c].name||CLT(c)))+'</button>').join('');
   const list=[];
-  for(const c of cats){if(cat!=='all'&&c!==cat) continue;const its=UP.coll[c].items||{};for(const id of Object.keys(its)){const n=its[id].name||id;if(q&&!n.toLowerCase().includes(q)) continue;list.push({id,c,n})}}
+  for(const c of cats){if(CL_CAT!=='all'&&c!==CL_CAT) continue;const its=UP.coll[c].items||{};for(const id of Object.keys(its)){const it=its[id];const n=it.name||id;if(q&&!n.toLowerCase().includes(q)) continue;const have=mineAll&&mineAll[id]||0;list.push({id,c,n,it,have,t:tierOf(it,have)})}}
   list.sort((a,b)=>a.n.localeCompare(b.n));
-  const key=cat+'|'+q+'|'+list.length;
-  if(key!==CL_KEY){const keep=ps.value;CL_KEY=key;ps.innerHTML=list.map(x=>'<option value="'+esc(x.c+'|'+x.id)+'">'+esc(x.n)+'</option>').join('');if(list.some(x=>x.c+'|'+x.id===keep)) ps.value=keep}
-  if(!list.length){el.innerHTML='<div class="empty">No collection matches that search.</div>';return}
-  const [pc,pid]=(ps.value||list[0].c+'|'+list[0].id).split('|');
-  const it=(UP.coll[pc]&&UP.coll[pc].items&&UP.coll[pc].items[pid]);if(!it){el.innerHTML='';return}
+  if(!list.length){el.innerHTML='<div class="empty">No collection matches that search.</div>';$('coll-det').innerHTML='';return}
+  const m=list.filter(x=>x.it.tiers&&x.it.tiers.length&&x.t>=x.it.tiers.length).length;
+  let h='<div class="clcount">'+(mineAll?m+' / '+list.length+' MAXED':list.length+' COLLECTIONS')+'</div><div class="clgrid">';
+  for(const x of list){
+    const tiers=x.it.tiers||[],full=tiers.length&&x.t>=tiers.length,nx=tiers[x.t],prev=x.t?tiers[x.t-1].amountRequired:0;
+    const left=nx?nx.amountRequired-x.have:0;
+    h+='<button type="button" class="clcard'+(full?' max':'')+(mineAll&&!x.have?' zero':'')+((x.c+'|'+x.id)===CL_SEL?' sel':'')+'" data-cl="'+esc(x.c+'|'+x.id)+'">'+iconHtml(x.id,x.n,34)+
+      '<div class="clb"><div class="cln"><span>'+esc(x.n)+'</span> <b>'+(mineAll?x.t:'')+'</b></div>'+
+      '<div class="cla">'+(mineAll?'Amount: <b>'+fq(x.have)+'</b>':tiers.length+' tiers')+'</div>'+
+      (mineAll&&nx?'<span class="upbar"><i style="width:'+Math.max(2,Math.round((x.have-prev)/Math.max(1,nx.amountRequired-prev)*100))+'%"></i></span><div class="cll">'+fq(left)+' left for tier '+(x.t+1)+'</div>':(mineAll&&full?'<div class="cll">All tiers done</div>':''))+
+      '</div></button>';
+  }
+  h+='</div>';
+  el.innerHTML=h;
+  if(!CL_SEL||!list.some(x=>x.c+'|'+x.id===CL_SEL)) CL_SEL=list[0].c+'|'+list[0].id;
+  const [pc,pid]=CL_SEL.split('|');
+  const it=UP.coll[pc]&&UP.coll[pc].items&&UP.coll[pc].items[pid];if(!it){$('coll-det').innerHTML='';return}
   const tiers=it.tiers||[];
-  const mine=UP.d&&UP.d.coll&&UP.d.coll[pid]!=null?UP.d.coll[pid]:null;
-  const manual=$('coll-amt').value!==''?Math.max(0,+$('coll-amt').value||0):null;
+  const mine=mineAll&&mineAll[pid]!=null?mineAll[pid]:null;
+  const ma=$('coll-amt'),manual=ma&&ma.value!==''?Math.max(0,+ma.value||0):null;
   const have=manual!=null?manual:(mine!=null?mine:0);
-  const src=manual!=null?'the amount you typed':(mine!=null?'your profile':'nothing yet, connect My upgrades or type an amount');
-  let t=0;while(t<tiers.length&&have>=tiers[t].amountRequired) t++;
-  const unit=buyUnit(P,pid,S);
-  const nx=tiers[t],prev=t?tiers[t-1].amountRequired:0;
-  let h='<div class="clhead">'+iconHtml(pid,it.name||pid,48)+'<div><h3 class="uph" style="margin:0">'+esc(it.name||pid)+'</h3><div class="upn">'+esc(UP.coll[pc].name||pc)+' · '+(t>=tiers.length?'all '+tiers.length+' tiers done':'tier '+t+' of '+tiers.length)+' · counting '+fq(have)+' ('+esc(src)+')</div></div></div>';
-  if(nx) h+='<div style="margin:10px 0">'+upBar((have-prev)/Math.max(1,nx.amountRequired-prev))+'<div class="upn">'+Math.round((have-prev)/Math.max(1,nx.amountRequired-prev)*100)+'% to tier '+(t+1)+', '+fq(nx.amountRequired-have)+' more'+(unit?', about '+fmt(unit*(nx.amountRequired-have))+' coins to buy on the Bazaar':'')+'</div></div>';
-  h+='<div class="scroll"><table class="mini"><thead><tr><th>Tier</th><th class="num">Total needed</th><th class="num">Still needed</th><th class="num">Bazaar cost to finish it</th><th>Rewards</th></tr></thead><tbody>';
+  const src=manual!=null?'the amount you typed':(mine!=null?'your profile':'nothing yet, connect your account or type an amount');
+  const t=tierOf(it,have),unit=buyUnit(P,pid,S),nx=tiers[t],prev=t?tiers[t-1].amountRequired:0;
+  let d='<div class="cldet" id="coll-detbox"><div class="clhead">'+iconHtml(pid,it.name||pid,48)+'<div><h3 class="uph" style="margin:0">'+esc(it.name||pid)+'</h3><div class="upn">'+esc(UP.coll[pc].name||pc)+' · '+(t>=tiers.length?'all '+tiers.length+' tiers done':'tier '+t+' of '+tiers.length)+' · counting '+fq(have)+' ('+esc(src)+')</div></div>'+
+    '<label class="clamt">Try an amount <input id="coll-amt" type="number" min="0" step="1000" placeholder="your amount" value="'+(manual!=null?manual:'')+'"></label></div>';
+  if(nx) d+='<div style="margin:10px 0">'+upBar((have-prev)/Math.max(1,nx.amountRequired-prev))+'<div class="upn">'+Math.round((have-prev)/Math.max(1,nx.amountRequired-prev)*100)+'% to tier '+(t+1)+', '+fq(nx.amountRequired-have)+' more'+(unit?', about '+fmt(unit*(nx.amountRequired-have))+' coins to buy on the Bazaar':'')+'</div></div>';
+  d+='<div class="scroll"><table class="mini"><thead><tr><th>Tier</th><th class="num">Total needed</th><th class="num">Still needed</th><th class="num">Bazaar cost to finish it</th><th>Rewards</th></tr></thead><tbody>';
   tiers.forEach((x,i)=>{
     const done=have>=x.amountRequired,rem=Math.max(0,x.amountRequired-have);
-    h+='<tr'+(i===t?' style="background:var(--accent-soft)"':'')+'><td>'+(done?'<span class="pbd">&#10003;</span> ':'')+ROM_(x.tier||i+1)+'</td><td class="num">'+fq(x.amountRequired)+'</td><td class="num">'+(done?'<span class="pbd">done</span>':fq(rem))+'</td><td class="num">'+(done||!unit?'':money(unit*rem))+'</td><td>'+((x.unlocks||[]).map(esc).join('<br>')||'<span class="sub">no reward listed</span>')+'</td></tr>';
+    d+='<tr'+(i===t?' style="background:var(--accent-soft)"':'')+'><td>'+(done?'<span class="pbd">&#10003;</span> ':'')+ROM_(x.tier||i+1)+'</td><td class="num">'+fq(x.amountRequired)+'</td><td class="num">'+(done?'<span class="pbd">done</span>':fq(rem))+'</td><td class="num">'+(done||!unit?'':money(unit*rem))+'</td><td>'+((x.unlocks||[]).map(esc).join('<br>')||'<span class="sub">no reward listed</span>')+'</td></tr>'
   });
-  h+='</tbody></table></div>';
-  if(!unit) h+='<p class="note" style="margin:8px 0 0">This item is not sold on the Bazaar, so no buy cost is shown.</p>';
-  el.innerHTML=h;
+  d+='</tbody></table></div>';
+  if(!unit) d+='<p class="note" style="margin:8px 0 0">This item is not sold on the Bazaar, so no buy cost is shown.</p>';
+  d+='</div>';
+  const had=document.activeElement&&document.activeElement.id==='coll-amt',pos=had?document.activeElement.selectionStart:0;
+  $('coll-det').innerHTML=d;
+  if(had){const n=$('coll-amt');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}
 }
+document.addEventListener('click',e=>{
+  const p=e.target.closest&&e.target.closest('[data-clc]');if(p){CL_CAT=p.dataset.clc;renderAll();return}
+  const c=e.target.closest&&e.target.closest('[data-cl]');if(c){CL_SEL=c.dataset.cl;const ma=$('coll-amt');if(ma) ma.value='';renderAll();const b=$('coll-detbox');if(b&&b.scrollIntoView) b.scrollIntoView({behavior:'smooth',block:'start'})}
+});
 RENDER.coll=renderColl;
 /* ===== Forge timers, Best hour, Net worth ===== */
 const FGMAP=new Map();
@@ -17096,7 +17144,8 @@ function renderForgeTm(S){
   const el=$('fg-out');if(!el) return;
   fgInit();
   const d=UP.d;
-  if(!d&&(UP.busy||(TK.key&&TK.uuid&&!UP.err))){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
+  if(!d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
+  if(!d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!d){el.innerHTML='<div class="empty">Connect your account in the Account box at the top. Your forge is read from your profile as soon as you open this tab.</div>';return}
   if(!d.forge||!d.forge.length){el.innerHTML='<div class="empty">'+(d.forgeHidden?'Your forge data is hidden. Turn on the API settings in SkyBlock (Settings, API Settings).':'Nothing is in your forge right now. Hypixel updates your profile every few minutes, so a new item can take a moment to show up.')+'</div>';return}
   const red=fgRed(d,S);
@@ -17203,7 +17252,7 @@ function renderHour(S){
   }
   el.innerHTML=h;
 }
-document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('tr[data-hr]');if(r){$('hr-q').value=nameOf(r.dataset.hr);renderAll();window.scrollTo({top:0,behavior:'smooth'})}});
+document.addEventListener('click',e=>{if(e.target.id==='up-retry'){UP.tried=true;upLoad(true);return}const r=e.target.closest&&e.target.closest('tr[data-hr]');if(r){$('hr-q').value=nameOf(r.dataset.hr);renderAll();window.scrollTo({top:0,behavior:'smooth'})}});
 RENDER.hour=renderHour;
 
 /* ---- Net worth ---- */
@@ -17291,7 +17340,8 @@ let NWAH=false;
 function renderNw(S){
   const el=$('nw-out');if(!el) return;
   const d=UP.d;
-  if(!d&&(UP.busy||(TK.key&&TK.uuid&&!UP.err))){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
+  if(!d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
+  if(!d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!d){el.innerHTML='<div class="empty">Connect your account in the Account box at the top. Your inventory is read from your profile when you open this tab.</div>';return}
   if(!P.size){el.innerHTML='<div class="empty">'+LOAD+'</div>';return}
   if(!AHT&&!NWAH){NWAH=true;autoAH()}
