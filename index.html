@@ -467,6 +467,14 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
 .jpick:hover{border-color:var(--accent)}
 
 .jnote{margin:0 2px 6px;font-size:12.5px;color:var(--muted)}.jnote a{color:var(--accent)}
+
+.fset{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0 12px;padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.ff-f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ff-f span{font:700 11.5px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.ff-f input,.ff-f select{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);font:600 15px var(--body);outline:none}
+.ff-f input:focus,.ff-f select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft,rgba(245,184,61,.18))}
+.ff-f select option{background:#15122b;color:#eee}
+.ff-f small{font-size:12px;color:var(--muted)}
 </style>
 <main>
   <div class="tabs" role="tablist" id="tabs">
@@ -649,10 +657,10 @@ details.crop-edit summary{cursor:pointer;color:var(--muted);font-size:14px}
   </section>
 
   <section id="p-farm" role="tabpanel" aria-labelledby="tab-farm" hidden>
-    <div class="tools">
-      <label>Farming Fortune <input id="ff" type="number" min="0" step="10" value="200" style="width:90px"></label>
-      <label>Sell crops as <select id="farm-form"><option value="ench" selected>Enchanted (one step up)</option><option value="raw">Raw crop</option><option value="best">Best compacted form</option></select></label>
-      <label>Crops broken per second <input id="bps" type="number" min="0.5" step="0.5" value="18" style="width:80px"></label>
+    <div class="fset">
+      <label class="ff-f"><span>Farming Fortune</span><input id="ff" type="number" min="0" step="10" value="200"><small>Your total in the stats menu</small></label>
+      <label class="ff-f"><span>Sell crops as</span><select id="farm-form"><option value="ench" selected>Enchanted (one step up)</option><option value="raw">Raw crop</option><option value="best">Best compacted form</option></select><small>Which form you sell to the Bazaar</small></label>
+      <label class="ff-f"><span>Crops broken per second</span><input id="bps" type="number" min="0.5" step="0.5" value="18"><small>About 18 with a normal farm</small></label>
     </div>
     <div id="jacob" class="jacob"></div>
     <p class="note">Each crop is valued in whichever form pays most (raw, enchanted or block), using your sell mode and tax. Rare crop drops and pests are not counted.</p>
@@ -14800,26 +14808,26 @@ function jSave(){
   Object.keys(JMAN).forEach(k=>{if(+k+JLEN<now-3600) delete JMAN[k]});
   try{localStorage.setItem('sb-jacob',JSON.stringify(JMAN))}catch(e){}
 }
-let JAUTO={},JOK=false,JERR='',JCT=0;
+let JAUTO={},JOK=false,JERR='',JCT=0,JTRIED=false;
 async function loadJacob(force){
   if(!force&&JOK&&Date.now()-JCT<15*60*1000) return;
   try{
     const U='https://jacobs.strassburger.dev/api/jacobcontests';
     const tries=[U,'https://corsproxy.io/?url='+encodeURIComponent(U),'https://api.allorigins.win/raw?url='+encodeURIComponent(U),'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(U)];
-    let j=null,le='';
-    for(const u of tries){
-      try{
-        const r=await fetch(u,{cache:'no-store'});
-        if(!r.ok) throw new Error('HTTP '+r.status);
-        const x=await r.json();
+    const errs=[];
+    const one=(u,i)=>new Promise((res,rej)=>{
+      const ac=typeof AbortController!=='undefined'?new AbortController():null;
+      const to=setTimeout(()=>{if(ac)ac.abort();rej(new Error('timeout'))},8000);
+      fetch(u,{cache:'no-store',signal:ac?ac.signal:undefined}).then(r=>{if(!r.ok) throw new Error('HTTP '+r.status);return r.json()}).then(x=>{
         if(!Array.isArray(x)||!x.length||!x[0].cropNames) throw new Error('unexpected reply');
-        j=x;break;
-      }catch(e){le=e&&e.message||String(e)}
-    }
+        clearTimeout(to);res(x)}).catch(e=>{clearTimeout(to);errs.push((i?'relay '+i:'direct')+': '+(e&&e.message||e));rej(e)});
+    });
+    let j=null,le='';
+    try{j=await Promise.any(tries.map(one))}catch(e){le=errs.join('; ')||'no answer'}
     if(!j) throw new Error(le);
     const m={};j.forEach(e=>{m[Math.round(e.timestamp/1000)]=e.cropNames});
     JAUTO=m;JOK=true;JERR='';JCT=Date.now();
-  }catch(e){JOK=false;JERR=e&&e.message||String(e)}
+  }catch(e){JOK=false;JERR=e&&e.message||String(e);JTRIED=true}
   if($('p-farm')&&!$('p-farm').hidden){renderJacob();renderFarm(settings())}
 }
 function jList(){
