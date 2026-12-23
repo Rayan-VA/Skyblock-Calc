@@ -14994,34 +14994,42 @@ function tipHtml(id,pk){
 /*ENDTIPJS*/
 
 const MRO={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10};
+let MRH='';
 function metReq(q){
+  MRH='';
   const d=UP.d;if(!d||!q) return null;
   let m;
   const lvl=x=>MRO[x]||+x;
   if(m=q.match(/^(\w+) Skill (\d+)$/i)){
     const n=m[1].toLowerCase();
-    if(n==='catacombs') return d.cata?d.cata.lv>=+m[2]:null;
-    const sk=d.skills.find(x=>String(x.n||x.name||'').toLowerCase()===n);return sk&&d.hasSk?sk.lv>=+m[2]:null;
+    if(n==='catacombs'){if(!d.cata) return null;MRH='level '+d.cata.lv;return d.cata.lv>=+m[2]}
+    const sk=d.skills.find(x=>String(x.n||'').toLowerCase()===n);if(!sk||!d.hasSk){MRH='skill API is off';return null}MRH='level '+sk.lv;return sk.lv>=+m[2];
   }
   if(m=q.match(/^(\w+) Slayer (\d+)$/i)){
     const k={revenant:'zombie',zombie:'zombie',tarantula:'spider',spider:'spider',sven:'wolf',wolf:'wolf',enderman:'enderman',voidgloom:'enderman',blaze:'blaze',inferno:'blaze',vampire:'vampire'}[m[1].toLowerCase()];
-    const s=d.sl.find(x=>x.k===k);return s?s.lv>=+m[2]:null;
+    const s=d.sl.find(x=>x.k===k);if(!s) return null;MRH='level '+s.lv;return s.lv>=+m[2];
   }
-  if(m=q.match(/^Heart of the Mountain(?: Tier)? (\d+)$/i)) return d.hotm.lv>=+m[1];
+  if(m=q.match(/^Heart of the Mountain(?: Tier)? (\d+)$/i)){MRH='level '+d.hotm.lv;return d.hotm.lv>=+m[1]}
   if(m=q.match(/^(Master Mode )?The Catacombs Floor ([IVX\d]+)(?: Completion)?$/i)){
-    const t=UP.raw&&UP.raw.dungeons&&UP.raw.dungeons.dungeon_types;if(!t) return null;
-    const ty=t[m[1]?'master_catacombs':'catacombs']||{};return ((ty.tier_completions||{})[lvl(m[2])]||0)>0;
+    const raw=UP.raw||{};const t=raw.dungeons&&raw.dungeons.dungeon_types;if(!t){MRH='dungeon API is off';return null}
+    const ty=t[m[1]?'master_catacombs':'catacombs']||{};const tc=ty.tier_completions||{};
+    const n=+(tc[lvl(m[2])]||tc[String(lvl(m[2]))]||0);MRH=n+' clears';return n>0;
   }
   if(m=q.match(/^Garden Level (\d+)$/i)){
-    if(!GD.d) return null;let x=GD.d.garden_experience||0,lv=0;for(const c of GDXP){if(x>=c){x-=c;lv++}else break}return lv>=+m[1];
+    if(!GD.d){MRH='open the Garden tab first';return null}let x=GD.d.garden_experience||0,lv=0;for(const c of GDXP){if(x>=c){x-=c;lv++}else break}MRH='level '+lv;return lv>=+m[1];
   }
   if(m=q.match(/^(.+) Collection (\d+)$/i)){
-    if(!UP.coll||!d.hasColl) return null;
+    if(!UP.coll||!d.hasColl){MRH='collections API is off';return null}
     const nm=m[1].toLowerCase();
-    for(const cat of Object.keys(UP.coll)){const items=UP.coll[cat].items||{};for(const id of Object.keys(items)){const it=items[id];if(String(it.name||id).toLowerCase()===nm){const cnt=d.coll[id]||0;let t=0;for(const x of it.tiers||[]) if(cnt>=x.amountRequired) t++;return t>=+m[2]}}}
+    for(const cat of Object.keys(UP.coll)){const items=UP.coll[cat].items||{};for(const id of Object.keys(items)){const it=items[id];if(String(it.name||id).toLowerCase()===nm){const cnt=d.coll[id]||0;let t=0;for(const x of it.tiers||[]) if(cnt>=x.amountRequired) t++;MRH='tier '+t;return t>=+m[2]}}}
     return null;
   }
   return null;
+}
+function metReqHtml(q){
+  const r=metReq(q);if(r===true) return '';
+  const info=UP.d?(MRH?' <span class="sub" style="opacity:.8">(you: '+esc(MRH)+')</span>':' <span class="sub" style="opacity:.8">(could not check)</span>'):'';
+  return '<div class="mreq"><span>Requires</span> '+esc(q)+info+'</div>';
 }
 function renderMeta(S){
   const pills=$('meta-pills');
@@ -15034,7 +15042,7 @@ function renderMeta(S){
       h+=`<div class="meta-grp"><h4>${esc(g.n)}</h4><div class="meta-grid">`;
       for(const it of g.items){
         const tg=MTAG[it.t]||MTAG.PICK;
-        h+=`<div class="mcard" data-tid="${esc(it.id)}" data-pk="${c.k}" style="--tc:${tg[0]}"><div class="mtile">${iconPath(it.i,48)||'<span class="mfb">?</span>'}</div><div class="mbody"><div class="mname">${esc(it.n)}</div><div class="mtags"><span class="mtag">${tg[1]}</span>${it.r?'<span class="mtag rar">'+esc(it.r)+'</span>':''}</div><div class="mwhy">${esc(it.w)}</div>${it.q&&metReq(it.q)!==true?'<div class="mreq"><span>Requires</span> '+esc(it.q)+'</div>':''}</div></div>`;
+        h+=`<div class="mcard" data-tid="${esc(it.id)}" data-pk="${c.k}" style="--tc:${tg[0]}"><div class="mtile">${iconPath(it.i,48)||'<span class="mfb">?</span>'}</div><div class="mbody"><div class="mname">${esc(it.n)}</div><div class="mtags"><span class="mtag">${tg[1]}</span>${it.r?'<span class="mtag rar">'+esc(it.r)+'</span>':''}</div><div class="mwhy">${esc(it.w)}</div>${it.q?metReqHtml(it.q):''}</div></div>`;
       }
       h+='</div></div>';
     }
