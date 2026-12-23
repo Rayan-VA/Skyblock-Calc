@@ -571,6 +571,7 @@ body.sc .navbtns{margin-top:22px}
 .acct-head{width:28px;height:28px;border-radius:6px;image-rendering:pixelated;flex:none}
 
 .fggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.fgempty{opacity:.75;border-style:dashed}.fglock{opacity:.45}.fgx{display:inline-flex;width:36px;height:36px;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.06);font-size:18px}
 .fgcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .fgcard.done{border-color:var(--good,#3ddc84);box-shadow:0 0 0 1px var(--good,#3ddc84) inset}
 .fghead{display:flex;gap:10px;align-items:center}.fghead b{display:block}.fghead .sub{font-size:12px}
@@ -15351,6 +15352,24 @@ async function upLoad(auto){
   UP.busy=false;$('up-go').disabled=false;upProfSel();renderGrow();try{renderAll()}catch(e){}
 }
 function upProfSel(){const s=$('up-prof');if(!s||!TK.profiles.length) return;s.innerHTML=TK.profiles.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===TK.pid?' selected':'')+'>'+esc(p.n)+(p.sel?' (selected)':'')+'</option>').join('')}
+
+function upFindQF(m){
+  const n=m&&m.mining_core&&m.mining_core.nodes;
+  if(n) for(const k of ['forge_time','quick_forge']) if(n[k]!=null) return {v:+n[k]||0,path:'mining_core.nodes.'+k};
+  const SKIP=new Set(['inventory','sacks_counts','pets_data','item_data','player_stats','bestiary','collection','objectives','quests','garden','experimentation','rift','dungeons','slayer','leveling','accessory_bag_storage']);
+  let best=null;
+  const walk=(o,p,d)=>{
+    if(best||!o||typeof o!=='object'||d>4) return;
+    for(const k of Object.keys(o)){
+      const v=o[k];
+      if((k==='forge_time'||k==='quick_forge')&&(typeof v==='number'||(v&&typeof v==='object'&&typeof v.level==='number'))){best={v:typeof v==='number'?v:v.level,path:p+k};return}
+      if(v&&typeof v==='object'&&!Array.isArray(v)&&!(d===0&&SKIP.has(k))) walk(v,p+k+'.',d+1);
+    }
+  };
+  walk(m,'',0);
+  return best||{v:null,path:''};
+}
+
 function upParse(m,prof){
   const g=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k]!=null?a[k]:undefined,o);
   const exp=g(m,'player_data.experience')||m.experience||{};
@@ -15593,7 +15612,7 @@ function upParseExtra(m,prof){
   const bank=g(prof||{},'banking.balance')??null;
   const fp=g(m,'forge.forge_processes')||{},forge=[];
   for(const kind of Object.keys(fp)){const sl=fp[kind]||{};for(const k of Object.keys(sl)){const o=sl[k];if(o&&o.id) forge.push({slot:+o.slot||+k,id:o.id,start:+o.startTime||0})}}
-  const qf=(()=>{const n=g(m,'mining_core.nodes')||{};for(const k of ['forge_time','quick_forge']) if(n[k]!=null) return n[k];const l=g(m,'player_data.perks.forge_time');return l!=null?l:g(m,'mining_core.forge_time')})();
+  const qfx=upFindQF(m),qf=qfx.v,qfPath=qfx.path;
   const inv=g(m,'inventory')||{},cont=[],addc=(grp,v)=>{if(v&&v.data) cont.push([grp,v.data])};
   addc('Inventory',inv.inv_contents);addc('Armor',inv.inv_armor);addc('Equipment',inv.equipment_contents);addc('Ender chest',inv.ender_chest_contents);addc('Wardrobe',inv.wardrobe_contents);addc('Personal vault',inv.personal_vault_contents);
   const known=new Set(['inv_contents','inv_armor','equipment_contents','ender_chest_contents','wardrobe_contents','personal_vault_contents','bag_contents','backpack_contents']);
@@ -15608,7 +15627,7 @@ function upParseExtra(m,prof){
    if(kt){bossAmt.BOSS_7=['none','hot','burning','fiery','infernal'].reduce((a,k,i)=>a+(i+1)*(+kt[k]||0),0)}}
   const invKeys=Object.keys(inv).join(', ');
   const bp=inv.backpack_contents||{};for(const k of Object.keys(bp)) addc('Backpacks',bp[k]);
-  return {bossAmt,ess,invKeys,pets,kills,bag,mpApi,sel,sacks,purse,bank,forge,qf,cont,forgeHidden:!g(m,'forge'),hasSacks:Object.keys(sacks).length>0,shard:upShardOwn(upFindShards(m)),hasBest:Object.keys(kills).length>0};
+  return {bossAmt,ess,invKeys,pets,kills,bag,mpApi,sel,sacks,purse,bank,forge,qf,qfPath,mcKeys:Object.keys(g(m,'mining_core')||{}).slice(0,25),cont,forgeHidden:!g(m,'forge'),hasSacks:Object.keys(sacks).length>0,shard:upShardOwn(upFindShards(m)),hasBest:Object.keys(kills).length>0};
 }
 async function upAsync(d,auto){
   if(d.bag){try{d.accIds=await nbtItemIds(d.bag);d.accRec=new Set();try{const rt=nbtParse(await gunzipB64(d.bag));for(const it of (rt&&rt.i)||[]){const ea=it&&it.tag&&it.tag.ExtraAttributes;if(ea&&ea.id&&ea.rarity_upgrades>0) d.accRec.add(ea.id)}}catch(e){}}catch(e){d.accErr='Could not read your accessory bag ('+(e.message||e)+').'}}
@@ -16024,9 +16043,9 @@ RENDER.coll=renderColl;
 const FGMAP=new Map();
 function fgInit(){if(FGMAP.size||!EX.forge.length) return;for(const r of EX.forge) FGMAP.set(r.id,r)}
 function fgRed(d,S){
-  if(d&&d.qf!=null){const L=+d.qf||0;return {pct:L<=0?0:Math.min(30,10+L*0.5+(L>=20?10:0)),src:'your Quick Forge level '+L}}
+  if(d&&d.qf!=null){const L=+d.qf||0;return {pct:L<=0?0:Math.min(30,10+L*0.5+(L>=20?10:0)),src:'your Quick Forge level '+L+(d.qfPath?' (found at '+d.qfPath+')':'')}}
   const p=S.forgeRed>0?S.forgeRed:30;
-  return {pct:p,src:'the Forge time reduction setting ('+p+'%, maxed Quick Forge). Your Quick Forge level was not in the profile data, so if your times look wrong change the setting on the Forge tab'};
+  return {pct:p,src:'the Forge time reduction setting ('+p+'%, maxed Quick Forge). Your Quick Forge level was not in the profile data (mining data found: '+((d&&d.mcKeys&&d.mcKeys.length)?d.mcKeys.join(', '):'none')+'), so if your times look wrong change the setting on the Forge tab'};
 }
 const FGN=new Set();try{for(const k of JSON.parse(localStorage.getItem('sbfgn')||'[]')) FGN.add(k)}catch(e){}
 function fgTime(ms){if(ms<=0) return 'done';const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'}
@@ -16037,7 +16056,7 @@ function renderForgeTm(S){
   if(!d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
   if(!d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!d){el.innerHTML='<div class="empty">Connect your account in the Account box at the top. Your forge is read from your profile as soon as you open this tab.</div>';return}
-  if(!d.forge||!d.forge.length){el.innerHTML='<div class="empty">'+(d.forgeHidden?'Your forge data is hidden. Turn on the API settings in SkyBlock (Settings, API Settings).':'Nothing is in your forge right now. Hypixel updates your profile every few minutes, so a new item can take a moment to show up.')+'</div>';return}
+  if(d.forgeHidden&&!(d.forge&&d.forge.length)){el.innerHTML='<div class="empty">'+(d.forgeHidden?'Your forge data is hidden. Turn on the API settings in SkyBlock (Settings, API Settings).':'Nothing is in your forge right now. Hypixel updates your profile every few minutes, so a new item can take a moment to show up.')+'</div>';return}
   const red=fgRed(d,S);
   const rows=d.forge.map(f=>{
     const r=FGMAP.get(f.id)||FGMAP.get(f.id+';4');
@@ -16046,7 +16065,8 @@ function renderForgeTm(S){
     const unit=r&&P.size?sellUnit(P,f.id,S):null;
     return {f,r,dur,end,name:nameOf(f.id),val:unit!=null?unit*(r?r.c:1):null};
   }).sort((a,b)=>(a.end||9e15)-(b.end||9e15));
-  let h='<div class="fgnote">Reduction used: <b>'+red.pct.toFixed(1)+'%</b> from '+esc(red.src)+'. Slots that are not listed are empty or not unlocked yet.</div><div class="fggrid">';
+  const unlocked=d.hotm&&d.hotm.lv>=2?Math.min(7,d.hotm.lv):0,occ=new Set(rows.map(x=>+x.f.slot)),topSlot=Math.max(7,...occ);
+  let h='<div class="fgnote">Reduction used: <b>'+red.pct.toFixed(1)+'%</b> from '+esc(red.src)+'.</div><div class="fggrid">';
   let tot=0;
   for(const x of rows){
     if(x.val) tot+=x.val;
@@ -16055,6 +16075,11 @@ function renderForgeTm(S){
     if(x.end){h+='<div class="fgtime"><span class="fgcd">...</span></div><span class="upbar"><i class="fgbar" style="width:0"></i></span><div class="upn">Ready at '+new Date(x.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(new Date(x.end).toDateString()!==new Date().toDateString()?' ('+new Date(x.end).toLocaleDateString([],{weekday:'short'})+')':'')+(x.val?' · worth '+money(x.val)+' when sold':'')+'</div>'}
     else h+='<div class="fgtime"><span class="sub">Forge time unknown for this item</span></div>'+(x.val?'<div class="upn">Worth '+money(x.val)+' when sold</div>':'');
     h+='</div>';
+  }
+  for(let sl=1;sl<=topSlot;sl++){
+    if(occ.has(sl)) continue;
+    const open=sl<=unlocked||(!unlocked&&false);
+    h+='<div class="fgcard fgempty'+(open?'':' fglock')+'"><div class="fghead"><span class="fgx">'+(open?'\u2014':'\u{1F512}')+'</span><div><b>'+(open?'Empty':unlocked?'Locked':'Empty or locked')+'</b><span class="sub">Slot '+sl+'</span></div></div><div class="upn" style="margin-top:12px">'+(open?'Nothing is being forged in this slot.':(unlocked?'Not unlocked yet. Needs Heart of the Mountain '+Math.max(2,sl)+'.':'Not unlocked, or your Heart of the Mountain level is not in the profile data.'))+'</div></div>';
   }
   h+='</div>'+(tot?'<p class="note" style="margin-top:10px">Everything in your forge is worth about <b>'+money(tot)+'</b> at the Bazaar instant sell price.</p>':'');
   el.innerHTML=h;fgTick();
@@ -17257,7 +17282,8 @@ const NAVC=[
  ['Money','\u{1F4B0}',['todo','craft','route','forge','flip','ahf','npc','acf','hour','watch','track'],'What to do now, crafting, flipping and coin making'],
  ['Skills & mobs','\u2694',['farm','mine','fish','slayer','mob','minion','shard','pet','ench'],'Farming, mining, fishing, slayers, mob drops, minions, pets and enchants'],
  ['My profile','\u{1F464}',['prof','gear','accs','nw','coll','grow','forgetm','mins','garden','best','weight','hotm'],'Everything read from your own account'],
- ['Info','\u{1F4C5}',['events','meta','updates'],'Calendar, mayor, best gear guide and patch notes']
+ ['Meta','\u2B50',['meta'],'The best weapons, armor, pets and gear for each activity'],
+ ['Info','\u{1F4C5}',['events','updates'],'Calendar, mayor, bingo and patch notes']
 ];
 const NAVK={todo:'start home best now',craft:'recipe profit',route:'buy craft shopping list',forge:'dwarven mines recipes',flip:'bazaar margin',ahf:'auction house lowest bin',npc:'shop sell',mob:'drops loot',slayer:'revenant tarantula sven voidgloom inferno vampire',minion:'generator fuel',farm:'crops jacob',mine:'gemstone powder',fish:'sea creature trophy',watch:'alerts prices favourites',events:'calendar mayor bingo jacob mythological dark auction',track:'session profit per hour',grow:'what to upgrade next',shard:'attribute hunting',pet:'level leveling xp',ench:'enchantment books',acf:'sell auction',coll:'collection tiers',forgetm:'timers quick forge',nw:'net worth networth value',accs:'talismans magical power missing upgrade plan',mins:'minion list slots crafted',garden:'visitors composter plots',best:'bestiary mobs kills',weight:'farming weight leaderboard',hotm:'heart of the mountain mining tree',prof:'skills dungeons stats pets',gear:'armor weapons inventory ender chest wardrobe sacks backpack equipment',hour:'timing best hour sell',meta:'best weapons armor gear guide',updates:'patch notes news'};
 const NAVLAST={};
