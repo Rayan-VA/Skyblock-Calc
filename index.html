@@ -861,7 +861,7 @@ body:not(.ready) main,body:not(.ready) header{visibility:hidden}
       <label>Min buy price<input id="ahf-min" type="number" min="0" step="50000" value="100000" style="width:110px"></label>
       <label>Max buy price<input id="ahf-max" type="number" min="0" step="1000000" value="0" style="width:120px"><span class="hint">0 = no limit</span></label>
       <label>Min profit<input id="ahf-minprofit" type="number" min="0" step="10000" value="50000" style="width:110px"></label>
-      <label>Rarity<select id="ahf-rar"><option value="">All</option><option>COMMON</option><option>UNCOMMON</option><option>RARE</option><option>EPIC</option><option>LEGENDARY</option><option>MYTHIC</option><option>DIVINE</option><option>SPECIAL</option><option>VERY_SPECIAL</option></select></label>
+      <label>Rarity<select id="ahf-rar"><option value="">All</option><option>COMMON</option><option>UNCOMMON</option><option>RARE</option><option>EPIC</option><option>LEGENDARY</option><option>MYTHIC</option><option>DIVINE</option><option>SPECIAL</option><option value="VERY_SPECIAL">VERY SPECIAL</option></select></label>
       <label>Min listings<input id="ahf-minn" type="number" min="2" step="1" value="3" style="width:70px"></label>
       <label style="flex-direction:row"><input id="ahf-hide" type="checkbox" checked style="width:auto"> Hide items that vary a lot (stars, pet levels, big gaps)</label>
       <span id="count-ahf" class="note" style="margin:0"></span>
@@ -4458,7 +4458,7 @@ function table(cols,rows,sortKey,opts){
 }
 const money=v=>`<span>${fmt(v)}</span>`;
 const pn=v=>`<span class="${v>=0?'pos':'neg'}">${fmt(v)}</span>`;
-const itemCell=r=>{const ic=iconHtml(r.id,r.name,32);return `<div class="itemline">${ic}<div>${esc(r.name)}<span class="sub">${esc(r.id)}${r.count>1?' · x'+r.count+' per craft':''}</span></div></div>`};
+const itemCell=r=>{const ic=iconHtml(r.id,r.name,32);return `<div class="itemline">${ic}<div>${esc(r.name)}${r.count>1?'<span class="sub">x'+r.count+' per craft</span>':''}</div></div>`};
 const ingDetail=r=>{
   const S=settings();
   let h='<table class="mini cost"><thead><tr><th>Material</th><th class="num">You need</th><th class="num">Price each</th><th class="num">Cost</th></tr></thead><tbody>';
@@ -4593,7 +4593,7 @@ function renderForge(S){
 function renderFlip(S){
   const rows=flipRows(P,S,nameOf).map(r=>Object.assign(r,{cost:r.buy,req:'',roi:r.margin})).filter(r=>passFilters(r,S));
   const cols=[
-    {k:'name',label:'Item',cell:r=>`${esc(r.name)}<span class="sub">${esc(r.id)}</span>`},
+    {k:'name',label:'Item',cell:r=>`${esc(r.name)}`},
     {k:'profitHr',label:'Profit / hour',num:1,cell:r=>pn(r.profitHr)},
     {k:'profit',label:'Profit / item',num:1,cell:r=>pn(r.profit)},
     {k:'margin',label:'Margin',num:1,cell:r=>r.margin.toFixed(1)+'%'},
@@ -5780,7 +5780,7 @@ function metReq(q){
 }
 function metReqHtml(q){
   const r=metReq(q);if(r===true) return '';
-  const info=UP.d?(MRH?' <span class="sub" style="opacity:.8">(you: '+esc(MRH)+')</span>':' <span class="sub" style="opacity:.8">(could not check)</span>'):'';
+  const info='';
   return '<div class="mreq"><span>Requires</span> '+esc(q)+info+'</div>';
 }
 function renderMeta(S){
@@ -6877,9 +6877,9 @@ RENDER.coll=renderColl;
 const FGMAP=new Map();
 function fgInit(){if(FGMAP.size||!EX.forge.length) return;for(const r of EX.forge) FGMAP.set(r.id,r)}
 function fgRed(d,S){
-  if(d&&d.qf!=null){const L=+d.qf||0;return {pct:L<=0?0:Math.min(30,10+L*0.5+(L>=20?10:0)),src:'your Quick Forge level '+L+(d.qfPath?' (found at '+d.qfPath+')':'')}}
+  if(d&&d.qf!=null){const L=+d.qf||0;return {pct:L<=0?0:Math.min(30,10+L*0.5+(L>=20?10:0)),src:'your Quick Forge level '+L}}
   const p=S.forgeRed>0?S.forgeRed:30;
-  return {pct:p,src:'the Forge time reduction setting ('+p+'%, maxed Quick Forge). Your Quick Forge level was not in the profile data (mining data found: '+((d&&d.mcKeys&&d.mcKeys.length)?d.mcKeys.join(', '):'none')+'), so if your times look wrong change the setting on the Forge tab'};
+  return {pct:p,src:'the Forge time reduction setting ('+p+'%). Your Quick Forge level could not be read from your profile, so if your times look wrong, change the setting on the Forge tab'};
 }
 const FGN=new Set();try{for(const k of JSON.parse(localStorage.getItem('sbfgn')||'[]')) FGN.add(k)}catch(e){}
 function fgTime(ms){if(ms<=0) return 'done';const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'}
@@ -6913,7 +6913,7 @@ function renderForgeTm(S){
   for(let sl=1;sl<=topSlot;sl++){
     if(occ.has(sl)) continue;
     const open=sl<=unlocked||(!unlocked&&false);
-    h+='<div class="fgcard fgempty'+(open?'':' fglock')+'"><div class="fghead"><span class="fgx">'+(open?'\u2014':'\u{1F512}')+'</span><div><b>'+(open?'Empty':unlocked?'Locked':'Empty or locked')+'</b><span class="sub">Slot '+sl+'</span></div></div><div class="upn" style="margin-top:12px">'+(open?'Nothing is being forged in this slot.':(unlocked?'Not unlocked yet. Needs Heart of the Mountain '+Math.max(2,sl)+'.':'Not unlocked, or your Heart of the Mountain level is not in the profile data.'))+'</div></div>';
+    h+='<div class="fgcard fgempty'+(open?'':' fglock')+'"><div class="fghead"><span class="fgx">'+(open?'\u2014':'\u{1F512}')+'</span><div><b>'+(open?'Empty':unlocked?'Locked':'Empty or locked')+'</b><span class="sub">Slot '+sl+'</span></div></div><div class="upn" style="margin-top:12px">'+(open?'Nothing is being forged in this slot.':(unlocked?'Not unlocked yet. Needs Heart of the Mountain '+Math.max(2,sl)+'.':'Locked or empty.'))+'</div></div>';
   }
   h+='</div>'+(tot?'<p class="note" style="margin-top:10px">Everything in your forge is worth about <b>'+money(tot)+'</b> at the Bazaar instant sell price.</p>':'');
   el.innerHTML=h;fgTick();
