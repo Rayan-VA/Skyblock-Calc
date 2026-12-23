@@ -14992,6 +14992,37 @@ function tipHtml(id,pk){
   addEventListener('scroll',()=>{ if(matchMedia('(hover:none)').matches){pinned=null;hide();} },{passive:true});
 })();
 /*ENDTIPJS*/
+
+const MRO={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10};
+function metReq(q){
+  const d=UP.d;if(!d||!q) return null;
+  let m;
+  const lvl=x=>MRO[x]||+x;
+  if(m=q.match(/^(\w+) Skill (\d+)$/i)){
+    const n=m[1].toLowerCase();
+    if(n==='catacombs') return d.cata?d.cata.lv>=+m[2]:null;
+    const sk=d.skills.find(x=>String(x.n||x.name||'').toLowerCase()===n);return sk&&d.hasSk?sk.lv>=+m[2]:null;
+  }
+  if(m=q.match(/^(\w+) Slayer (\d+)$/i)){
+    const k={revenant:'zombie',zombie:'zombie',tarantula:'spider',spider:'spider',sven:'wolf',wolf:'wolf',enderman:'enderman',voidgloom:'enderman',blaze:'blaze',inferno:'blaze',vampire:'vampire'}[m[1].toLowerCase()];
+    const s=d.sl.find(x=>x.k===k);return s?s.lv>=+m[2]:null;
+  }
+  if(m=q.match(/^Heart of the Mountain(?: Tier)? (\d+)$/i)) return d.hotm.lv>=+m[1];
+  if(m=q.match(/^(Master Mode )?The Catacombs Floor ([IVX\d]+)(?: Completion)?$/i)){
+    const t=UP.raw&&UP.raw.dungeons&&UP.raw.dungeons.dungeon_types;if(!t) return null;
+    const ty=t[m[1]?'master_catacombs':'catacombs']||{};return ((ty.tier_completions||{})[lvl(m[2])]||0)>0;
+  }
+  if(m=q.match(/^Garden Level (\d+)$/i)){
+    if(!GD.d) return null;let x=GD.d.garden_experience||0,lv=0;for(const c of GDXP){if(x>=c){x-=c;lv++}else break}return lv>=+m[1];
+  }
+  if(m=q.match(/^(.+) Collection (\d+)$/i)){
+    if(!UP.coll||!d.hasColl) return null;
+    const nm=m[1].toLowerCase();
+    for(const cat of Object.keys(UP.coll)){const items=UP.coll[cat].items||{};for(const id of Object.keys(items)){const it=items[id];if(String(it.name||id).toLowerCase()===nm){const cnt=d.coll[id]||0;let t=0;for(const x of it.tiers||[]) if(cnt>=x.amountRequired) t++;return t>=+m[2]}}}
+    return null;
+  }
+  return null;
+}
 function renderMeta(S){
   const pills=$('meta-pills');
   pills.innerHTML=[['all','All']].concat(META.map(c=>[c.k,c.n])).map(([k,n])=>`<button type="button" role="tab" data-mc="${k}" aria-selected="${metaCat===k}">${esc(n)}</button>`).join('');
@@ -15003,7 +15034,7 @@ function renderMeta(S){
       h+=`<div class="meta-grp"><h4>${esc(g.n)}</h4><div class="meta-grid">`;
       for(const it of g.items){
         const tg=MTAG[it.t]||MTAG.PICK;
-        h+=`<div class="mcard" data-tid="${esc(it.id)}" data-pk="${c.k}" style="--tc:${tg[0]}"><div class="mtile">${iconPath(it.i,48)||'<span class="mfb">?</span>'}</div><div class="mbody"><div class="mname">${esc(it.n)}</div><div class="mtags"><span class="mtag">${tg[1]}</span>${it.r?'<span class="mtag rar">'+esc(it.r)+'</span>':''}</div><div class="mwhy">${esc(it.w)}</div>${it.q?'<div class="mreq"><span>Requires</span> '+esc(it.q)+'</div>':''}</div></div>`;
+        h+=`<div class="mcard" data-tid="${esc(it.id)}" data-pk="${c.k}" style="--tc:${tg[0]}"><div class="mtile">${iconPath(it.i,48)||'<span class="mfb">?</span>'}</div><div class="mbody"><div class="mname">${esc(it.n)}</div><div class="mtags"><span class="mtag">${tg[1]}</span>${it.r?'<span class="mtag rar">'+esc(it.r)+'</span>':''}</div><div class="mwhy">${esc(it.w)}</div>${it.q&&metReq(it.q)!==true?'<div class="mreq"><span>Requires</span> '+esc(it.q)+'</div>':''}</div></div>`;
       }
       h+='</div></div>';
     }
@@ -17318,7 +17349,7 @@ function setTab(t){
   for(const k of Object.keys(RENDER)) $('p-'+k).hidden=k!==t;
   
   renderAll();
-  if(['grow','forgetm','nw','coll','gear','prof','events','hotm','weight','best','garden','mins','accs'].includes(t)&&!UP.d&&!UP.busy&&TK.key&&TK.uuid&&TK.pid){UP.tried=true;upLoad(true)}
+  if(['grow','forgetm','nw','coll','gear','prof','events','hotm','weight','best','garden','mins','accs','meta'].includes(t)&&!UP.d&&!UP.busy&&TK.key&&TK.uuid&&TK.pid){UP.tried=true;upLoad(true)}
   if(t==='updates') markSeen(); else if(was==='updates'){NEWIDS=new Set();updateBadge()}
 }
 document.addEventListener('click',e=>{
