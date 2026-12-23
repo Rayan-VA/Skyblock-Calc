@@ -181,7 +181,7 @@ header.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
   <summary><span class="acct-dot" id="acct-dot"></span><canvas id="acct-skin" class="acct-head" width="8" height="8" hidden></canvas><img id="acct-head" class="acct-head" alt="" hidden><b>Account</b><span id="acct-sum">Not connected</span></summary>
   <div class="acct-body">
     <p class="note" style="margin:0 0 10px">Put your Hypixel key and name here once. Every tab that needs your profile uses it, and it is saved only in this browser.</p>
-    <div class="acct-row"><label class="trk-f"><span>Hypixel API key</span><input id="tk-key" type="password" autocomplete="off" placeholder="Paste your key"></label><label class="trk-f"><span>Minecraft name</span><input id="tk-name" type="text" autocomplete="off" placeholder="Your in-game name"></label><label class="trk-f"><span>SkyBlock profile</span><select id="tk-prof"><option value="">Connect first</option></select></label><div class="trk-f"><span>&nbsp;</span><button id="tk-connect" class="trk-btn pri" type="button">Connect</button></div></div>
+    <div class="acct-row"><label class="trk-f"><span>Hypixel API key</span><input id="tk-key" type="text" name="hx-token-field" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-protonpass-ignore="true" data-form-type="other" style="-webkit-text-security:disc;text-security:disc" placeholder="Paste your key"></label><label class="trk-f"><span>Minecraft name</span><input id="tk-name" type="text" autocomplete="off" placeholder="Your in-game name"></label><label class="trk-f"><span>SkyBlock profile</span><select id="tk-prof"><option value="">Connect first</option></select></label><div class="trk-f"><span>&nbsp;</span><button id="tk-connect" class="trk-btn pri" type="button">Connect</button></div></div>
     <div id="acct-status" class="trk-status" style="margin:8px 0 0">Not connected.</div>
     <div class="acct-row" style="margin-top:12px"><label class="trk-f"><span>Look up another player (uses your key, nothing is saved)</span><input id="view-name" type="text" autocomplete="off" placeholder="Minecraft name"></label><button class="btn" id="view-go" type="button" style="align-self:flex-end">View player</button></div>
     <details class="trk-help"><summary>Where do I get a key?</summary>
@@ -6181,6 +6181,11 @@ function upFindQF(m){
   return best||{v:null,path:''};
 }
 
+function upBonusSlots(prof){
+  let n=0;const st=(prof&&prof.community_upgrades&&prof.community_upgrades.upgrade_states)||[];
+  for(const u of st){if(u&&/minion/i.test(u.upgrade||'')&&/slot/i.test(u.upgrade||'')) n+=Math.max(0,+u.tier||0)}
+  return Math.min(n,6);
+}
 function upParse(m,prof){
   const g=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k]!=null?a[k]:undefined,o);
   const exp=g(m,'player_data.experience')||m.experience||{};
@@ -6201,8 +6206,9 @@ function upParse(m,prof){
   const gens=g(m,'player_data.crafted_generators')||m.crafted_generators||[];
   const uniq=new Set(gens).size;
   let slots=5,nextAt=0;for(const t of UPMS){if(uniq>=t) slots++;else{nextAt=t;break}}
+  const bonus=upBonusSlots(prof);slots+=bonus;
   const coll=Object.assign({},m.collection||{});
-  return {skills,sl,cata,classes,hotm,uniq,slots,nextAt,coll,hasSk:Object.keys(exp).length>0,hasColl:Object.keys(coll).length>0,hasMin:gens.length>0};
+  return {skills,sl,cata,classes,hotm,uniq,slots,bonus,nextAt,coll,hasSk:Object.keys(exp).length>0,hasColl:Object.keys(coll).length>0,hasMin:gens.length>0};
 }
 function upBar(p){return '<span class="upbar"><i style="width:'+Math.round(Math.max(0,Math.min(1,p))*100)+'%"></i></span>'}
 function upCollRows(S){
@@ -6250,7 +6256,7 @@ function renderGrow(S){
   h+='</tbody></table></div>';
   h+='<h3 class="uph">Heart of the Mountain and minions</h3><div class="upgrid">';
   h+='<div class="upcard"><div class="upk">Mining</div><b>Heart of the Mountain '+d.hotm.lv+(d.hotm.max?' (max)':'')+'</b>'+(d.hotm.max?'':upBar(d.hotm.pct)+'<div class="upn">'+upN(d.hotm.rem)+' XP to tier '+(d.hotm.lv+1)+'</div>')+'</div>';
-  h+='<div class="upcard"><div class="upk">Minions</div><b>'+d.slots+' minion slots</b>'+(d.hasMin?'<div class="upn">'+d.uniq+' unique minion tiers crafted'+(d.nextAt?'. '+(d.nextAt-d.uniq)+' more for the next slot (at '+d.nextAt+').':'. All slots unlocked.')+'</div><div class="upn">Slot steps are from memory, check in game.</div>':'<div class="upn">Inventory API is off, or you have no minions.</div>')+'<button class="chipbtn" data-go="minion">Cheapest minions to craft</button></div></div>';
+  h+='<div class="upcard"><div class="upk">Minions</div><b>'+d.slots+' minion slots</b>'+(d.hasMin?'<div class="upn">'+d.uniq+' unique minion tiers crafted'+(d.bonus?', plus '+d.bonus+' bought in the hub':'')+(d.nextAt?'. '+(d.nextAt-d.uniq)+' more for the next slot (at '+d.nextAt+').':'. All slots unlocked.')+'</div>':'<div class="upn">Inventory API is off, or you have no minions.</div>')+'<button class="chipbtn" data-go="minion">Cheapest minions to craft</button></div></div>';
   h+='<h3 class="uph">Collections</h3>';
   if(!UP.coll) h+='<div class="empty">Collection tiers could not be loaded from Hypixel, so this part is missing. Press Check my upgrades again.</div>';
   else if(!d.hasColl) h+='<div class="empty">Collections API is off. Turn it on in SkyBlock Settings, API Settings.</div>';
@@ -6423,6 +6429,7 @@ function upParseExtra(m,prof){
   const sacks=Object.assign({},g(m,'inventory.sacks_counts')||{});
   const purse=g(m,'currencies.coin_purse')??m.coin_purse??null;
   const bank=g(prof||{},'banking.balance')??null;
+  const bankP=g(m,'profile.bank_account')??null;
   const fp=g(m,'forge.forge_processes')||{},forge=[];
   for(const kind of Object.keys(fp)){const sl=fp[kind]||{};for(const k of Object.keys(sl)){const o=sl[k];if(o&&o.id) forge.push({slot:+o.slot||+k,id:o.id,start:+o.startTime||0})}}
   const qfx=upFindQF(m),qf=qfx.v,qfPath=qfx.path;
@@ -6440,7 +6447,7 @@ function upParseExtra(m,prof){
    if(kt){bossAmt.BOSS_7=['none','hot','burning','fiery','infernal'].reduce((a,k,i)=>a+(i+1)*(+kt[k]||0),0)}}
   const invKeys=Object.keys(inv).join(', ');
   const bp=inv.backpack_contents||{};for(const k of Object.keys(bp)) addc('Backpacks',bp[k]);
-  return {bossAmt,ess,invKeys,pets,kills,bag,mpApi,sel,sacks,purse,bank,forge,qf,qfPath,mcKeys:Object.keys(g(m,'mining_core')||{}).slice(0,25),cont,forgeHidden:!g(m,'forge'),hasSacks:Object.keys(sacks).length>0,shard:upShardOwn(upFindShards(m)),hasBest:Object.keys(kills).length>0};
+  return {bossAmt,ess,invKeys,pets,kills,bag,mpApi,sel,sacks,purse,bank,bankP,forge,qf,qfPath,mcKeys:Object.keys(g(m,'mining_core')||{}).slice(0,25),cont,forgeHidden:!g(m,'forge'),hasSacks:Object.keys(sacks).length>0,shard:upShardOwn(upFindShards(m)),hasBest:Object.keys(kills).length>0};
 }
 async function upAsync(d,auto){
   if(d.bag){try{d.accIds=await nbtItemIds(d.bag);d.accRec=new Set();try{const rt=nbtParse(await gunzipB64(d.bag));for(const it of (rt&&rt.i)||[]){const ea=it&&it.tag&&it.tag.ExtraAttributes;if(ea&&ea.id&&ea.rarity_upgrades>0) d.accRec.add(ea.id)}}catch(e){}}catch(e){d.accErr='Could not read your accessory bag ('+(e.message||e)+').'}}
@@ -6503,8 +6510,10 @@ function upSackHtml(d,S){
   h+='<div class="upgrid">';
   if(d.purse!=null) h+='<div class="upcard"><div class="upk">Purse</div><b>'+upCoin(d.purse)+'</b></div>';
   if(d.bank!=null) h+='<div class="upcard"><div class="upk">Bank</div><b>'+upCoin(d.bank)+'</b></div>';
+  else h+='<div class="upcard"><div class="upk">Bank</div><b>Hidden</b><div class="upn">Turn on Banking in SkyBlock, Settings, API Settings, then reload.</div></div>';
+  if(d.bankP!=null&&d.bankP>0) h+='<div class="upcard"><div class="upk">Personal bank</div><b>'+upCoin(d.bankP)+'</b></div>';
   if(d.hasSacks) h+='<div class="upcard"><div class="upk">Sacks</div><b>'+(P.size?upCoin(tot):'Load prices')+'</b><div class="upn">'+cnt+' kinds of items'+(unp?', '+unp+' not on the Bazaar':'')+'</div></div>';
-  if(P.size&&d.hasSacks&&d.purse!=null) h+='<div class="upcard"><div class="upk">Total</div><b>'+upCoin((d.purse||0)+(d.bank||0)+tot)+'</b><div class="upn">purse, bank and sacks</div></div>';
+  if(P.size&&d.hasSacks&&d.purse!=null) h+='<div class="upcard"><div class="upk">Total</div><b>'+upCoin((d.purse||0)+(d.bank||0)+(d.bankP||0)+tot)+'</b><div class="upn">purse, bank and sacks</div></div>';
   h+='</div>';
   if(!d.hasSacks) return h+'<div class="empty">Sacks are not visible. Turn on the Inventory API setting in SkyBlock.</div>';
   if(!P.size) return h+'<div class="empty">Load prices to value your sacks.</div>';
@@ -7637,6 +7646,7 @@ function renderMins(S){
   const cats=['farming','mining','combat','foraging','fishing','other'];
   const unlocked=Object.values(tiers).reduce((a,s)=>a+s.size,0);
   let cur=5,next=0;for(let i=0;i<MSL.length;i++){if(MSL[i][0]<=unlocked) cur=MSL[i][1];else{next=MSL[i][0]-unlocked;break}}
+  const bonus=(UP.d&&UP.d.bonus)||0;cur+=bonus;
   const total=MINLIST.reduce((a,r)=>a+r[4],0);
   const maxed=MINLIST.filter(r=>tiers[r[1]]&&tiers[r[1]].has(r[4])).length;
   const card=(k,v,n)=>'<div class="upcard"><div class="upk">'+k+'</div><b>'+v+'</b>'+(n?'<div class="upn">'+n+'</div>':'')+'</div>';
@@ -7655,7 +7665,7 @@ function renderMins(S){
     }
     h+='</div>';
   }
-  h+='<p class="note" style="margin-top:12px">Green tiers are crafted. Slots come from unique tiers across everyone on the profile, exactly as in the game. Some Community Shop slots are not counted.</p>';
+  h+='<p class="note" style="margin-top:12px">Green tiers are crafted. Slots come from unique tiers across everyone on the profile, exactly as in the game. Extra slots bought from Elizabeth in the hub are included'+(bonus?' (+'+bonus+')':'')+'.</p>';
   el.innerHTML=h;
 }
 RENDER.mins=renderMins;
