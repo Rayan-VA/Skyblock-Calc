@@ -6154,7 +6154,7 @@ async function upLoad(auto){
     const p=(j.profiles||[]).find(x=>x.profile_id===TK.pid)||(j.profiles||[]).find(x=>x.selected);
     if(!p||!p.members||!p.members[TK.uuid]) throw new Error('Your profile data is hidden. Turn on the API settings in SkyBlock (Settings, API Settings).');
     TK.pid=p.profile_id;tkSave();
-    UP.raw=p.members[TK.uuid];UP.bank=(p.banking&&p.banking.balance)||0;
+    UP.raw=p.members[TK.uuid];UP.bank=(p.banking&&p.banking.balance!=null)?p.banking.balance:null;UP.bankP=((p.members[TK.uuid].profile||{}).bank_account)??null;
     UP.d=Object.assign(upParse(p.members[TK.uuid],p),upParseExtra(p.members[TK.uuid],p));try{const all=[];for(const mm of Object.values(p.members||{})) all.push(...(((mm.player_data||{}).crafted_generators)||[]));UP.d.gensAll=all}catch(e){}await upAsync(UP.d,auto);
     UP.at=Date.now();UP.ok=true;
     if(!UP.coll){try{if(!auto) upMsg('Loading collection tiers...');const r=await fetch('https://api.hypixel.net/v2/resources/skyblock/collections');const c=await r.json();if(c&&c.success) UP.coll=c.collections}catch(e){}}
@@ -7928,8 +7928,10 @@ function renderProf(S){
     const rows=[];const fj=g(m,'profile.first_join');
     if(typeof m.current_area==='string'&&m.current_area) rows.push(['Last area',esc(m.current_area)]);
     if(fj) rows.push(['Joined',new Date(fj).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})]);
-    const pu=g(m,'currencies.coin_purse'),bk=UP.bank;
-    if(pu) rows.push(['Purse',upN(pu)+' coins']);if(bk) rows.push(['Bank',upN(bk)+' coins']);
+    const pu=g(m,'currencies.coin_purse'),bk=UP.bank,bkp=UP.bankP;
+    if(pu) rows.push(['Purse',upN(pu)+' coins']);
+    if(bk!=null) rows.push(['Bank',upN(bk)+' coins']);else rows.push(['Bank','Hidden. Turn on Banking in SkyBlock, Settings, API Settings.']);
+    if(bkp>0) rows.push(['Personal bank',upN(bkp)+' coins']);
     const cks=(g(m,'player_data.temp_stat_buffs')||[]).filter(c=>c&&/^cake_/.test(c.key));
     if(cks.length) rows.push(['Century cakes',cks.map(c=>esc(c.key.replace(/^cake_/,'').replace(/_/g,' '))+' +'+c.amount).join(', ')]);
     if(rows.length) h+='<table class="pt" style="margin-top:12px">'+rows.map(r=>'<tr><td>'+r[0]+'</td><td class="r">'+r[1]+'</td></tr>').join('')+'</table>';
