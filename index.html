@@ -139,6 +139,12 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
 .npcbody{padding:4px 16px 16px;border-top:1px solid var(--line)}.npcloc{display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 0;font-size:15px}.npcloc b{color:var(--muted);font-weight:600;margin-right:6px}.npcloc code{background:rgba(0,0,0,.35);padding:2px 8px;border-radius:6px;font-family:var(--mono)}
 .npcmenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;padding:10px;border-radius:12px;background:rgba(0,0,0,.32);border:2px solid color-mix(in srgb,var(--accent) 35%,#000)}.npcit{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.npcit.hit{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}.npcit .ico{flex:none;width:36px;height:36px;border-radius:6px;image-rendering:pixelated}.npcit .npci{flex:none;width:36px;height:36px;border-radius:6px;background:rgba(255,255,255,.08);display:block}.npcit .npci:empty{display:block}.npcit .it{font:700 15px var(--body);line-height:1.25}.npcit .co{font:500 13.5px var(--body);color:var(--muted);margin-top:3px}.npcit .co b{color:var(--ink)}.npcit .sn{display:none}
 .npcmore{margin:10px 0;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--body);cursor:pointer}
+
+.cbx{position:fixed;z-index:90;max-height:320px;overflow:auto;border-radius:14px;background:var(--panel,#16121f);border:1px solid var(--line);box-shadow:0 14px 36px rgba(0,0,0,.55);padding:6px;font:500 15px var(--body);color:var(--ink)}
+.cbx[hidden]{display:none}.cbx .o{padding:8px 12px;border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbx .o.on,.cbx .o:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.cbx .o b{color:var(--accent);font-weight:700}.cbx .none,.cbx .more{padding:8px 12px;opacity:.65;font-size:14px}
+body.sc select{color-scheme:dark}body.sc select option,body.sc select optgroup{background:var(--t-bg,#15122b);color:var(--t-ink,#eee)}body.sc select option:checked{background:color-mix(in srgb,var(--accent) 40%,var(--t-bg,#15122b))}
 </style>
 </head>
 <body class="sc">
@@ -806,7 +812,7 @@ body:not(.ready) main,body:not(.ready) header{visibility:hidden}
     </div>
     <p class="note">Click the star next to any row on any tab to watch it. Set "alert at" to a profit per hour and you get a message here (and a desktop notification if you allowed it) the moment it reaches that number. Alerts are checked every time prices refresh, so the page has to stay open.</p>
     <h3 class="alh">Price chart for any item</h3>
-    <div class="pl-card"><input id="pl-q" type="search" list="pl-list" placeholder="e.g. Enchanted Diamond" autocomplete="off"><datalist id="pl-list"></datalist><div id="pl-out"></div></div>
+    <div class="pl-card"><input id="pl-q" type="search" data-dl="pl-list" placeholder="e.g. Enchanted Diamond" autocomplete="off"><datalist id="pl-list"></datalist><div id="pl-out"></div></div>
     <h3 class="alh">Price alerts</h3><p class="note">Click the bell next to an item to be told when its Bazaar price reaches a number you pick. You only get alerts for items you ring. Remove one and it stops.</p><div class="alist" id="t-alerts"></div>
     <h3 class="alh">Watched rows</h3>
     <div class="scroll" id="t-watch"></div>
@@ -820,7 +826,7 @@ body:not(.ready) main,body:not(.ready) header{visibility:hidden}
 
   <section id="p-route" role="tabpanel" aria-labelledby="tab-route" hidden>
     <div class="tools">
-      <label>Item<input id="rt-q" type="search" list="rt-list" placeholder="e.g. enchanted hay bale" style="width:300px"></label><datalist id="rt-list"></datalist>
+      <label>Item<input id="rt-q" type="search" data-dl="rt-list" placeholder="e.g. enchanted hay bale" style="width:300px"></label><datalist id="rt-list"></datalist>
       <label>How many<input id="rt-n" type="number" min="1" step="1" value="1" style="width:100px"></label>
     </div>
     <p class="note">Pick any craftable item and see the cheapest way to get it: buy it, buy the ingredients and craft once, craft everything from the bottom up, or the cheapest mix of buying and crafting at every step. The shopping list at the bottom is what you actually have to buy.</p>
@@ -1031,7 +1037,7 @@ body:not(.ready) main,body:not(.ready) header{visibility:hidden}
   <section id="p-ench" role="tabpanel" aria-labelledby="tab-ench" hidden>
     <div class="trk-top"><div><h2 class="trk-h">Enchant cost</h2><p class="trk-sub">Pick the enchants you want on an item and see the cheapest way to get each book: buy it, or combine two lower level books.</p></div></div>
     <div class="shbar" style="grid-template-columns:minmax(220px,2fr) auto">
-      <input id="en-q" list="en-names" placeholder="Type an enchant, for example Sharpness or Ultimate Wise" autocomplete="off"><datalist id="en-names"></datalist>
+      <input id="en-q" data-dl="en-names" placeholder="Type an enchant, for example Sharpness or Ultimate Wise" autocomplete="off"><datalist id="en-names"></datalist>
       <button id="en-add" class="btn" type="button">Add enchant</button>
     </div>
     <div id="en-out"></div>
@@ -1105,7 +1111,7 @@ body:not(.ready) main,body:not(.ready) header{visibility:hidden}
   <section id="p-hour" role="tabpanel" aria-labelledby="tab-hour" hidden>
     <div class="trk-top"><div><h2 class="trk-h">Best hour to buy or sell</h2><p class="trk-sub">Prices on the Bazaar often rise and fall at the same times each day. This looks at the price history saved by this page and shows the cheapest hour to buy and the best hour to sell.</p></div></div>
     <div class="fset">
-      <label class="ff-f"><span>Item</span><input id="hr-q" type="search" list="pl-list" placeholder="e.g. Enchanted Diamond" autocomplete="off"></label>
+      <label class="ff-f"><span>Item</span><input id="hr-q" type="search" data-dl="pl-list" placeholder="e.g. Enchanted Diamond" autocomplete="off"></label>
       <label class="ff-f"><span>Min items traded per week (for the list)</span><input id="hr-min" type="number" min="0" step="10000" value="50000"></label>
     </div>
     <div id="hr-out"></div>
@@ -8087,6 +8093,38 @@ function shProgHtml(S){
   document.getElementById('bk-load').addEventListener('click',()=>{document.body.classList.toggle('setup-open');tr.classList.remove('open');const su=document.getElementById('setup');if(su) su.scrollIntoView({behavior:'smooth',block:'start'})});
   window.__tabLabel=lab;lab();
 })();
+/* ---------------- Item search dropdown (replaces the browser's plain list) ---------------- */
+(function(){
+  const box=document.createElement('div');box.className='cbx';box.hidden=true;box.setAttribute('role','listbox');document.body.appendChild(box);
+  let cur=null,items=[],idx=-1,quiet=false;
+  const norm=x=>x.toLowerCase();
+  function all(inp){const dl=document.getElementById(inp.dataset.dl);return dl?[...dl.options].map(o=>o.value):[]}
+  function place(){if(!cur) return;const r=cur.getBoundingClientRect();box.style.left=r.left+'px';box.style.top=(r.bottom+6)+'px';box.style.width=Math.max(260,r.width)+'px';box.style.maxHeight=Math.max(160,Math.min(340,window.innerHeight-r.bottom-20))+'px'}
+  function hl(t,ws){let h=esc(t);ws.forEach(w=>{if(!w) return;const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');h=h.replace(re,'<b>$1</b>')});return h}
+  function show(inp){
+    cur=inp;const q=norm(inp.value).trim(),ws=q.split(/\s+/).filter(Boolean);
+    let list=all(inp);
+    if(ws.length){list=list.filter(t=>{const l=norm(t);return ws.every(w=>l.indexOf(w)>=0)});list.sort((a,b)=>{const x=norm(a).startsWith(ws[0])?0:1,y=norm(b).startsWith(ws[0])?0:1;return x-y||a.length-b.length})}
+    const tot=list.length;items=list.slice(0,40);idx=ws.length&&items.length?0:-1;
+    box.innerHTML=items.length?items.map((t,i)=>'<div class="o'+(i===idx?' on':'')+'" role="option" data-i="'+i+'">'+hl(t,ws)+'</div>').join('')+(tot>items.length?'<div class="more">'+(tot-items.length)+' more. Keep typing to narrow it down.</div>':''):'<div class="none">'+(ws.length?'No match. Try another word.':'Start typing an item name.')+'</div>';
+    place();box.hidden=false;
+  }
+  function hide(){box.hidden=true;cur=null;idx=-1}
+  function pick(i){const t=items[i];if(t==null||!cur) return;const inp=cur;inp.value=t;hide();quiet=true;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));quiet=false}
+  function mark(){box.querySelectorAll('.o').forEach(e=>e.classList.toggle('on',+e.dataset.i===idx));const e=box.querySelector('.o.on');if(e) e.scrollIntoView({block:'nearest'})}
+  document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.dl) show(e.target)});
+  document.addEventListener('click',e=>{const t=e.target;if(t.dataset&&t.dataset.dl&&box.hidden) show(t);else if(!t.closest('.cbx')&&!(t.dataset&&t.dataset.dl)) hide()});
+  document.addEventListener('input',e=>{if(!quiet&&e.target.dataset&&e.target.dataset.dl) show(e.target)});
+  document.addEventListener('keydown',e=>{
+    if(!cur||box.hidden||e.target!==cur) return;
+    if(e.key==='ArrowDown'){idx=Math.min(items.length-1,idx+1);mark();e.preventDefault()}
+    else if(e.key==='ArrowUp'){idx=Math.max(0,idx-1);mark();e.preventDefault()}
+    else if(e.key==='Enter'){if(idx>=0){pick(idx);e.preventDefault()}}
+    else if(e.key==='Escape'||e.key==='Tab'){hide()}
+  });
+  box.addEventListener('mousedown',e=>{const o=e.target.closest('.o');if(o){e.preventDefault();pick(+o.dataset.i)}else e.preventDefault()});
+  window.addEventListener('resize',place);window.addEventListener('scroll',()=>{if(cur) place()},true);
+})();
 /* ---------------- Look: theme and accent ---------------- */
 (function(){
   const PRE=[['Mint','#19c35f'],['Gold','#e3a642'],['Blue','#5aa9ff'],['Pink','#ff7ab8'],['Purple','#a78bfa'],['Red','#ff7b6b']];
@@ -8126,8 +8164,8 @@ function shProgHtml(S){
   function prev(){btn.style.setProperty('--pick',L.color);btn.style.setProperty('--pick2',L.bg||L.color)}
   btn.addEventListener('click',e=>{e.stopPropagation();const o=pop.hidden;pop.hidden=!o;btn.setAttribute('aria-expanded',String(o))});
   document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('#look-sw')){pop.hidden=true;btn.setAttribute('aria-expanded','false')}});
-  sw.addEventListener('input',e=>{if(e.target.id==='look-pick'){if(!L.bg) L.bg=L.color;L.color=e.target.value;prev()}else if(e.target.id==='look-bg'){L.bg=e.target.value;prev()}});
-  sw.addEventListener('change',e=>{if(e.target.id==='look-pick'){if(!L.bg) L.bg=L.color;L.color=e.target.value}else if(e.target.id==='look-bg'){L.bg=e.target.value}else return;apply();save()});
+  let lt=0;sw.addEventListener('input',e=>{if(e.target.id==='look-pick'){if(!L.bg) L.bg=L.color;L.color=e.target.value;prev()}else if(e.target.id==='look-bg'){L.bg=e.target.value;prev()}else return;clearTimeout(lt);lt=setTimeout(()=>{apply();save()},220)});
+  sw.addEventListener('change',e=>{clearTimeout(lt);if(e.target.id==='look-pick'){L.color=e.target.value}else if(e.target.id==='look-bg'){L.bg=e.target.value}else return;apply();save()});
   sw.addEventListener('click',e=>{if(e.target.id==='look-bgreset'){L.bg='';apply();save()}});
   const tb=document.getElementById('look-theme');if(tb) tb.style.display='none';
   apply();
