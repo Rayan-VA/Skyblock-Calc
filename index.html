@@ -8126,8 +8126,8 @@ function shProgHtml(S){
   function prev(){btn.style.setProperty('--pick',L.color);btn.style.setProperty('--pick2',L.bg||L.color)}
   btn.addEventListener('click',e=>{e.stopPropagation();const o=pop.hidden;pop.hidden=!o;btn.setAttribute('aria-expanded',String(o))});
   document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('#look-sw')){pop.hidden=true;btn.setAttribute('aria-expanded','false')}});
-  sw.addEventListener('input',e=>{if(e.target.id==='look-pick'){L.color=e.target.value;prev()}else if(e.target.id==='look-bg'){L.bg=e.target.value;prev()}});
-  sw.addEventListener('change',e=>{if(e.target.id==='look-pick'){L.color=e.target.value}else if(e.target.id==='look-bg'){L.bg=e.target.value}else return;apply();save()});
+  sw.addEventListener('input',e=>{if(e.target.id==='look-pick'){if(!L.bg) L.bg=L.color;L.color=e.target.value;prev()}else if(e.target.id==='look-bg'){L.bg=e.target.value;prev()}});
+  sw.addEventListener('change',e=>{if(e.target.id==='look-pick'){if(!L.bg) L.bg=L.color;L.color=e.target.value}else if(e.target.id==='look-bg'){L.bg=e.target.value}else return;apply();save()});
   sw.addEventListener('click',e=>{if(e.target.id==='look-bgreset'){L.bg='';apply();save()}});
   const tb=document.getElementById('look-theme');if(tb) tb.style.display='none';
   apply();
