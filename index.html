@@ -124,6 +124,16 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
 .bge{opacity:.25}
 .bgsum{margin-top:6px;font-size:15px}
 @media(max-width:700px){.bggrid{gap:5px}.bgc{min-height:70px;padding:6px}.bgn{font-size:12px}.bgq{display:none}}
+
+.clwhere{margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(25,195,95,.08);border:1px solid rgba(25,195,95,.3);font-size:15px;line-height:1.5}
+.clwhere b{display:block;margin-bottom:4px}
+.navpins{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.navpins:empty{display:none}
+.pin{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:999px;font:600 14px 'Montserrat',var(--body);color:#e8eef0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.pin:hover{border-color:rgba(25,195,95,.6)}.pin.on{background:rgba(25,195,95,.18);border-color:rgba(25,195,95,.6)}
+.pin i{font-style:normal;opacity:.55;padding:0 4px;border-radius:50%}.pin i:hover{opacity:1;background:rgba(255,255,255,.15)}
+.pinbtn{all:unset;cursor:pointer;font:600 14px 'Montserrat',var(--body);padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#e8eef0;margin-left:8px}
+.pinbtn:hover{border-color:#19c35f}
 </style>
 </head>
 <body class="sc">
@@ -701,8 +711,9 @@ body:not(.ready) main,body:not(.ready) header{visibility:hidden}
 </style>
 <main>
   <div class="navbar" id="navbar">
+    <div class="navpins" id="navpins" aria-label="Pinned tabs"></div>
     <div class="navcats" id="navcats" role="tablist" aria-label="Sections"></div>
-    <div class="navsearch"><input id="navq" type="search" placeholder="Find a tab...  (press / )" autocomplete="off" aria-label="Find a tab"><span id="navhint"></span></div>
+    <div class="navsearch"><input id="navq" type="search" placeholder="Find a tab...  (press / )" autocomplete="off" aria-label="Find a tab"><span id="navhint"></span><button type="button" class="pinbtn" id="pinbtn"></button></div>
   </div>
   <div class="tabs" role="tablist" id="tabs">
     <button class="tabmenu" id="tabmenu" type="button" aria-expanded="false"><span class="tm-i">&#9776;</span><span id="tabmenu-l">What to do now</span><span class="tm-c">&#9662;</span></button>
@@ -16022,6 +16033,44 @@ async function loadCollTiers(){
 }
 let CL_CAT='all',CL_SEL='',CL_ST='all';
 const CLT=c=>String(c||'').toLowerCase().replace(/\b\w/g,x=>x.toUpperCase());
+
+const COLLSRC={
+WHEAT:'Garden: plant and break wheat. Jacob\'s contests give bonus medals.',CARROT_ITEM:'Garden: plant and break carrots.',POTATO_ITEM:'Garden: plant and break potatoes.',PUMPKIN:'Garden: plant and break pumpkins.',MELON:'Garden: plant and break melons.',MUSHROOM_COLLECTION:'Garden: plant mushrooms.','INK_SACK:3':'Garden: plant cocoa beans.',CACTUS:'Garden: plant cactus.',SUGAR_CANE:'Garden: plant sugar cane.',NETHER_STALK:'Garden: plant nether wart.',
+RAW_CHICKEN:'Farming Islands barn: kill chickens (Chicken minions work too).',FEATHER:'Farming Islands barn: kill chickens.',LEATHER:'Farming Islands barn: kill cows.',RAW_BEEF:'Farming Islands barn: kill cows.',PORK:'Farming Islands barn: kill pigs.',MUTTON:'Farming Islands barn: kill sheep.',RABBIT:'Farming Islands barn: kill rabbits.',
+COBBLESTONE:'Dwarven Mines or Deep Caverns. Fast with a Pickonimbus or Cobblestone minions.',COAL:'Coal Mine, Gold Mine or Deep Caverns.',IRON_INGOT:'Gold Mine or Gunpowder Mines (Deep Caverns).',GOLD_INGOT:'Gold Mine or Deep Caverns.',DIAMOND:'Diamond Reserve (Deep Caverns).','INK_SACK:4':'Lapis Quarry (Deep Caverns).',REDSTONE:'Pigmen\'s Den (Deep Caverns).',EMERALD:'Slimehill (Deep Caverns).',OBSIDIAN:'Obsidian Sanctuary (Deep Caverns).',MITHRIL_ORE:'Dwarven Mines.',HARD_STONE:'Dwarven Mines or Crystal Hollows.',GEMSTONE_COLLECTION:'Crystal Hollows (and Dwarven Mines for the lower grades).',UMBER:'Glacite Tunnels and Mineshafts.',TUNGSTEN:'Glacite Tunnels and Mineshafts.',GLACITE:'Glacite Tunnels and Mineshafts.',NETHERRACK:'Crimson Isle.',ENDER_STONE:'The End.',ICE:'Jerry\'s Workshop or the Glacite areas.',SAND:'Mine it in the Spider\'s Den or the Hub desert.',GRAVEL:'Hub and Gunpowder Mines.',
+LOG:'Foraging: Hub forest or the Park (Birch Park).','LOG:1':'Foraging: Spruce Woods in the Park.','LOG:2':'Foraging: Birch Park in the Park.','LOG:3':'Foraging: Jungle Island in the Park.',LOG_2:'Foraging: Savanna Woodland in the Park.','LOG_2:1':'Foraging: Dark Thicket in the Park.',
+RAW_FISH:'Fishing (Hub or any water).','RAW_FISH:1':'Fishing (Hub or any water).','RAW_FISH:2':'Fishing (Hub or any water).','RAW_FISH:3':'Fishing (Hub or any water).',PRISMARINE_SHARD:'Fishing, plus Guardians in the Hub waters.',PRISMARINE_CRYSTALS:'Fishing.',CLAY_BALL:'Fishing, or Clay minions.',WATER_LILY:'Fishing.','INK_SACK':'Fishing (Squids).',SPONGE:'Fishing in the Sponge Rocks area.',MAGMA_FISH:'Lava fishing in the Crimson Isle.',
+ROTTEN_FLESH:'Graveyard or Zombie minions.',BONE:'Skeleton mobs (Graveyard) or Skeleton minions.',STRING:'Spider\'s Den.',SPIDER_EYE:'Spider\'s Den.',SULPHUR:'Creepers in the Gunpowder Mines or the Hub.',ENDER_PEARL:'The End: kill Endermen.',GHAST_TEAR:'Blazing Fortress (Crimson Isle).',SLIME_BALL:'Slimehill or Slime minions.',MAGMA_CREAM:'Magma Cubes in the Blazing Fortress.',BLAZE_ROD:'Blazing Fortress.',
+};
+function collWhere(id){
+  const out=[];
+  const mi=(EX&&EX.minions||[]).filter(m=>(m.p||[]).some(x=>x[0]===id)).map(m=>{const t=m.t&&m.t[m.t.length-1];const a=(m.p.find(x=>x[0]===id)||[0,1])[1];return t?{n:m.n,r:3600/(2*t.b)*a,t:t.t}:null}).filter(Boolean).sort((a,b)=>b.r-a.r).slice(0,2);
+  if(mi.length) out.push('Minions: '+mi.map(m=>esc(m.n)+' (about '+fq(Math.round(m.r))+' per hour at tier '+m.t+')').join(', ')+'.');
+  const mb=(EX&&EX.mobs||[]).map(m=>{const d=(m.d||[]).find(x=>x[0]===id);return d?{n:m.n,e:d[1]/100*(+d[2]||1)}:null}).filter(x=>x&&x.e>=0.02).sort((a,b)=>b.e-a.e).slice(0,2);
+  if(mb.length) out.push('Mob drops: '+mb.map(m=>esc(m.n)+' ('+(m.e>=1?fq(+m.e.toFixed(1)):fq(+m.e.toFixed(2)))+' per kill)').join(', ')+'.');
+  return {where:COLLSRC[id]||'',lines:out};
+}
+function collWhereHtml(id){
+  const w=collWhere(id);
+  if(!w.where&&!w.lines.length) return '';
+  return '<div class="clwhere"><b>Best way to get it</b>'+(w.where?'<div>'+esc(w.where)+'</div>':'')+w.lines.map(l=>'<div>'+l+'</div>').join('')+'<div class="upn">Places come from community knowledge. Minion and mob numbers come from the page data, before fuel and boosts.</div></div>';
+}
+function collGapsHtml(mineAll,S){
+  const rows=[];
+  for(const c of Object.keys(UP.coll)){if(c==='BOSS') continue;const its=UP.coll[c].items||{};
+    for(const id of Object.keys(its)){const it=its[id],tiers=it.tiers||[],have=mineAll[id]||0;
+      for(let i=0;i<tiers.length;i++){const x=tiers[i];if(have>=x.amountRequired) continue;
+        const rec=(x.unlocks||[]).filter(u=>/recipe/i.test(u));
+        if(rec.length){rows.push({id,c,n:it.name||id,tier:x.tier||i+1,need:x.amountRequired,left:x.amountRequired-have,rec,unit:buyUnit(P,id,S)});break}}}}
+  rows.sort((a,b)=>a.left-b.left);
+  if(!rows.length) return '<div class="empty">You have every collection recipe that Hypixel lists.</div>';
+  let h='<div class="clcount">'+rows.length+' COLLECTIONS STILL UNLOCK A RECIPE</div><p class="note">Each row is the next tier that gives a new recipe. Sorted by how much is left to collect.</p><div class="scroll"><table class="mini"><thead><tr><th>Collection</th><th class="num">Tier</th><th class="num">Left</th><th class="num">Bazaar cost</th><th>Unlocks</th><th>Best way to get it</th></tr></thead><tbody>';
+  for(const r of rows){
+    const w=collWhere(r.id);
+    h+='<tr><td>'+iconHtml(r.id,r.n,22)+' '+esc(r.n)+'</td><td class="num">'+ROM_(r.tier)+'</td><td class="num">'+fq(r.left)+'</td><td class="num">'+(r.unit?money(r.unit*r.left):'')+'</td><td>'+r.rec.map(esc).join('<br>')+'</td><td>'+(esc(w.where)+(w.lines.length?'<br><span class="sub">'+w.lines.join(' ')+'</span>':'')||'<span class="sub">no data</span>')+'</td></tr>';
+  }
+  return h+'</tbody></table></div>';
+}
 function renderColl(S){
   const el=$('coll-out');if(!el) return;
   if(!UP.coll){
@@ -16043,7 +16092,8 @@ function renderColl(S){
   else
   $('coll-sum').innerHTML=mineAll?'Maxed collections: <b>'+maxed+' / '+total+'</b>':'Connect your account at the top to see your own tiers. <b>'+total+'</b> collections listed.';
   $('coll-cats').innerHTML=['all'].concat(cats).map(c=>'<button type="button" class="clpill'+(CL_CAT===c?' on':'')+'" data-clc="'+esc(c)+'">'+(c==='all'?'All':esc(UP.coll[c].name||CLT(c)))+'</button>').join('');
-  $('coll-st').innerHTML=!mineAll?'':[['all','Any status'],['max','Maxed'],['prog','In progress'],['new','Not started']].map(x=>'<button type="button" class="clpill'+(CL_ST===x[0]?' on':'')+'" data-cls="'+x[0]+'">'+x[1]+'</button>').join('');
+  $('coll-st').innerHTML=!mineAll?'':[['all','Any status'],['max','Maxed'],['prog','In progress'],['new','Not started'],['gaps','Recipe gaps']].map(x=>'<button type="button" class="clpill'+(CL_ST===x[0]?' on':'')+'" data-cls="'+x[0]+'">'+x[1]+'</button>').join('');
+  if(CL_ST==='gaps'&&mineAll){el.innerHTML=collGapsHtml(mineAll,S);$('coll-det').innerHTML='';return}
   const list=[];
   const stOk=x=>{if(CL_ST==='all'||!mineAll) return true;const full=x.it.tiers&&x.it.tiers.length&&x.t>=x.it.tiers.length;return CL_ST==='max'?full:CL_ST==='prog'?(!full&&x.have>0):(!x.have)};
   for(const c of cats){if(CL_CAT!=='all'&&c!==CL_CAT) continue;const its=UP.coll[c].items||{};for(const id of Object.keys(its)){const it=its[id];const n=it.name||id;if(q&&!n.toLowerCase().includes(q)) continue;const have=mineAll&&mineAll[id]||0;{const o={id,c,n,it,have,t:tierOf(it,have)};if(stOk(o)) list.push(o)}}}
@@ -16074,6 +16124,7 @@ function renderColl(S){
   let d='<div class="cldet" id="coll-detbox"><div class="clhead">'+iconHtml(pid,it.name||pid,48)+'<div><h3 class="uph" style="margin:0">'+esc(it.name||pid)+'</h3><div class="upn">'+esc(UP.coll[pc].name||pc)+' · '+(t>=tiers.length?'all '+tiers.length+' tiers done':'tier '+t+' of '+tiers.length)+' · counting '+fq(have)+' ('+esc(src)+')</div></div>'+
     '<label class="clamt">Try an amount <input id="coll-amt" type="number" min="0" step="1000" placeholder="your amount" value="'+(manual!=null?manual:'')+'"></label></div>';
   if(nx) d+='<div style="margin:10px 0">'+upBar((have-prev)/Math.max(1,nx.amountRequired-prev))+'<div class="upn">'+Math.round((have-prev)/Math.max(1,nx.amountRequired-prev)*100)+'% to tier '+(t+1)+', '+fq(nx.amountRequired-have)+' more'+(unit?', about '+fmt(unit*(nx.amountRequired-have))+' coins to buy on the Bazaar':'')+'</div></div>';
+  if(pc!=='BOSS') d+=collWhereHtml(pid);
   d+='<div class="scroll"><table class="mini"><thead><tr><th>Tier</th><th class="num">Total needed</th><th class="num">Still needed</th><th class="num">Bazaar cost to finish it</th><th>Rewards</th></tr></thead><tbody>';
   tiers.forEach((x,i)=>{
     const done=have>=x.amountRequired,rem=Math.max(0,x.amountRequired-have);
@@ -17400,7 +17451,23 @@ function navSync(){
   }
   const hint=$('navhint');if(hint) hint.textContent=q?(n?n+' found, Enter opens the first':'No tab matches'):'';
   NAVFIRST=first;
+  try{pinSync()}catch(e){}
 }
+
+let PINS=[];try{PINS=JSON.parse(localStorage.getItem('sbpins')||'[]').filter(x=>typeof x==='string')}catch(e){}
+function pinSave(){try{localStorage.setItem('sbpins',JSON.stringify(PINS))}catch(e){}}
+function tabLabel(k){const b=document.querySelector('#tabs .tab[data-tab="'+k+'"]');return b?b.textContent.replace(/\s+/g,' ').replace(/\d+$/,'').trim():k}
+function pinSync(){
+  PINS=PINS.filter(k=>document.querySelector('#tabs .tab[data-tab="'+k+'"]'));
+  const el=$('navpins');
+  if(el) el.innerHTML=PINS.map(k=>'<button type="button" class="pin'+(k===tab?' on':'')+'" data-pin="'+k+'">'+esc(tabLabel(k))+' <i data-unpin="'+k+'" title="Unpin">\u00d7</i></button>').join('');
+  const pb=$('pinbtn');if(pb){const on=PINS.includes(tab);pb.textContent=on?'\u2605 Pinned':'\u2606 Pin this tab';pb.title=on?'Remove this tab from your pinned row':'Add this tab to your pinned row'}
+}
+document.addEventListener('click',e=>{
+  const u=e.target.closest&&e.target.closest('[data-unpin]');if(u){e.stopPropagation();PINS=PINS.filter(k=>k!==u.dataset.unpin);pinSave();pinSync();return}
+  const p=e.target.closest&&e.target.closest('[data-pin]');if(p){setTab(p.dataset.pin);return}
+  if(e.target&&e.target.id==='pinbtn'){PINS=PINS.includes(tab)?PINS.filter(k=>k!==tab):PINS.concat(tab);pinSave();pinSync()}
+});
 let NAVFIRST=null;
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-navcat]');if(c){const i=+c.dataset.navcat,q=$('navq');if(q) q.value='';const t=NAVLAST[i]||NAVC[i][2][0];setTab(t)}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='navq') navSync()});
