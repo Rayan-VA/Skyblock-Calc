@@ -110,8 +110,6 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
 .trk-chart h4{margin:0 0 8px;font:700 16.5px var(--head)}
 .trk-cnote{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
 .swatches{display:inline-flex;gap:6px;align-items:center;padding:0 4px}.swatches>*{flex:none}.swatches .bgx{position:relative;z-index:2;margin-left:2px;width:20px;height:20px;line-height:19px;text-align:center;border-radius:50%;background:rgba(255,255,255,.12);font-size:15px}.swatches .bgx:hover{background:rgba(255,255,255,.25)}.swatches .bgx[hidden]{display:none}
-.swatches button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;outline-offset:2px}
-.swatches button.on{border-color:var(--ink)}
 
 .bggrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;max-width:900px}
 .bgc{min-height:92px;padding:10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;transition:transform .15s,border-color .15s}
@@ -133,7 +131,7 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
 .pin i{font-style:normal;opacity:.55;padding:0 4px;border-radius:50%}.pin i:hover{opacity:1;background:rgba(255,255,255,.15)}
 .pinbtn{all:unset;cursor:pointer;font:600 14px 'Montserrat',var(--body);padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#e8eef0;margin-left:8px}
 .pinbtn:hover{border-color:var(--accent)}
-.swatches .swpick{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:4px 14px 4px 5px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px var(--body);transition:border-color .15s,transform .15s}.swatches .swpick:hover{border-color:var(--accent)}.swatches .swpick:active{transform:scale(.97)}.swatches .swpick .ring{width:26px;height:26px;border-radius:50%;padding:3px;background:conic-gradient(#ff5d5d,#ffb340,#f4e04d,#4ade80,#38bdf8,#818cf8,#e879f9,#ff5d5d);display:inline-flex;flex:none}.swatches .swpick .dot{flex:1;border-radius:50%;background:var(--pick,var(--accent));box-shadow:0 0 0 2px var(--panel)}.swatches .swpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}.swatches .swpick span.lb{white-space:nowrap}body.picking *{transition:none!important;backdrop-filter:none!important}
+.swatches .swpick{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:4px 14px 4px 5px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px var(--body);transition:border-color .15s,transform .15s}.swatches .swpick:hover{border-color:var(--accent)}.swatches .swpick:active{transform:scale(.97)}.swatches .swpick{flex:none;white-space:nowrap;width:max-content;min-width:max-content;overflow:visible}.swatches .swpick .lb{white-space:nowrap;display:inline-block}.swatches .swpick .ring{width:26px;height:26px;border-radius:50%;padding:3px;background:conic-gradient(#ff5d5d,#ffb340,#f4e04d,#4ade80,#38bdf8,#818cf8,#e879f9,#ff5d5d);display:inline-flex;flex:none}.swatches .swpick .dot{flex:1;border-radius:50%;background:var(--pick,var(--accent));box-shadow:0 0 0 2px var(--panel)}.swatches .swpick .dot2{width:14px;height:14px;border-radius:50%;margin-left:-16px;margin-top:14px;background:var(--pick2,var(--accent));border:2px solid var(--panel);flex:none}.swatches{position:relative}.lookpop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:230px;padding:12px;border-radius:14px;background:var(--panel,#16121f);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px}.lookpop[hidden]{display:none}.lookpop label{display:flex;align-items:center;justify-content:space-between;gap:14px;font:600 14px var(--body);color:var(--ink)}.lookpop input[type=color]{width:56px;height:30px;padding:0;border:2px solid var(--line);border-radius:8px;background:none;cursor:pointer}.lookpop .lookreset{white-space:nowrap;font:600 13px var(--body);color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}.lookpop .lookreset[hidden]{display:none}body.picking *{transition:none!important;backdrop-filter:none!important}
 
 .npchead0{margin:6px 0 12px}.npchead0 input{width:100%;max-width:640px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);font:16px var(--body);margin-top:6px}
 .npcchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.npcchips button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px var(--body);cursor:pointer}.npcchips button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#0b0f0c)}.npcchips button i{font-style:normal;opacity:.6;margin-left:5px;font-weight:500}
@@ -4084,7 +4082,7 @@ function craftRows(recipes,P,S,names,allowLoss){
     }
     if(!ok||cost<=0) continue;
     const rev=rev1*r.c,profit=rev-cost,margin=profit/cost*100;
-    if((profit<=0&&!allowLoss)||margin>S.maxMargin||limit<S.minVol) continue;
+    if((profit<=0&&!allowLoss)||margin>S.maxMargin||flowSell(P,r.id,S)<S.minVol) continue;
     const perHour=Math.min(limit/168*S.share/100,S.budget/cost);
     rows.push({id:r.id,name:r.n||names(r.id),req:r.r||'',count:r.c,cost,rev,profit,margin,perHour,profitHr:profit*perHour,ing,vol:limit});
   }
@@ -8118,16 +8116,19 @@ function shProgHtml(S){
     set('--t-g4','hsl('+H+','+bs+'%,6.5%)');
     const pk=document.getElementById('look-pick');if(pk&&pk.value!==c) pk.value=c;
     const pb=document.getElementById('look-bg');if(pb&&pb.value!==(L.bg||c)) pb.value=L.bg||c;
-    const d2=document.querySelector('#look-sw .bgdot');if(d2) d2.style.background=L.bg||c;
+    const bt=document.getElementById('look-btn');if(bt){bt.style.setProperty('--pick',c);bt.style.setProperty('--pick2',L.bg||c)}
     const rs=document.getElementById('look-bgreset');if(rs) rs.hidden=!L.bg;
   }
   function save(){try{localStorage.setItem('sb-look',JSON.stringify(L))}catch(e){}}
   const sw=document.getElementById('look-sw');
-  sw.innerHTML='<label class="swpick" title="Pick any color for the whole site"><input type="color" id="look-pick" value="'+L.color+'" aria-label="Pick any color"><span class="ring"><span class="dot"></span></span><span class="lb">Accent color</span></label><label class="swpick" title="Pick the color of the background and panels"><input type="color" id="look-bg" value="'+(L.bg||L.color)+'" aria-label="Pick background color"><span class="ring"><span class="dot bgdot"></span></span><span class="lb">Background</span><span class="bgx" id="look-bgreset" role="button" hidden title="Make the background follow the accent color again">\u00d7</span></label>';
-  let tm=0;const lb=sw.querySelector('.swpick');
-  sw.addEventListener('input',e=>{if(e.target.id==='look-bg'){e.target.parentNode.querySelector('.bgdot').style.background=e.target.value;return}if(e.target.id!=='look-pick') return;L.color=e.target.value;lb.style.setProperty('--pick',L.color)});
-  sw.addEventListener('click',e=>{if(e.target.id==='look-bgreset'){e.preventDefault();e.stopPropagation();L.bg='';apply();save()}});
-  sw.addEventListener('change',e=>{if(e.target.id==='look-bg'){L.bg=e.target.value;apply();save();return}if(e.target.id!=='look-pick') return;clearTimeout(tm);L.color=e.target.value;lb.style.removeProperty('--pick');apply();save()});
+  sw.innerHTML='<button type="button" class="swpick" id="look-btn" aria-haspopup="true" aria-expanded="false" title="Change the colors of the site"><span class="ring"><span class="dot"></span></span><span class="dot2"></span><span class="lb">Theme</span></button><div class="lookpop" id="look-pop" hidden><label><span>Accent</span><input type="color" id="look-pick" value="'+L.color+'" aria-label="Accent color"></label><label><span>Background</span><input type="color" id="look-bg" value="'+(L.bg||L.color)+'" aria-label="Background color"></label><button type="button" class="lookreset" id="look-bgreset" hidden>Background follows accent</button></div>';
+  const btn=document.getElementById('look-btn'),pop=document.getElementById('look-pop');
+  function prev(){btn.style.setProperty('--pick',L.color);btn.style.setProperty('--pick2',L.bg||L.color)}
+  btn.addEventListener('click',e=>{e.stopPropagation();const o=pop.hidden;pop.hidden=!o;btn.setAttribute('aria-expanded',String(o))});
+  document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('#look-sw')){pop.hidden=true;btn.setAttribute('aria-expanded','false')}});
+  sw.addEventListener('input',e=>{if(e.target.id==='look-pick'){L.color=e.target.value;prev()}else if(e.target.id==='look-bg'){L.bg=e.target.value;prev()}});
+  sw.addEventListener('change',e=>{if(e.target.id==='look-pick'){L.color=e.target.value}else if(e.target.id==='look-bg'){L.bg=e.target.value}else return;apply();save()});
+  sw.addEventListener('click',e=>{if(e.target.id==='look-bgreset'){L.bg='';apply();save()}});
   const tb=document.getElementById('look-theme');if(tb) tb.style.display='none';
   apply();
 })();
