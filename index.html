@@ -671,8 +671,24 @@ body.sc .navbtns{margin-top:22px}
 .clamt{margin-left:auto;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
 .clamt input{width:130px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .clhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+.navbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.navcats{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 auto}
+.navcat{all:unset;cursor:pointer;display:inline-flex;gap:8px;align-items:center;padding:9px 16px;border-radius:12px;font:600 14px 'Montserrat',var(--body);color:#c9d1d9;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:transform .15s,background .15s,border-color .15s}
+.navcat:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
+.navcat.on{background:rgba(25,195,95,.16);border-color:rgba(25,195,95,.55);color:#fff}
+.navsearch{position:relative;display:flex;flex-direction:column;gap:2px;flex:0 1 280px}
+.navsearch input{width:100%;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--ink);font:14px var(--body)}
+.navsearch input:focus{outline:none;border-color:#19c35f;box-shadow:0 0 0 3px rgba(25,195,95,.2)}
+#navhint{font-size:11px;color:#8b98a5;min-height:13px}
+.tab.nv-h{display:none!important}
+@media(max-width:700px){.navsearch{flex:1 1 100%}.navcat{padding:8px 12px;font-size:13px}}
 </style>
 <main>
+  <div class="navbar" id="navbar">
+    <div class="navcats" id="navcats" role="tablist" aria-label="Sections"></div>
+    <div class="navsearch"><input id="navq" type="search" placeholder="Find a tab...  (press / )" autocomplete="off" aria-label="Find a tab"><span id="navhint"></span></div>
+  </div>
   <div class="tabs" role="tablist" id="tabs">
     <button class="tabmenu" id="tabmenu" type="button" aria-expanded="false"><span class="tm-i">&#9776;</span><span id="tabmenu-l">What to do now</span><span class="tm-c">&#9662;</span></button>
     <button class="tab" role="tab" id="tab-todo" aria-selected="true" aria-controls="p-todo" data-tab="todo">What to do now</button>
@@ -17236,8 +17252,42 @@ function shProgHtml(S){
 document.addEventListener('click',e=>{const mc=e.target.closest&&e.target.closest('[data-mc]');if(mc){metaCat=mc.dataset.mc;renderAll()}});
 
 /* tabs, sorting, events */
+
+const NAVC=[
+ ['Money','\u{1F4B0}',['todo','craft','route','forge','flip','ahf','npc','acf','hour','watch','track'],'What to do now, crafting, flipping and coin making'],
+ ['Skills & mobs','\u2694',['farm','mine','fish','slayer','mob','minion','shard','pet','ench'],'Farming, mining, fishing, slayers, mob drops, minions, pets and enchants'],
+ ['My profile','\u{1F464}',['prof','gear','accs','nw','coll','grow','forgetm','mins','garden','best','weight','hotm'],'Everything read from your own account'],
+ ['Info','\u{1F4C5}',['events','meta','updates'],'Calendar, mayor, best gear guide and patch notes']
+];
+const NAVK={todo:'start home best now',craft:'recipe profit',route:'buy craft shopping list',forge:'dwarven mines recipes',flip:'bazaar margin',ahf:'auction house lowest bin',npc:'shop sell',mob:'drops loot',slayer:'revenant tarantula sven voidgloom inferno vampire',minion:'generator fuel',farm:'crops jacob',mine:'gemstone powder',fish:'sea creature trophy',watch:'alerts prices favourites',events:'calendar mayor bingo jacob mythological dark auction',track:'session profit per hour',grow:'what to upgrade next',shard:'attribute hunting',pet:'level leveling xp',ench:'enchantment books',acf:'sell auction',coll:'collection tiers',forgetm:'timers quick forge',nw:'net worth networth value',accs:'talismans magical power missing upgrade plan',mins:'minion list slots crafted',garden:'visitors composter plots',best:'bestiary mobs kills',weight:'farming weight leaderboard',hotm:'heart of the mountain mining tree',prof:'skills dungeons stats pets',gear:'armor weapons inventory ender chest wardrobe sacks backpack equipment',hour:'timing best hour sell',meta:'best weapons armor gear guide',updates:'patch notes news'};
+const NAVLAST={};
+function navCat(t){return Math.max(0,NAVC.findIndex(c=>c[2].includes(t)))}
+function navSync(){
+  const q=($('navq')&&$('navq').value||'').trim().toLowerCase(),ci=navCat(tab);
+  NAVLAST[ci]=tab;
+  const cats=$('navcats');
+  if(cats) cats.innerHTML=NAVC.map((c,i)=>'<button type="button" class="navcat'+(!q&&i===ci?' on':'')+'" data-navcat="'+i+'" title="'+c[3]+'"><span>'+c[1]+'</span>'+c[0]+'</button>').join('');
+  let n=0,first=null;
+  for(const b of document.querySelectorAll('#tabs .tab')){
+    const k=b.dataset.tab;let show;
+    if(q){const hay=(b.textContent+' '+(NAVK[k]||'')+' '+NAVC[navCat(k)][0]).toLowerCase();show=q.split(/\s+/).every(w=>hay.includes(w));if(show&&!first) first=k}
+    else show=navCat(k)===ci;
+    b.classList.toggle('nv-h',!show);if(show) n++;
+  }
+  const hint=$('navhint');if(hint) hint.textContent=q?(n?n+' found, Enter opens the first':'No tab matches'):'';
+  NAVFIRST=first;
+}
+let NAVFIRST=null;
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-navcat]');if(c){const i=+c.dataset.navcat,q=$('navq');if(q) q.value='';const t=NAVLAST[i]||NAVC[i][2][0];setTab(t)}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='navq') navSync()});
+document.addEventListener('keydown',e=>{
+  const q=$('navq');if(!q) return;
+  if(e.target===q){if(e.key==='Enter'&&NAVFIRST){const t=NAVFIRST;q.value='';setTab(t);q.blur()}else if(e.key==='Escape'){q.value='';navSync();q.blur()}return}
+  if((e.key==='/'||(e.key==='k'&&(e.ctrlKey||e.metaKey)))&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))){e.preventDefault();q.focus();q.select()}
+});
+setTimeout(()=>{try{navSync()}catch(e){}},0);
 function setTab(t){
-  const was=tab;tab=t;
+  const was=tab;tab=t;try{navSync(true)}catch(e){}
   for(const b of document.querySelectorAll('.tab')) b.setAttribute('aria-selected',String(b.dataset.tab===t));
   for(const k of Object.keys(RENDER)) $('p-'+k).hidden=k!==t;
   
