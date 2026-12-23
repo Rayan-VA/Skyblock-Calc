@@ -133,7 +133,7 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
 .pin i{font-style:normal;opacity:.55;padding:0 4px;border-radius:50%}.pin i:hover{opacity:1;background:rgba(255,255,255,.15)}
 .pinbtn{all:unset;cursor:pointer;font:600 14px 'Montserrat',var(--body);padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#e8eef0;margin-left:8px}
 .pinbtn:hover{border-color:var(--accent)}
-.swatches .swpick{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:4px 14px 4px 5px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px var(--body);transition:border-color .15s,transform .15s}.swatches .swpick:hover{border-color:var(--accent)}.swatches .swpick:active{transform:scale(.97)}.swatches .swpick .ring{width:26px;height:26px;border-radius:50%;padding:3px;background:conic-gradient(#ff5d5d,#ffb340,#f4e04d,#4ade80,#38bdf8,#818cf8,#e879f9,#ff5d5d);display:inline-flex;flex:none}.swatches .swpick .dot{flex:1;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--panel)}.swatches .swpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}.swatches .swpick span.lb{white-space:nowrap}body.picking *{transition:none!important;backdrop-filter:none!important}
+.swatches .swpick{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:4px 14px 4px 5px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px var(--body);transition:border-color .15s,transform .15s}.swatches .swpick:hover{border-color:var(--accent)}.swatches .swpick:active{transform:scale(.97)}.swatches .swpick .ring{width:26px;height:26px;border-radius:50%;padding:3px;background:conic-gradient(#ff5d5d,#ffb340,#f4e04d,#4ade80,#38bdf8,#818cf8,#e879f9,#ff5d5d);display:inline-flex;flex:none}.swatches .swpick .dot{flex:1;border-radius:50%;background:var(--pick,var(--accent));box-shadow:0 0 0 2px var(--panel)}.swatches .swpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}.swatches .swpick span.lb{white-space:nowrap}body.picking *{transition:none!important;backdrop-filter:none!important}
 
 .npchead0{margin:6px 0 12px}.npchead0 input{width:100%;max-width:640px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);font:16px var(--body);margin-top:6px}
 .npcchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.npcchips button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px var(--body);cursor:pointer}.npcchips button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#0b0f0c)}.npcchips button i{font-style:normal;opacity:.6;margin-left:5px;font-weight:500}
@@ -8116,9 +8116,9 @@ function shProgHtml(S){
   function save(){try{localStorage.setItem('sb-look',JSON.stringify(L))}catch(e){}}
   const sw=document.getElementById('look-sw');
   sw.innerHTML='<label class="swpick" title="Pick any color for the whole site"><input type="color" id="look-pick" value="'+L.color+'" aria-label="Pick any color"><span class="ring"><span class="dot"></span></span><span class="lb">Theme color</span></label>';
-  let raf=0,idle=0;
-  sw.addEventListener('input',e=>{if(e.target.id!=='look-pick') return;L.color=e.target.value;document.body.classList.add('picking');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.remove('picking'),350);if(!raf) raf=requestAnimationFrame(()=>{raf=0;apply()})});
-  sw.addEventListener('change',e=>{if(e.target.id!=='look-pick') return;L.color=e.target.value;apply();save();document.body.classList.remove('picking')});
+  let tm=0;const lb=sw.querySelector('.swpick');
+  sw.addEventListener('input',e=>{if(e.target.id!=='look-pick') return;L.color=e.target.value;lb.style.setProperty('--pick',L.color);clearTimeout(tm);tm=setTimeout(apply,160)});
+  sw.addEventListener('change',e=>{if(e.target.id!=='look-pick') return;clearTimeout(tm);L.color=e.target.value;lb.style.removeProperty('--pick');apply();save()});
   const tb=document.getElementById('look-theme');if(tb) tb.style.display='none';
   apply();
 })();
