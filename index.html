@@ -115,7 +115,8 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
 .swatches button.on{border-color:var(--ink)}
 </style>
 </head>
-<body>
+<body class="sc">
+<script>setTimeout(function(){document.body.classList.add('ready')},4000)</script>
 <style>
 .wrap{max-width:min(2000px,100%);margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:20px}
 header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
@@ -685,6 +686,7 @@ body.sc .navbtns{margin-top:22px}
 #navhint{font-size:11px;color:#8b98a5;min-height:13px}
 .tab.nv-h{display:none!important}
 @media(max-width:700px){.navsearch{flex:1 1 100%}.navcat{padding:8px 12px;font-size:13px}}
+body:not(.ready) main,body:not(.ready) header{visibility:hidden}
 </style>
 <main>
   <div class="navbar" id="navbar">
@@ -17442,7 +17444,7 @@ Promise.resolve(['d-rec','d-nm','d-ex','d-mi','d-ic'].map(i=>JSON.parse(document
   renderAll();
   setTimeout(()=>{try{loadSkins()}catch(e){}},0);
 }).catch(()=>{renderAll();setMsg('Could not load the recipe files. Reload the page.',true)});
-document.body.classList.add('sc');
+document.body.classList.add('sc');try{navSync()}catch(e){}requestAnimationFrame(function(){document.body.classList.add('ready')});
 (function(){const tabs=[...document.querySelectorAll('.tab')].map(b=>({k:b.dataset.tab,n:b.textContent.replace(/\s*\d*\s*$/,'').trim()||b.textContent.trim()}));
 tabs.forEach((t,i)=>{const p=document.getElementById('p-'+t.k);if(!p) return;const d=document.createElement('div');d.className='navbtns';
 d.innerHTML=(i>0?'<button type="button" data-go="'+tabs[i-1].k+'">&larr; '+tabs[i-1].n+'</button>':'<span></span>')+(i<tabs.length-1?'<button type="button" data-go="'+tabs[i+1].k+'">'+tabs[i+1].n+' &rarr;</button>':'<span></span>');p.appendChild(d)})})();
