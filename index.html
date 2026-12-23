@@ -113,6 +113,17 @@ header.top h1{font-family:'Monocraft',var(--head);font-size:28px;letter-spacing:
 .swatches{display:inline-flex;gap:6px;align-items:center;padding:0 4px}
 .swatches button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;outline-offset:2px}
 .swatches button.on{border-color:var(--ink)}
+
+.bggrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;max-width:900px}
+.bgc{min-height:92px;padding:10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;transition:transform .15s,border-color .15s}
+.bgc:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.25)}
+.bgn{font-weight:600;font-size:14px;line-height:1.25}
+.bgq{font-size:12.5px;color:var(--muted)}
+.bgd{background:rgba(25,195,95,.16);border-color:rgba(25,195,95,.5)}
+.bgw{box-shadow:0 0 0 2px #19c35f inset,0 0 16px rgba(25,195,95,.35)}
+.bge{opacity:.25}
+.bgsum{margin-top:6px;font-size:15px}
+@media(max-width:700px){.bggrid{gap:5px}.bgc{min-height:70px;padding:6px}.bgn{font-size:12px}.bgq{display:none}}
 </style>
 </head>
 <body class="sc">
@@ -16947,6 +16958,49 @@ async function evBingo(){
   }catch(e){EV.err=e.message;EV.bingo={goals:null,mine:null,at:UP.at}}
   EV.busy=false;renderAll();
 }
+
+function bingoGridHtml(gl,done){
+  const cl=t=>String(t||'').replace(/\u00a7./g,'').replace(/\\n/g,' ');
+  const n=gl.length;
+  const cells=[];
+  if(n===24){for(let i=0;i<25;i++) cells.push(i===12?{free:1}:gl[i<12?i:i-1])}
+  else{for(let i=0;i<25;i++) cells.push(gl[i]||{empty:1})}
+  const ok=c=>c.free||(c.id!=null&&done.has(c.id));
+  const L=[];for(let r=0;r<5;r++){L.push([0,1,2,3,4].map(c=>r*5+c));L.push([0,1,2,3,4].map(c=>c*5+r))}
+  L.push([0,6,12,18,24]);L.push([4,8,12,16,20]);
+  const win=new Set();let lines=0;
+  for(const l of L) if(l.every(i=>!cells[i].empty&&ok(cells[i]))){lines++;l.forEach(i=>win.add(i))}
+  let h='<div class="bgsum"><b>'+lines+'</b> Bingo line'+(lines===1?'':'s')+' of 12 &middot; <b>'+done.size+'</b> of '+n+' goals done</div>';
+  h+='<div class="bggrid">'+cells.map((c,i)=>{
+    if(c.empty) return '<div class="bgc bge"></div>';
+    if(c.free) return '<div class="bgc bgd bgf'+(win.has(i)?' bgw':'')+'"><span class="bgn">Free space</span></div>';
+    const d=ok(c);
+    const tip=cl(c.lore||c.fullLore||'');
+    const req=c.requiredAmount?'<span class="bgq">'+upN(c.requiredAmount)+' needed</span>':'';
+    return '<div class="bgc'+(d?' bgd':'')+(win.has(i)?' bgw':'')+'" title="'+esc(tip)+'"><span class="bgn">'+(d?'\u2713 ':'')+esc(cl(c.name||c.id))+'</span>'+req+'</div>';
+  }).join('')+'</div>';
+  h+='<p class="note">The card follows the order Hypixel lists the goals. If a square looks out of place, hover it for the description. A green outline means a finished Bingo line.</p>';
+  return h;
+}
+const JRN=[['karylles_diary',"Karyelle's Diary",10],['the_study','The Study',9],['expedition_volume_1','The Expedition Volume 1',4],['uncanny_remains','Uncanny Remains',7],['expedition_volume_2','The Expedition Volume 2',5],['grim_adversity','Grim Adversity',9],['expedition_volume_3','The Expedition Volume 3',10],['expedition_volume_4','The Expedition Volume 4',11],['the_walls','The Walls',24],['the_eye','The Eye',8],['aftermath','Aftermath',5],['the_apprentice','The Apprentice',6],['the_follower','The Follower',14],['the_apprentice_2','The Apprentice, Part 2',14],['the_apprentice_3','The Apprentice, Part 3',25],['the_follower_2','The Follower, Part 2',11],['murderer','Murderer',17],['the_follower_3','The Follower, Part 3',9],['the_father','The Father',5],['the_watcher','The Watcher',11],['memories','Memories',70],['the_orb','The Orb',6],['necrons_dilemma',"Necron's Dilemma",10],['until_we_meet_again','Until we meet again',10]];
+function journalHtml(dg){
+  const dj=dg&&dg.dungeon_journal;
+  let h='<h3 class="uph">Dungeon journal</h3>';
+  if(!dj){return h+'<div class="empty">No journal data on this profile.</div>'}
+  const un=Array.isArray(dj.unlocked_journals)?new Set(dj.unlocked_journals):null;
+  const extra=Object.keys(dj).filter(k=>k!=='unlocked_journals');
+  const tot=JRN.reduce((a,j)=>a+j[2],0);
+  if(!un){
+    return h+'<div class="empty">Hypixel did not send the list of unlocked journals for this profile'+(extra.length?' (fields found: '+esc(extra.join(', '))+')':'')+'.</div>';
+  }
+  const have=JRN.filter(j=>un.has(j[0]));
+  const pg=have.reduce((a,j)=>a+j[2],0);
+  const unk=[...un].filter(k=>!JRN.some(j=>j[0]===k));
+  h+='<div class="upgrid"><div class="upcard"><div class="upk">Journals unlocked</div><b>'+have.length+' / '+JRN.length+'</b></div><div class="upcard"><div class="upk">Pages in those</div><b>'+upN(pg)+' / '+upN(tot)+'</b></div></div>';
+  h+='<div class="tfg" style="margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">'+JRN.map(j=>{const d=un.has(j[0]);return '<div class="tfc"'+(d?' style="border-color:#19c35f"':'')+'><b>'+(d?'\u2713 ':'')+esc(j[1])+'</b><div class="tc"><span>'+(j[2]?j[2]+' pages':'Scroll')+(d?'':' &middot; not unlocked')+'</span></div></div>'}).join('')+'</div>';
+  h+='<p class="note">Page counts come from SkyCrypt\'s list. Hypixel has changed how journals work, so this shows which journals the API says you have unlocked, not the pages inside each one.'+(unk.length?' Also unlocked but not in the list: '+esc(unk.join(', '))+'.':'')+'</p>';
+  return h;
+}
 function renderEventsP(S){
   const el=$('events-out');if(!el) return;
   if(!UP.d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
@@ -16978,7 +17032,7 @@ function renderEventsP(S){
     const cur=evs.find(e=>e.key==(B.goals&&B.goals.id))||evs[evs.length-1];
     if(cur) for(const x of cur.completed_goals||[]) done.add(x);
     h+='<div class="upgrid">'+card('Event',esc(B.goals&&B.goals.name||'Bingo'),B.goals&&B.goals.id!=null?'Event '+B.goals.id:'')+card('Your points',cur?upN(cur.points||0):'-',cur?'':'No Bingo profile for this event')+card('Goals completed',done.size+' / '+gl.length)+'</div>';
-    if(gl.length) h+='<div class="tfg" style="margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">'+gl.map(x=>'<div class="tfc"'+(done.has(x.id)?' style="border-color:#19c35f"':'')+'><b>'+(done.has(x.id)?'\u2713 ':'')+esc(String(x.name||x.id).replace(/\u00a7./g,''))+'</b><div class="tc"><span>'+esc(String(x.lore||'').replace(/\u00a7./g,'').replace(/\\n/g,' ').slice(0,110))+'</span></div></div>').join('')+'</div>';
+    if(gl.length) h+=bingoGridHtml(gl,done);
     else h+='<div class="empty">No Bingo goals are available right now'+(EV.err?' ('+esc(EV.err)+')':'')+'.</div>';
   }
   /* jacob */
@@ -17069,6 +17123,7 @@ function renderProf(S){
       rows+='<tr><td>'+fl[i]+'</td><td class="r">'+upN(a)+'</td><td class="r">'+pfTime(g(ct,'fastest_time_s_plus.'+i))+'</td><td class="r">'+(i?upN(b):'-')+'</td><td class="r">'+(i?pfTime(g(mc,'fastest_time_s_plus.'+i)):'-')+'</td></tr>'}
     if(rows) h+='<table class="pt" style="margin-top:10px"><tr><th>Floor</th><th class="r">Completions</th><th class="r">Best S+ time</th><th class="r">Master</th><th class="r">Master S+ time</th></tr>'+rows+'</table>';
   }
+  h+=journalHtml(dg);
   /* crimson isle */
   const ni=m.nether_island_player_data;
   if(ni){
