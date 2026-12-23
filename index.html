@@ -4204,16 +4204,47 @@ function stuff(P,S,r,names,isCoinsExtra){
   return cost>0?{cost,limit,ing}:null;
 }
 function forgeRows(forge,P,S,names){
-  const rows=[];
+  const rows=[],FM=new Map(forge.map(x=>[x.id,x]));
+  const tOf=r=>Math.max(r.d/3600*(1-S.forgeRed/100),1/60);
+  /* price of one unit of something that can also be forged: buy it if it is on the market, else forge it from its own parts */
+  function unit(k,depth){
+    const u=buyUnit(P,k,S);if(u!=null) return u;
+    const r=FM.get(k);if(!r||depth>4) return null;
+    let c=r.co||0;
+    for(const x of Object.keys(r.i)){const v=unit(x,depth+1);if(v==null) return null;c+=v*r.i[x]}
+    return c/r.c;
+  }
+  /* the chain of forge items an item needs: each node is one forged ingredient with how many forges it takes */
+  function chain(r,depth){
+    const kids=[];
+    for(const k of Object.keys(r.i)){
+      const f=FM.get(k);if(!f||depth>4) continue;
+      const q=r.i[k],n=Math.max(1,Math.ceil(q/f.c-1e-9)),t=tOf(f),buy=buyUnit(P,k,S);
+      const sub=chain(f,depth+1),make=buy==null;
+      const slotAll=n*t+sub.slotAll*n,parAll=t+sub.parAll;
+      const slotMake=make?n*t+sub.slotMake*n:0,parMake=make?t+sub.parMake:0;
+      kids.push({id:k,name:names(k),q,n,t,buy,make,kids:sub.kids,slotAll,parAll,slotMake,parMake});
+    }
+    return {kids,slotAll:kids.reduce((a,x)=>a+x.slotAll,0),parAll:Math.max(0,...kids.map(x=>x.parAll)),slotMake:kids.reduce((a,x)=>a+x.slotMake,0),parMake:Math.max(0,...kids.map(x=>x.parMake))};
+  }
   for(const r of forge){
     const rev1=sellUnit(P,r.id,S);if(rev1==null) continue;
-    const s=stuff(P,S,r,names);if(!s) continue;
-    const hrs=Math.max(r.d/3600*(1-S.forgeRed/100),1/60);
+    let cost=r.co||0,limit=flowSell(P,r.id,S)/r.c,bad=false;const ing=[];
+    if(r.co) ing.push({id:'COINS',name:'Coins',q:1,unit:r.co});
+    for(const k of Object.keys(r.i)){
+      const q=r.i[k],u=unit(k,0);
+      if(u==null){bad=true;break}
+      cost+=u*q;ing.push({id:k,name:names(k),q,unit:u});
+      if(buyUnit(P,k,S)!=null) limit=Math.min(limit,flowBuy(P,k,S)/q);
+    }
+    if(bad||!(cost>0)) continue;
+    const self=tOf(r),ch=chain(r,0);
+    const hrs=self+ch.slotMake;
     if(S.forgeMaxH>0&&hrs>S.forgeMaxH) continue;
-    const rev=rev1*r.c,profit=rev-s.cost,margin=profit/s.cost*100;
-    if(profit<=0||margin>S.maxMargin||s.limit<S.minVol) continue;
-    const perHour=Math.min(S.slots/hrs,s.limit/168*S.share/100,S.budget/s.cost);
-    rows.push({id:r.id,name:names(r.id),req:'',count:r.c,hrs,cost:s.cost,rev,profit,margin,perHour,profitHr:profit*perHour,profitSlot:profit/hrs,ing:s.ing,vol:s.limit});
+    const rev=rev1*r.c,profit=rev-cost,margin=profit/cost*100;
+    if(profit<=0||margin>S.maxMargin||limit<S.minVol) continue;
+    const perHour=Math.min(S.slots/hrs,limit/168*S.share/100,S.budget/cost);
+    rows.push({id:r.id,name:names(r.id),req:'',count:r.c,hrs,self,chain:ch,fastH:self+ch.parMake,allSeq:self+ch.slotAll,allPar:self+ch.parAll,cost,rev,profit,margin,perHour,profitHr:profit*perHour,profitSlot:profit/hrs,ing,vol:limit});
   }
   return rows;
 }
@@ -4499,6 +4530,28 @@ function slotsDetail(r){
   h+='</div><div class="rarrow">&rarr;</div>'+outSlot(r)+'<div class="rinfo">'+(r.hrs?'Forge time: '+fmtH(r.hrs)+'<br>':'')+(r.npc?'Sold by: '+esc(r.npc)+'<br>':'')+'</div></div>';
   return '<div class="dsplit">'+h+ingDetail(r)+'</div>';
 }
+
+function chainRows(kids,depth,own,out){
+  for(const k of kids){
+    const pad=depth?'<span class="sub" style="margin-left:'+(depth*16)+'px">&#8627;</span> ':'';
+    out.push('<tr><td>'+pad+esc(k.name)+'</td><td class="num">'+fmt(k.q)+'</td><td class="num">'+k.n+'</td><td class="num">'+fmtH(k.t)+'</td><td class="num">'+fmtH(k.n*k.t)+'</td><td>'+(k.make?'<span class="pbr">not sold, you forge it</span>':'<span class="pbg">on the market ('+money(k.buy)+' each)</span>')+'</td></tr>');
+    chainRows(k.kids,depth+1,own,out);
+  }
+}
+function forgeDetail(r){
+  let h=slotsDetail(r);
+  if(!r.chain||!r.chain.kids.length) return h+'<p class="note" style="margin:10px 0 0">This item is forged straight from its ingredients, so the forge time is only its own: '+fmtH(r.self)+'.</p>';
+  const rows=[];chainRows(r.chain.kids,0,r.self,rows);
+  const made=r.hrs-r.self>0.001;
+  h+='<div class="note" style="margin:14px 0 6px"><b>Why it takes '+fmtH(r.hrs)+'.</b> '+esc(r.name)+' itself forges for '+fmtH(r.self)+', but it needs other forge items first. '+(made?'The parts that are not sold on the market have to be forged by you, which adds '+fmtH(r.hrs-r.self)+' of forge time. ':'Every part is on the market, so you can buy them and only the last forge counts. ')+'</div>';
+  h+='<div class="scroll"><table class="mini"><thead><tr><th>Part needed</th><th class="num">Amount</th><th class="num">Forges</th><th class="num">Time each</th><th class="num">Total time</th><th>Where to get it</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+  h+='<table class="mini" style="margin-top:10px"><tbody>'
+   +'<tr><td>Forge time for the whole chain, one slot after another, buying what you can</td><td class="num"><b>'+fmtH(r.hrs)+'</b></td></tr>'
+   +'<tr><td>Fastest possible with enough free slots (parts forged at the same time), buying what you can</td><td class="num"><b>'+fmtH(r.fastH)+'</b></td></tr>'
+   +'<tr><td>If you forge every part yourself, one slot after another</td><td class="num">'+fmtH(r.allSeq)+'</td></tr>'
+   +'<tr><td>If you forge every part yourself, with enough free slots</td><td class="num">'+fmtH(r.allPar)+'</td></tr></tbody></table>';
+  return h+'<p class="note" style="margin:6px 0 0">Times include your Quick Forge setting. Profit per hour above uses the total forge time of the chain, because the parts use up forge slots too.</p>';
+}
 function renderList(name,rows,cols,detail,emptyMsg,loadMsg){
   for(const r of rows) if(r.roi!==undefined){r.demandF=Math.min(1,Math.max(0.3,Math.log10(Math.max(r.vol||1,1))/5.5));r.worth=Math.sqrt(Math.max(r.profitHr,0)*Math.max(r.roi,0))*r.demandF}
   for(const r of rows){const i=histInfo(r.id);r.histInfo=i;r.hist=i?i.pct:0}
@@ -4531,11 +4584,11 @@ function renderForge(S){
     {k:'profitHr',label:'Profit / hour',num:1,cell:r=>pn(r.profitHr)},
     {k:'profitSlot',label:'Profit / slot hour',num:1,cell:r=>pn(r.profitSlot)},
     {k:'profit',label:'Profit / forge',num:1,cell:r=>pn(r.profit)},
-    HISTCOL,{k:'hrs',label:'Forge time',num:1,cell:r=>fmtH(r.hrs)},
+    HISTCOL,{k:'hrs',label:'Total forge time',num:1,cell:r=>fmtH(r.hrs)+(r.chain&&r.chain.kids.length?'<span class="sub">'+(r.hrs>r.self+0.001?'incl. '+fmtH(r.hrs-r.self)+' for parts':'parts can be bought')+'</span>':'')},
     {k:'margin',label:'Margin',num:1,cell:r=>r.margin.toFixed(1)+'%'},
     {k:'cost',label:'Cost',num:1,cell:r=>money(r.cost)},
     {k:'rev',label:'Sells for',num:1,cell:r=>money(r.rev)},{k:'vol',label:'Demand',num:1,cell:r=>demandCell(r.vol)},{k:'worth',label:'Worth-it score',num:1,cell:r=>fmt(r.worth)},{k:'roi',label:'Return / hour',num:1,cell:r=>r.roi.toFixed(1)+'%'}];
-  renderList('forge',rows,cols,slotsDetail,NONE,LOAD);
+  renderList('forge',rows,cols,forgeDetail,NONE,LOAD);
 }
 function renderFlip(S){
   const rows=flipRows(P,S,nameOf).map(r=>Object.assign(r,{cost:r.buy,req:'',roi:r.margin})).filter(r=>passFilters(r,S));
