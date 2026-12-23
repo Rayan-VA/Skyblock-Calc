@@ -778,6 +778,8 @@ body:not(.ready) main,body:not(.ready) header{visibility:hidden}
     <label>Max cost per craft or item<input id="f-maxcost" type="number" step="10000" value="0"><span class="hint">0 means no limit.</span></label>
     <label>Min margin (%)<input id="f-minmargin" type="number" step="1" value="0"></label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="f-noreq" type="checkbox" style="width:auto"> Hide items with requirements</label>
+    <label style="flex-direction:row;align-items:center;gap:8px" title="Also list crafts that lose coins, so you can see their live prices"><input id="f-loss" type="checkbox" style="width:auto"> Show crafts that lose coins too</label>
+    <label style="flex-direction:row;align-items:center;gap:8px" title="Price the craft as if you place buy orders for the ingredients and sell with a sell offer. Slower, but usually much more profit than instant trades."><input id="f-ord" type="checkbox" style="width:auto"> Use buy orders and sell offers (Craft profit tab)</label>
   </div>
 </section>
 
@@ -4069,7 +4071,7 @@ function buyUnit(P,id,S){const p=P.get(id);if(!p)return null;const v=S.buyMode==
 function sellUnit(P,id,S){const p=P.get(id);if(!p)return null;let v=S.sellMode==='offer'?p.b-0.1:p.s;if(S.sellMode==='offer'&&p.s>0&&v>p.s*2.5) v=p.s*2.5;return v>0?v*(1-S.tax/100):null}
 function flowBuy(P,id,S){const p=P.get(id);return S.buyMode==='order'?p.sw:p.bw}
 function flowSell(P,id,S){const p=P.get(id);return S.sellMode==='offer'?p.bw:p.sw}
-function craftRows(recipes,P,S,names){
+function craftRows(recipes,P,S,names,allowLoss){
   const rows=[];
   for(const r of recipes){
     const rev1=sellUnit(P,r.id,S); if(rev1==null) continue;
@@ -4082,7 +4084,7 @@ function craftRows(recipes,P,S,names){
     }
     if(!ok||cost<=0) continue;
     const rev=rev1*r.c,profit=rev-cost,margin=profit/cost*100;
-    if(profit<=0||margin>S.maxMargin||limit<S.minVol) continue;
+    if((profit<=0&&!allowLoss)||margin>S.maxMargin||limit<S.minVol) continue;
     const perHour=Math.min(limit/168*S.share/100,S.budget/cost);
     rows.push({id:r.id,name:r.n||names(r.id),req:r.r||'',count:r.c,cost,rev,profit,margin,perHour,profitHr:profit*perHour,ing,vol:limit});
   }
@@ -4572,7 +4574,10 @@ const profCols=[
 ];
 function renderCraft(S){
   const hideL=PROF&&$('f-unlocked').checked;
-  const rows=craftRows(RECIPES.concat(COMB),P,S,nameOf).map(r=>(r.roi=r.margin/1,r)).filter(r=>passFilters(r,S)&&!(hideL&&lockedReq(r.req)));
+  const loss=!!($('f-loss')&&$('f-loss').checked),ord=!!($('f-ord')&&$('f-ord').checked);
+  S=ord?Object.assign({},S,{buyMode:'order',sellMode:'offer'}):S;
+  const SF=loss?Object.assign({},S,{minProfit:-Infinity,minPhr:-Infinity,minMargin:-Infinity}):S;
+  const rows=craftRows(RECIPES.concat(COMB),P,S,nameOf,loss).map(r=>(r.roi=r.margin/1,r)).filter(r=>passFilters(r,SF)&&!(hideL&&lockedReq(r.req)));
   const cols=[{k:'name',label:'Item',cell:itemCell},...profCols,HISTCOL,
     {k:'perHour',label:'Crafts / hour',num:1,cell:r=>fmt(r.perHour)},{k:'vol',label:'Demand',num:1,cell:r=>demandCell(r.vol)},{k:'worth',label:'Worth-it score',num:1,cell:r=>fmt(r.worth)},{k:'roi',label:'Return / hour',num:1,cell:r=>r.roi.toFixed(1)+'%'},
     {k:'req',label:'Requires',cell:r=>(esc(r.req.replace(/^Requires:\s*/,''))||'<span class="sub">none listed</span>')+(lockedReq(r.req)?'<span class="chip miss">not unlocked</span>':'')}];
