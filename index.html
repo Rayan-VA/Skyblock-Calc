@@ -6471,11 +6471,11 @@ function upAccRows(d,S){
   const owned=new Set(d.accIds||[]);
   const ig=new Set(ND.ACC.ig);
   let mp=0;
-  for(const id of owned){const a=ACCM.get(id);if(!a) continue;if(a[3].some(u=>owned.has(u))) continue;{const ri=Math.min(5,a[2]+(d.accRec&&d.accRec.has(id)?1:0));mp+=id==='RIFT_PRISM'?11:MPV[ri]*(id==='HEGEMONY_ARTIFACT'?2:1)}}
+  for(const id of owned){const a=ACCM.get(id);if(!a) continue;if(a[3].some(u=>owned.has(u))||accHigher(id,owned)) continue;{const ri=Math.min(5,a[2]+(d.accRec&&d.accRec.has(id)?1:0));mp+=id==='RIFT_PRISM'?11:MPV[ri]*(id==='HEGEMONY_ARTIFACT'?2:1)}}
   const rows=[];
   for(const a of ND.ACC.a){
     const [id,name,r,ups]=a;
-    if(owned.has(id)||ig.has(id)||ups.some(u=>owned.has(u))) continue;
+    if(owned.has(id)||ig.has(id)||ups.some(u=>owned.has(u))||accHigher(id,owned)) continue;
     let cur=0;for(const o of owned){const x=ACCM.get(o);if(x&&x[3].includes(id)) cur=Math.max(cur,MPV[x[2]])}
     const gain=MPV[r]-cur;if(gain<=0) continue;
     let price=P.size?buyUnit(P,id,S):null,src='Bazaar';
@@ -7391,7 +7391,7 @@ function essItemsHtml(D){
 const GSTATS=['Damage','Strength','Crit Chance','Crit Damage','Bonus Attack Speed','Attack Speed','Ferocity','Ability Damage','Health','Defense','True Defense','Speed','Intelligence','Magic Find','Pet Luck','Sea Creature Chance','Fishing Speed','Mining Speed','Mining Fortune','Farming Fortune','Foraging Fortune','Vitality','Mending','Swing Range','Pristine','Breaking Power','Rift Time'];
 function gStatsHtml(D){
   const owned=new Set((D.acc||[]).filter(Boolean).map(i=>i.id)),seen=new Set(),acts=[];
-  for(const it of D.acc||[]){if(!it) continue;const f=ACCM.get(it.id);if(f&&f[3].some(u=>owned.has(u))) continue;if(seen.has(it.id)) continue;seen.add(it.id);acts.push(it)}
+  for(const it of D.acc||[]){if(!it) continue;const f=ACCM.get(it.id);if((f&&f[3].some(u=>owned.has(u)))||accHigher(it.id,owned)) continue;if(seen.has(it.id)) continue;seen.add(it.id);acts.push(it)}
   const src=[['Armor',(D.armor||[]).filter(Boolean)],['Equipment',(D.equip||[]).filter(Boolean)],['Accessories',acts]];
   const tot={},by={};
   for(const [grp,L] of src) for(const it of L) for(const raw of it.lore){
@@ -7674,12 +7674,19 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ===== Accessories + Magical Power ===== */
 const MPR={COMMON:3,UNCOMMON:5,RARE:8,EPIC:12,LEGENDARY:16,MYTHIC:22,SPECIAL:3,'VERY SPECIAL':5};
 const ACS={sel:'all',sort:'price'};
+const ACC_SUF={TALISMAN:0,RING:1,ARTIFACT:2,RELIC:3};
+function accHigher(id,owned){
+  const m=/^(.+)_(TALISMAN|RING|ARTIFACT|RELIC)$/.exec(id);if(!m) return false;
+  const r=ACC_SUF[m[2]];
+  for(const k of Object.keys(ACC_SUF)) if(ACC_SUF[k]>r&&owned.has(m[1]+'_'+k)) return true;
+  return false;
+}
 function accPlan(S,owned,act){
   const ig=new Set(ND.ACC.ig),price=(id,name)=>{let p=P.size?buyUnit(P,id,S):null,src='Bazaar';if(!p){const v=AHN[ahKey(name)];if(v){p=v;src='Auction House'}}return p?{p,src}:null};
   const missing=[],upgrades=[],seen=new Set();
   for(const a of ND.ACC.a){
     const [id,name,r,ups]=a;
-    if(owned.has(id)||ig.has(id)||ups.some(u=>owned.has(u))) continue;
+    if(owned.has(id)||ig.has(id)||ups.some(u=>owned.has(u))||accHigher(id,owned)) continue;
     let cur=0,from='';for(const o of owned){const x=ACCM.get(o);if(x&&x[3].includes(id)&&MPV[x[2]]>cur){cur=MPV[x[2]];from=x[1]}}
     const gain=MPV[r]-cur;if(gain<=0) continue;
     const pr=price(id,name),row={id,name,r,gain,price:pr?pr.p:null,src:pr?pr.src:'',from};
@@ -7742,7 +7749,7 @@ function renderAccs(S){
   const m=UP.raw,g=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k]!=null?a[k]:undefined,o);
   const rows=items.map(it=>{
     const fam=ACCM.get(it.id);
-    const inactive=!!(fam&&fam[3].some(u=>owned.has(u)));
+    const inactive=!!(fam&&fam[3].some(u=>owned.has(u)))||accHigher(it.id,owned);
     let dup=false;
     const rec=(it.ea&&it.ea.rarity_upgrades>0);
     let mp=MPR[it.rar]||0;if(it.id==='HEGEMONY_ARTIFACT') mp*=2;if(it.id==='RIFT_PRISM') mp=11;
