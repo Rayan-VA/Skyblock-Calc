@@ -635,9 +635,9 @@ body.sc .navbtns{margin-top:22px}
 .gt .gq{position:absolute;right:3px;bottom:1px;font:700 14px 'Monocraft',var(--mono);color:#fff;text-shadow:1px 1px 0 #000}
 .ggl{display:inline-flex;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.gt .gi{font:700 13px var(--mono);color:#fff;opacity:.85}
 .gt .gs{position:absolute;left:3px;top:1px;font-size:11px;color:#fa0;text-shadow:1px 1px 0 #000}
-#gtip{position:fixed;z-index:1100;pointer-events:none;display:none;max-width:420px;min-width:220px;background:#160a22;border:2px solid var(--rc,#2d0a63);border-radius:6px;font:400 16px/1.35 'Monocraft',var(--mono);box-shadow:0 8px 28px rgba(0,0,0,.6);overflow:hidden}
-#gtip .gh{padding:7px 10px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc,#55f) 55%,#2a0f45),#2a0f45);font-weight:700;white-space:pre-wrap}
-#gtip .gb{padding:7px 10px;white-space:pre-wrap}#gtip .gb div{min-height:1.35em}
+#gtip,#htip{position:fixed;z-index:1100;pointer-events:none;display:none;max-width:420px;min-width:220px;background:#160a22;border:2px solid var(--rc,#2d0a63);border-radius:6px;font:400 16px/1.35 'Monocraft',var(--mono);box-shadow:0 8px 28px rgba(0,0,0,.6);overflow:hidden}
+#gtip .gh,#htip .gh{padding:7px 10px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc,#55f) 55%,#2a0f45),#2a0f45);font-weight:700;white-space:pre-wrap}
+#gtip .gb,#htip .gb{padding:7px 10px;white-space:pre-wrap}#gtip .gb div,#htip .gb div{min-height:1.35em}
 #gtip .gf{padding:6px 10px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:#b9a8d0;background:rgba(0,0,0,.25)}
 #gtip .gf b{color:#ffd45c}
 @media(max-width:700px){.ggrid{grid-template-columns:repeat(6,48px)}.gt{width:48px;height:48px}}
@@ -688,6 +688,37 @@ body.sc .navbtns{margin-top:22px}
 .pt{width:100%;border-collapse:collapse;font-size:15px}.pt th{font-weight:600;color:var(--muted);text-align:left;padding:4px 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}.pt td{padding:5px 8px;border-top:1px solid rgba(255,255,255,.06)}.pt td.r,.pt th.r{text-align:right}
 .tfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tfc{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:14px}.tfc b{display:block;font-size:15px;margin-bottom:3px}.tfc .tc{display:flex;gap:6px;font-size:13px;color:var(--muted)}
 .hgrid{display:grid;grid-template-columns:repeat(9,minmax(0,92px));gap:6px;margin:12px 0}.hn{min-height:62px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);padding:5px 6px;font-size:13px;line-height:1.25;display:flex;flex-direction:column;justify-content:space-between;color:var(--muted)}.hn b{font-weight:600;color:#cfd6e4}.hn.u{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}.hn.u b{color:#fff}.hn.m{border-color:#ffb300;background:rgba(255,179,0,.14)}.hn.a{border-color:#b86bff}.hn.a.u,.hn.a.m{background:rgba(184,107,255,.16)}.hn.e{visibility:hidden}.hn.off{opacity:.45}@media(max-width:760px){.hgrid{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}.hn{font-size:10px;padding:2px}}
+
+.hforge{position:relative;margin:14px 0;padding:14px;border-radius:16px;border:1px solid #5b2410;overflow:hidden;background:
+ radial-gradient(ellipse 80% 40% at 50% 108%,rgba(255,140,30,.95),rgba(255,70,0,.55) 45%,transparent 72%),
+ linear-gradient(180deg,#140805 0%,#1f0c05 55%,#3a1204 100%);box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 0 30px rgba(255,90,0,.18);max-width:max-content}
+.hforge::before{content:"";position:absolute;inset:-20%;pointer-events:none;background:
+ radial-gradient(circle at 15% 25%,rgba(255,110,10,.75),transparent 22%),radial-gradient(circle at 70% 15%,rgba(255,70,0,.6),transparent 20%),
+ radial-gradient(circle at 45% 55%,rgba(255,150,30,.7),transparent 24%),radial-gradient(circle at 88% 60%,rgba(255,80,0,.65),transparent 22%),
+ radial-gradient(circle at 25% 85%,rgba(255,170,40,.7),transparent 25%),radial-gradient(circle at 62% 90%,rgba(255,90,0,.7),transparent 22%);
+ animation:hlava 18s ease-in-out infinite alternate;filter:blur(10px)}
+.hforge::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:
+ radial-gradient(2px 2px at 8% 92%,#ffb347,transparent),radial-gradient(2px 2px at 22% 80%,#ff7a1f,transparent),radial-gradient(1.5px 1.5px at 38% 96%,#ffd27a,transparent),
+ radial-gradient(2px 2px at 55% 88%,#ff9a3a,transparent),radial-gradient(1.5px 1.5px at 71% 94%,#ffcf6a,transparent),radial-gradient(2px 2px at 88% 84%,#ff8a2a,transparent),radial-gradient(1.5px 1.5px at 95% 97%,#ffbf55,transparent);
+ background-size:100% 100%;animation:hember 6s linear infinite;opacity:.85}
+@keyframes hlava{0%{transform:translate(0,0) scale(1)}50%{transform:translate(4%,-3%) scale(1.08)}100%{transform:translate(-4%,3%) scale(1)}}
+@keyframes hember{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-70%);opacity:0}}
+.hforge .hgrid{position:relative;z-index:1;margin:0;gap:7px}
+.hforge .hn{position:relative;color:#b99a8b;border:1px solid #2c1912;border-radius:7px;background:linear-gradient(160deg,#241713 0%,#150d0a 60%,#1d110c 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 -8px 14px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.6);cursor:default;transition:transform .15s,box-shadow .15s}
+.hforge .hn b{color:#d8c2b6;text-shadow:0 1px 2px #000}
+.hforge .hn:hover{transform:translateY(-2px);z-index:3}
+.hforge .hn.u{border-color:#ff6a1a;background:linear-gradient(160deg,#4a1d0a 0%,#2a1007 60%,#3a1608 100%);box-shadow:inset 0 0 16px rgba(255,98,0,.40),0 0 12px rgba(255,90,0,.40),0 2px 6px rgba(0,0,0,.6)}
+.hforge .hn.u b{color:#ffe8d4}
+.hforge .hn.m{border-color:#ffd25a;background:linear-gradient(160deg,#6a3a08 0%,#3d1f04 60%,#5a2e06 100%);box-shadow:inset 0 0 20px rgba(255,200,80,.5),0 0 18px rgba(255,190,60,.55),0 2px 6px rgba(0,0,0,.6);animation:hpulse 3.2s ease-in-out infinite}
+.hforge .hn.m b{color:#fff3c9}
+.hforge .hn.a{border-color:#b86bff;background:linear-gradient(160deg,#2a1346 0%,#170a29 60%,#220f3a 100%);box-shadow:inset 0 0 14px rgba(184,107,255,.3),0 2px 6px rgba(0,0,0,.6)}
+.hforge .hn.a.u,.hn.a.m{background:linear-gradient(160deg,#4a1d7a 0%,#2a1046 60%,#3a1660 100%);box-shadow:inset 0 0 18px rgba(184,107,255,.5),0 0 16px rgba(184,107,255,.5),0 2px 6px rgba(0,0,0,.6);animation:none}
+.hforge .hn.off{opacity:.5;filter:saturate(.5)}
+.hn .hb{display:block;height:4px;border-radius:3px;background:rgba(0,0,0,.55);overflow:hidden;margin-top:3px}.hn .hb u{display:block;height:100%;text-decoration:none;background:linear-gradient(90deg,#ff5a00,#ffc24a);box-shadow:0 0 6px #ff7a1f}
+.hforge .hn.e{background:none;border:0;box-shadow:none}
+@keyframes hpulse{50%{box-shadow:inset 0 0 26px rgba(255,210,100,.7),0 0 26px rgba(255,190,60,.75),0 2px 6px rgba(0,0,0,.6)}}
+@media(prefers-reduced-motion:reduce){.hforge::before,.hforge::after,.hforge .hn.m{animation:none}}
+@media(max-width:760px){.hforge{padding:8px;max-width:100%}.hforge .hgrid{gap:3px}}
 .nwd summary{cursor:pointer}.nwc{font-size:14px;color:var(--muted);margin:4px 0 2px 2px;line-height:1.5}.nwc b{color:var(--accent)}
 .nwbars{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
 .nwrow{display:grid;grid-template-columns:140px 1fr 110px;gap:12px;align-items:center}.nwrow b{text-align:right}
@@ -1127,10 +1158,11 @@ body:not(.ready) main,body:not(.ready) header{visibility:hidden}
   </section>
 <section id="p-track" role="tabpanel" aria-labelledby="tab-track" hidden>
     <div class="trk-top"><div><h2 class="trk-h">Session tracker</h2><p class="trk-sub">Press Start, go play, and see your real profit, drops and coins per hour. It compares your Hypixel profile now with when you started.</p></div><div id="tk-status" class="trk-status">Not connected.</div></div>
+    <div id="lv-box"></div>
     <div class="trk-grid">
       <div class="trk-panel">
         <div class="trk-ph"><span class="trk-n">1</span><div><b>Connect</b><span>Once. It remembers you on this PC.</span></div></div>
-        <p class="note" style="margin:6px 0 0">Your account is set once in the Account box at the top of the page. It is used here and in every other tab.</p>
+        <p class="note" id="tk-conn-note" style="margin:6px 0 0">Your account is set once in the Account box at the top of the page. It is used here and in every other tab.</p>
         <button id="tk-open-acct" class="trk-btn" type="button" style="margin-top:10px">Open the Account box</button>
       </div>
       <div class="trk-panel">
@@ -6003,6 +6035,7 @@ function tkAgo(t){const m=Math.floor((Date.now()-t)/60000);return m<1?'just now'
 function tkDur(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+'h ':'')+String(m).padStart(2,h?'0':'').slice(-2)+'m '+String(x).padStart(2,'0')+'s'}
 function renderTrack(){
   if(!$('tk-sum')) return;
+  {const cn=$('tk-conn-note'),cb=$('tk-open-acct');if(cn&&cb){const ok=!!(TK.key&&TK.uuid);cn.innerHTML=ok?'<b style="color:var(--accent)">Connected</b> as '+esc(TK.name||'your account')+'. Nothing more to do here.':'Your account is set once in the Account box at the top of the page. It is used here and in every other tab.';cb.textContent=ok?'Change account':'Open the Account box'}}
   const c=tkCompute();
   if(!c){
     $('tk-sum').innerHTML=TK.running?'<div class="empty">Waiting for the first update.</div>':'<div class="empty" style="padding:26px 0">No session running yet.</div>';
@@ -6134,6 +6167,99 @@ function tkButtons(){
   setInterval(()=>{if(TK.int>0&&TK.running&&!TK.paused&&!TK.busy&&Date.now()>TKBACK&&Date.now()-TK.lastFetch>=TK.int*1000-400) tkRefresh(true)},1000);
 })();
 RENDER.track=renderTrack;
+/* ===== Live feed from the game (local mod) ===== */
+const LV={on:false,data:null,err:'',busy:false,timer:null,port:25599,sess:[],pick:null,ok:0};
+try{const s=JSON.parse(localStorage.getItem('sb-live')||'{}');LV.on=!!s.on;if(s.port) LV.port=+s.port||25599}catch(e){}
+function lvSave(){try{localStorage.setItem('sb-live',JSON.stringify({on:LV.on,port:LV.port}))}catch(e){}}
+function lvBase(){return 'http://127.0.0.1:'+LV.port}
+async function lvFetch(path){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),2500);
+  try{const r=await fetch(lvBase()+path,{signal:ctl.signal,cache:'no-store'});if(!r.ok) throw new Error('HTTP '+r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+async function lvPoll(){
+  if(!LV.on||LV.busy) return;LV.busy=true;
+  try{LV.data=await lvFetch('/state');LV.err='';LV.ok=Date.now()}
+  catch(e){LV.err=e&&e.name==='AbortError'?'No answer from the game.':'Could not reach the game.'}
+  LV.busy=false;lvRender();
+}
+function lvStart(){LV.on=true;lvSave();clearInterval(LV.timer);LV.timer=setInterval(lvPoll,2000);lvPoll()}
+function lvStop(){LV.on=false;lvSave();clearInterval(LV.timer);LV.timer=null;LV.data=null;LV.err='';lvRender()}
+async function lvSessions(){try{const l=await lvFetch('/sessions');LV.sess=Array.isArray(l)?l:(l.sessions||[]);lvRender()}catch(e){LV.sess=[];lvRender()}}
+async function lvLoadSess(n){try{LV.pick=await lvFetch('/sessions/'+encodeURIComponent(n));LV.pickName=n;lvRender()}catch(e){}}
+function lvNum(v){return typeof v==='number'&&isFinite(v)?v:0}
+function lvDur(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+'h '+m+'m':m?m+'m '+x+'s':x+'s'}
+function lvI(v){return Math.round(+v||0).toLocaleString('en-US')}
+function lvBody(d,live){
+  const S=settings(),A=(k)=>Array.isArray(d[k])?d[k]:[];
+  const act=Math.max(1,lvNum(d.elapsedSec)-lvNum(d.afkSec)),h=act/3600,rate=v=>h>0.003?fmt(v/h):'-';
+  const keep=($('tk-drops')&&$('tk-drops').value)!=='sell';
+  const items=A('items').map(i=>{const net=lvNum(i.gained)-lvNum(i.lost);const pr=P.size?sellUnit(P,i.id,S):null;return {i,net,pr,val:pr?pr*net:0}}).filter(r=>r.net!==0||lvNum(r.i.gained)>0).sort((a,b)=>b.val-a.val||b.net-a.net);
+  const itemVal=items.reduce((a,r)=>a+r.val,0);
+  const purseD=lvNum(d.purse)-lvNum(d.purseStart),hasPurse=d.purse!=null&&d.purseStart!=null;
+  const total=(hasPurse?purseD:0)+(keep?itemVal:0);
+  const st=(k,v,big)=>'<div class="trk-stat'+(big?' big':'')+'"><span>'+k+'</span><b>'+v+'</b></div>';
+  let o='<div class="trk-cards">'
+    +st('Time'+(d.paused?' (paused)':''),lvDur(lvNum(d.elapsedSec)))
+    +st('Profit (estimate)',pn(total),1)
+    +st('Profit per hour',h>0.003?pn(total/h):'-',1)
+    +(hasPurse?st('Purse change',pn(purseD)):'')
+    +st('Items worth',fmt(itemVal)+(keep?'':' <span style="font:500 13px var(--body);color:var(--muted)">(not added)</span>'))
+    +(lvNum(d.afkSec)>0?st('AFK time',lvDur(d.afkSec)):'')
+    +(d.area?st('Area',esc(d.area)):'')
+    +'</div>';
+  const tbl=(title,head,rows)=>rows.length?'<h3 class="trk-h3">'+title+'</h3><div style="overflow-x:auto"><table class="pt"><thead><tr>'+head.map((x,i)=>'<th'+(i?' class="r"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>':'';
+  const td=(a,r)=>'<td'+(r?' class="r"':'')+'>'+a+'</td>';
+  o+=tbl('Items gained',['Item','Gained','Lost','Worth','Per hour'],items.slice(0,60).map(r=>'<tr>'+td('<span style="display:inline-flex;align-items:center;gap:8px">'+iconHtml(r.i.id,r.i.name,22)+esc(r.i.name||r.i.id)+'</span>')+td(lvI(lvNum(r.i.gained)),1)+td(lvNum(r.i.lost)?lvI(r.i.lost):'-',1)+td(r.pr?fmt(r.val):'-',1)+td(r.pr?rate(r.val):rate(r.net)+' items',1)+'</tr>'));
+  o+=tbl('Skill XP',['Skill','XP gained','Per hour'],A('skillXp').filter(x=>lvNum(x.gained)>0).map(x=>'<tr>'+td(esc(x.skill))+td(lvI(x.gained),1)+td(rate(x.gained),1)+'</tr>'));
+  o+=tbl('Powder',['Type','Gained','Per hour'],A('powder').filter(x=>lvNum(x.gained)>0).map(x=>'<tr>'+td(esc(x.type)+' powder')+td(lvI(x.gained),1)+td(rate(x.gained),1)+'</tr>'));
+  o+=tbl('Rare drops',['Drop','Kind','Magic Find','Source'],A('rareDrops').slice().reverse().map(x=>'<tr>'+td('<span style="display:inline-flex;align-items:center;gap:8px">'+(x.id?iconHtml(x.id,x.name,22):'')+esc(x.name||x.id||'?')+'</span>')+td(esc(x.kind||''),1)+td(x.magicFind!=null?'+'+x.magicFind:'-',1)+td(esc(x.source||'-'),1)+'</tr>'));
+  o+=tbl('Slayer',['Boss','Tier','Killed','XP','Bosses per hour'],A('slayer').map(x=>'<tr>'+td(esc(x.type))+td(x.tier!=null?esc(String(x.tier)):'-',1)+td(lvI(lvNum(x.bossesKilled)),1)+td(lvI(lvNum(x.xpGained)),1)+td(rate(lvNum(x.bossesKilled)),1)+'</tr>'));
+  o+=tbl('Dungeon runs',['Floor','Runs','Best time'],A('dungeons').map(x=>'<tr>'+td(esc(x.floor))+td(lvI(lvNum(x.runs)),1)+td(x.bestTimeSec?lvDur(x.bestTimeSec):'-',1)+'</tr>'));
+  const fi=d.fishing;
+  if(fi&&(lvNum(fi.catches)>0||(fi.seaCreatures||[]).length)){
+    o+=tbl('Fishing',['Catch','Count'],[ '<tr>'+td('Total catches')+td(lvI(lvNum(fi.catches)),1)+'</tr>', lvNum(fi.doubleHooks)?'<tr>'+td('Double hooks')+td(lvI(fi.doubleHooks),1)+'</tr>':'' ].concat((fi.seaCreatures||[]).map(x=>'<tr>'+td(esc(x.name))+td(lvI(lvNum(x.count)),1)+'</tr>')).filter(Boolean));
+  }
+  const ga=d.garden;
+  if(ga&&(lvNum(ga.pestsKilled)||lvNum(ga.visitorsServed)||lvNum(ga.jacobScore))){
+    o+=tbl('Garden',['','Value'],[ lvNum(ga.pestsKilled)?'<tr>'+td('Pests killed')+td(lvI(ga.pestsKilled),1)+'</tr>':'', lvNum(ga.visitorsServed)?'<tr>'+td('Visitors served')+td(lvI(ga.visitorsServed),1)+'</tr>':'', lvNum(ga.jacobScore)?'<tr>'+td("Jacob's score")+td(lvI(ga.jacobScore)+(ga.jacobMedal?' ('+esc(ga.jacobMedal)+')':''),1)+'</tr>':'' ].filter(Boolean));
+  }
+  o+=tbl('Pet XP',['Pet','XP gained','Per hour'],A('pets').filter(x=>lvNum(x.xpGained)>0).map(x=>'<tr>'+td(esc(x.name))+td(lvI(x.xpGained),1)+td(rate(x.xpGained),1)+'</tr>'));
+  const sn={magicFind:'Magic Find',farmingFortune:'Farming Fortune',miningFortune:'Mining Fortune',miningSpeed:'Mining Speed',petLuck:'Pet Luck',fishingSpeed:'Fishing Speed',seaCreatureChance:'Sea Creature Chance'};
+  const sr=Object.keys(sn).filter(k=>d.stats&&lvNum(d.stats[k])>0).map(k=>'<tr>'+td(sn[k])+td(lvI(d.stats[k]),1)+'</tr>');
+  o+=tbl('Stats now',['Stat','Value'],sr);
+  if(d.estimatedKills>0) o+='<p class="note">Estimated kills (approximate): '+lvI(d.estimatedKills)+'</p>';
+  return o;
+}
+function lvRender(){
+  const el=$('lv-box');if(!el) return;
+  const d=LV.data,live=LV.on&&d&&!LV.err;
+  const chip=!LV.on?'<span class="chip">Not connected</span>':LV.err?'<span class="chip ex">'+esc(LV.err)+'</span>':d?'<span class="chip" style="color:var(--accent)">'+(d.running?(d.paused?'Paused':'Live'):'Connected, no session running')+'</span>':'<span class="chip">Connecting...</span>';
+  let h='<div class="trk-panel" style="margin-bottom:14px"><div class="trk-ph"><span class="trk-n">&#9889;</span><div><b>Live from the game</b><span>Reads your game while you play. Start a session in game with /sbtrack start.</span></div></div>'
+   +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">'+chip
+   +'<button id="lv-btn" type="button" class="trk-btn'+(LV.on?'':' pri')+'">'+(LV.on?'Disconnect':'Connect to the game')+'</button>'
+   +(LV.on?'':'<label style="font-size:12px;color:var(--muted)">Port <input id="lv-port" type="number" min="1024" max="65535" value="'+LV.port+'" style="width:84px"></label>')
+   +'</div>';
+  if(LV.on&&LV.err) h+='<p class="note" style="margin:10px 0 0">Open Minecraft with the tracker mod. If your browser asks to allow access to devices on your local network, press Allow. In Brave, you may need to lower Shields for this site.</p>';
+  h+='</div>';
+  if(live&&d.running!==undefined){
+    if(d.running||lvNum(d.elapsedSec)>0) h+=lvBody(d,true);
+    else h+='<div class="empty">Connected. Type /sbtrack start in the game to begin.</div>';
+  }
+  if(LV.on&&!LV.err&&LV.sess.length){
+    h+='<h3 class="trk-h3">Sessions saved by the mod</h3><div style="display:flex;gap:8px;flex-wrap:wrap">'+LV.sess.slice(0,24).map(s=>{const n=typeof s==='string'?s:(s.name||s.file||'');return '<button type="button" class="chipbtn" data-lvs="'+esc(n)+'">'+esc(n.replace(/\.json$/,''))+'</button>'}).join('')+'</div>';
+    if(LV.pick) h+='<h3 class="trk-h3">'+esc((LV.pickName||'').replace(/\.json$/,''))+'</h3>'+lvBody(LV.pick,false);
+  }
+  el.innerHTML=h;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('#lv-btn');
+  if(b){if(LV.on) lvStop();else{const p=$('lv-port');if(p&&+p.value) LV.port=+p.value;lvStart();lvSessions()}return}
+  const s=e.target.closest&&e.target.closest('[data-lvs]');if(s) lvLoadSess(s.dataset.lvs);
+});
+{const prevTrack=RENDER.track;RENDER.track=function(S){prevTrack(S);lvRender()}}
+if(LV.on){LV.timer=setInterval(lvPoll,2000);setTimeout(()=>{lvPoll();lvSessions()},800)}
+
 /* ===== My upgrades ===== */
 const LVL={"xp":[50,125,200,300,500,750,1000,1500,2000,3500,5000,7500,10000,15000,20000,30000,50000,75000,100000,200000,300000,400000,500000,600000,700000,800000,900000,1000000,1100000,1200000,1300000,1400000,1500000,1600000,1700000,1800000,1900000,2000000,2100000,2200000,2300000,2400000,2500000,2600000,2750000,2900000,3100000,3400000,3700000,4000000,4300000,4600000,4900000,5200000,5500000,5800000,6100000,6400000,6700000,7000000],"caps":{"taming":50,"mining":60,"foraging":50,"enchanting":60,"carpentry":50,"farming":50,"combat":60,"fishing":50,"alchemy":50,"runecrafting":25,"catacombs":50,"HOTM":10,"social":25,"hunting":50,"HOTF":8},"cata":[50,75,110,160,230,330,470,670,950,1340,1890,2665,3760,5260,7380,10300,14400,20000,27600,38000,52500,71500,97000,132000,180000,243000,328000,445000,600000,800000,1065000,1410000,1900000,2500000,3300000,4300000,5600000,7200000,9200000,12000000,15000000,19000000,24000000,30000000,38000000,48000000,60000000,75000000,93000000,116250000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000],"slay":{"zombie":[5,15,200,1000,5000,20000,100000,400000,1000000],"spider":[5,25,200,1000,5000,20000,100000,400000,1000000],"wolf":[10,30,250,1500,5000,20000,100000,400000,1000000],"enderman":[10,30,250,1500,5000,20000,100000,400000,1000000],"blaze":[10,30,250,1500,5000,20000,100000,400000,1000000],"vampire":[20,75,240,840,2400]},"sbx":[5,25,100,500,1500],"sbv":[10,25,60,120,150],"sbt":{"zombie":5,"spider":5,"wolf":4,"enderman":4,"blaze":4,"vampire":5},"hotm":[0,3000,9000,25000,60000,100000,150000,210000,290000,400000],"rune":[50,100,125,160,200,250,315,400,500,625,785,1000,1250,1600,2000,2465,3125,4000,5000,6200,7800,9800,12200,15300,19050]};
 const UP={d:null,coll:null,busy:false,msg:'',err:false,cat:'all',q:''};
@@ -6916,7 +7042,7 @@ function renderForgeTm(S){
   fgInit();
   const d=UP.d;
   if(!d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
-  if(!d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
+  if(!d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.msg||'')+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!d){el.innerHTML='<div class="empty">Connect your account in the Account box at the top. Your forge is read from your profile as soon as you open this tab.</div>';return}
   if(d.forgeHidden&&!(d.forge&&d.forge.length)){el.innerHTML='<div class="empty">'+(d.forgeHidden?'Your forge data is hidden. Turn on the API settings in SkyBlock (Settings, API Settings).':'Nothing is in your forge right now. Hypixel updates your profile every few minutes, so a new item can take a moment to show up.')+'</div>';return}
   const red=fgRed(d,S);
@@ -7118,7 +7244,7 @@ function renderNwOld(S){
   const el=$('nw-out');if(!el) return;
   const d=UP.d;
   if(!d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
-  if(!d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
+  if(!d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.msg||'')+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!d){el.innerHTML='<div class="empty">Connect your account in the Account box at the top. Your inventory is read from your profile when you open this tab.</div>';return}
   if(!P.size){el.innerHTML='<div class="empty">'+LOAD+'</div>';return}
   if(!AHT&&!NWAH){NWAH=true;autoAH()}
@@ -7160,7 +7286,7 @@ function renderNw(S){
   const el=$('nw-out');if(!el) return;
   const d=UP.d;
   if(!d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
-  if(!d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
+  if(!d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.msg||'')+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!d){el.innerHTML='<div class="empty">Connect your account in the Account box at the top. Your inventory is read from your profile when you open this tab.</div>';return}
   if(!window.SHN_INIT||!UP.raw||NWS.err){renderNwOld(S);if(NWS.err) el.insertAdjacentHTML('afterbegin','<p class="note">The full calculator could not run ('+esc(NWS.err)+'), so this is the simpler estimate.</p>');return}
   if(NWS.key!==UP.at&&!NWS.busy) nwCalc();
@@ -7279,7 +7405,7 @@ function renderGear(S){
   const el=$('gear-out');if(!el) return;
   GR.reg=[];if(NWS.res&&NWS.res.types) for(const k in NWS.res.types) delete NWS.res.types[k]._u;
   if(!UP.d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
-  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
+  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.msg||'')+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!UP.d||!UP.raw){el.innerHTML='<div class="empty">Connect your account in the Account box at the top. Your gear is read from your profile.</div>';return}
   if(GR.key!==UP.at&&!GR.busy) gearLoad();
   if(!NWS.res&&!NWS.busy&&!NWS.err&&window.SHN_INIT&&NWS.key!==UP.at) nwCalc();
@@ -7408,10 +7534,97 @@ function gStatsHtml(D){
 
 /* ===== Heart of the Mountain tree ===== */
 const HOTMN=[["gemstone_infusion","Gemstone Infusion",1,"","pickaxe_ability",2],["crystalline","Crystalline",50,"glacite_powder","normal",3],["gifts_from_the_departed","Gifts from the Departed",100,"glacite_powder","normal",4],["mining_master","Mining Master",10,"glacite_powder","normal",5],["hungry_for_more","Dead Man's Chest",50,"glacite_powder","normal",6],["vanguard_seeker","Vanguard Seeker",50,"glacite_powder","normal",7],["sheer_force","Sheer Force",1,"","pickaxe_ability",8],["metal_head","Metal Head",20,"glacite_powder","normal",12],["rags_to_riches","Rags to Riches",50,"glacite_powder","normal",14],["eager_adventurer","Eager Adventurer",100,"glacite_powder","normal",16],["miners_blessing","Miner's Blessing",1,"","normal",20],["no_stone_unturned","No Stone Unturned",50,"glacite_powder","normal",21],["strong_arm","Strong Arm",100,"glacite_powder","normal",22],["steady_hand","Steady Hand",100,"glacite_powder","normal",23],["warm_hearted","Warm Heart",50,"glacite_powder","normal",24],["surveyor","Surveyor",20,"glacite_powder","normal",25],["mineshaft_mayhem","Mineshaft Mayhem",1,"","normal",26],["mining_speed_2","Speedy Mineman",50,"gemstone_powder","normal",30],["powder_buff","Powder Buff",50,"gemstone_powder","normal",32],["mining_fortune_2","Fortunate Mineman",50,"gemstone_powder","normal",34],["anomalous_desire","Anomalous Desire",1,"","normal",38],["blockhead","Blockhead",20,"gemstone_powder","normal",39],["subterranean_fisher","Subterranean Fisher",40,"gemstone_powder","normal",40],["keep_it_cool","Keep It Cool",50,"gemstone_powder","normal",41],["lonesome_miner","Lonesome Miner",45,"gemstone_powder","normal",42],["great_explorer","Great Explorer",20,"gemstone_powder","normal",43],["maniac_miner","Maniac Miner",1,"","pickaxe_ability",44],["daily_grind","Daily Grind",1,"","normal",48],["special_0","Core of the Mountain",10,"mithril_powder","special",50],["daily_powder","Daily Powder",1,"","normal",52],["daily_effect","Sky Mall",1,"","normal",56],["old_school","Old-School",20,"gemstone_powder","normal",57],["professional","Professional",140,"gemstone_powder","normal",58],["mole","Mole",200,"gemstone_powder","normal",59],["fortunate","Gem Lover",20,"gemstone_powder","normal",60],["mining_experience","Seasoned Mineman",100,"gemstone_powder","normal",61],["front_loaded","Front Loaded",1,"","normal",62],["random_event","Luck of the Cave",45,"mithril_powder","normal",66],["efficient_miner","Efficient Miner",100,"mithril_powder","normal",68],["forge_time","Quick Forge",20,"mithril_powder","normal",70],["mining_speed_boost","Mining Speed Boost",1,"","pickaxe_ability",75],["precision_mining","Precision Mining",1,"","normal",76],["mining_fortune","Mining Fortune",50,"mithril_powder","normal",77],["titanium_insanium","Titanium Insanium",50,"mithril_powder","normal",78],["pickaxe_toss","Pickobulus",1,"","pickaxe_ability",79],["mining_speed","Mining Speed",50,"mithril_powder","normal",86]];
+const HOTMT={"gemstone_infusion":{"n":"Gemstone Infusion","mx":1,"pw":"GLACITE","c":"0","l":["","§6Pickaxe Ability: Gemstone Infusion","§7Increases the effectiveness of","§7§6every Gemstone §7in your pick's","§7Gemstone Slots by §a100% §7for §a{statDuration}s§7.","§8Cooldown: §a140s"],"f":{"statDuration":"(if (lt potm 2) \"20\" \"25\")"}},"crystalline":{"n":"Crystalline","mx":50,"pw":"GLACITE","c":"(pow (+ level 2) 3.3)","l":["§7Increases your chances of finding a","§7§bGlacite Mineshaft§7 containing a","§7§dGemstone Crystal§7 by §a§a{stat}%§7."],"f":{"stat":"(* level 0.5)"}},"gifts_from_the_departed":{"n":"Gifts from the Departed","mx":100,"pw":"GLACITE","c":"(pow (+ level 2) 2.45)","l":["§7Gain a §a§a{stat}% §7chance to get an extra","§7item when looting a §bFrozen Corpse§7."],"f":{"stat":"(* level 0.2)"}},"mining_master":{"n":"Mining Master","mx":10,"pw":"GLACITE","c":"(pow (+ level 8) 5)","l":["§7Grants §5+{stat} Pristine§7."],"f":{"stat":"(* level 0.1)"}},"hungry_for_more":{"n":"Dead Man's Chest","mx":50,"pw":"GLACITE","c":"(pow (+ level 2) 3.2)","l":["§7Gain a §a§a{stat}% §7chance to spawn §a1","§a§7additional §bFrozen Corpse §7when you","§7enter a §bGlacite Mineshaft§7."],"f":{"stat":"(* level 0.5)"}},"vanguard_seeker":{"n":"Vanguard Seeker","mx":50,"pw":"GLACITE","c":"(pow (+ level 2) 3.1)","l":["§7Increases your chances of finding a","§7§bGlacite Mineshaft§7 containing a","§7§fVanguard Corpse§7 by §a§a{stat}%§7."],"f":{"stat":"(* level 1)"}},"sheer_force":{"n":"Sheer Force","mx":1,"pw":"GLACITE","c":"0","l":["","§6Pickaxe Ability: Sheer Force","§7Grants §e+200▲ Mining Spread§7 for §a§a25s§7.","§8Cooldown: §a120s"],"f":{"stat":"(if (lt potm 2) \"20\" \"25\")"}},"metal_head":{"n":"Metal Head","mx":20,"pw":"GLACITE","c":"(pow (+ level 2) 4)","l":["§7Grants §6+{stat}☘ Dwarven Metal Fortune§7."],"f":{"stat":"(* level 5)"}},"rags_to_riches":{"n":"Rags to Riches","mx":50,"pw":"GLACITE","c":"(pow (+ level 2) 3.05)","l":["§7Grants §a+§a{stat} §6☘ Mining Fortune §7while","§7inside a §bGlacite Mineshaft§7."],"f":{"stat":"(* level 4)"}},"eager_adventurer":{"n":"Eager Adventurer","mx":100,"pw":"GLACITE","c":"(pow (+ level 2) 2.3)","l":["§7Grants §a+§a{stat} §6⸕ Mining Speed §7while","§7inside the §bGlacite Mineshafts§7."],"f":{"stat":"(* level 4)"}},"miners_blessing":{"n":"Miner's Blessing","mx":1,"pw":"GLACITE","c":"0","l":["§7Grants §a+1 §7drop when completing the","§5Crystal Nucleus§7."]},"no_stone_unturned":{"n":"No Stone Unturned","mx":50,"pw":"GLACITE","c":"(pow (+ level 2) 3.05)","l":["§7Increases your chances of finding a","§7§9Suspicious Scrap §7when mining in a","§7§bGlacite Mineshaft §7by §a§a{stat}%§7."],"f":{"stat":"(* level 0.5)"}},"strong_arm":{"n":"Strong Arm","mx":100,"pw":"GLACITE","c":"(pow (+ level 2) 2.3)","l":["§7Gain §6+{stat}⸕ Mining Speed§7 when mining","§7§6Dwarven Metals§7."],"f":{"stat":"(* level 5)"}},"steady_hand":{"n":"Steady Hand","mx":100,"pw":"GLACITE","c":"(pow (+ level 2) 2.6)","l":["§7Grants §e+{stat} Gemstone Spread§7 while","§7in the §bGlacite Mineshafts§7."],"f":{"stat":"(* level 0.1)"}},"warm_hearted":{"n":"Warm Heart","mx":50,"pw":"GLACITE","c":"(pow (+ level 2) 3.1)","l":["§7Grants §a+§a{stat} §b Cold Resistance§7."],"f":{"stat":"(* level 0.4)"}},"surveyor":{"n":"Surveyor","mx":20,"pw":"GLACITE","c":"(pow (+ level 2) 4)","l":["§7Increases your chances of finding a","§7§bGlacite Mineshaft §7when mining in the","§7§bGlacite Tunnels §7by §a§a{stat}%§7."],"f":{"stat":"(* level 0.75)"}},"mineshaft_mayhem":{"n":"Mineshaft Mayhem","mx":1,"pw":"GLACITE","c":"0","l":["§7Every time you enter a §bGlacite","§bMineshaft§7, you receive a random buff.","","§7Possible Buffs","§8 ■ §a+5% §7chance to find a §9Suspicious Scrap§7.","§8 ■ §7Gain §a+100 §6☘ Mining Fortune§7","§8 ■ §7Gain §a+200 §6⸕ Mining Speed§7","§8 ■ §7Gain §a+10 §b Cold Resistance§7","§8 ■ §7Reduce Pickaxe Ability cooldown by §a25%§7."]},"mining_speed_2":{"n":"Speedy Mineman","mx":50,"pw":"GEMSTONE","c":"(pow (+ level 2) 3.2)","l":["§7Grants §a+§a{stat} §6⸕ Mining Speed§7."],"f":{"stat":"(* level 40)"}},"powder_buff":{"n":"Powder Buff","mx":50,"pw":"GEMSTONE","c":"(pow (+ level 2) 3.2)","l":["§7Gain §a+§a{stat}% §7more Powder from any","§7source."],"f":{"stat":"(id level)"}},"mining_fortune_2":{"n":"Fortunate Mineman","mx":50,"pw":"GEMSTONE","c":"(pow (+ level 2) 3.2)","l":["§7Grants §a+§a{stat} §6☘ Mining Fortune§7."],"f":{"stat":"(* level 3)"}},"anomalous_desire":{"n":"Tunnel Vision","mx":1,"pw":"GEMSTONE","c":"0","l":["§6Pickaxe Ability: Tunnel Vision","§7Increases the chances of triggering","§7rare occurrences by §a§a{stat}%§7 for §a30s§7.","","§7Rare occurrences include:","§7§8 ■ §6Golden Goblins","§7§8 ■ §5Fallen Stars","§7§8 ■ §6Powder Ghasts","§7§8 ■ §6Worms","§7§8 ■ §bGlacite Mineshafts","§8Cooldown: §a{statCooldown}s"],"f":{"stat":"(if (lt potm 2) \"30\" \"40\")","statCooldown":"(if (lt potm 2) \"120\" \"110\")"}},"blockhead":{"n":"Blockhead","mx":20,"pw":"GEMSTONE","c":"(pow (+ level 2) 4)","l":["§7Grants §6+{stat}☘ Block Fortune§7."],"f":{"stat":"(* level 5)"}},"subterranean_fisher":{"n":"Subterranean Fisher","mx":40,"pw":"GEMSTONE","c":"(pow (+ level 2) 3.7)","l":["§7Grants §b+{statFishingSpeed} Fishing Speed §7and","§3+{statSeaCreatureChance} Sea Creature Chance §7while on","§6Mining Islands§7."],"f":{"statFishingSpeed":"(+ (* level 0.5) 5)","statSeaCreatureChance":"(+ (* level 0.1) 1)"}},"keep_it_cool":{"n":"Keep It Cool","mx":50,"pw":"GEMSTONE","c":"(pow (+ level 2) 3.07)","l":["§7Grants §c+{stat} Heat Resistance§7."],"f":{"stat":"(* level 0.4)"}},"lonesome_miner":{"n":"Lonesome Miner","mx":45,"pw":"GEMSTONE","c":"(pow (+ level 2) 3.07)","l":["§7Increases §c Strength§7, §9 Crit","§9Chance§7, §9 Crit Damage§7, §a Defense§7,","§7and §c Health §7statistics gain by §a{stat}%","§7while on §6Mining Islands§7."],"f":{"stat":"(+ (* level 0.5) 4.5)"}},"great_explorer":{"n":"Great Explorer","mx":20,"pw":"GEMSTONE","c":"(pow (+ level 2) 4)","l":["§7Boosts the chance to find treasure","§7chests while mining in the §5Crystal","§5Hollows §7by §a+§a{statChance}% §7and reduces the","§7amount of locks on the chests by §a{statLocks}§7."],"f":{"statChance":"(+ (* level 4) 16)","statLocks":"(round (+ (/ level 5) 1))"}},"maniac_miner":{"n":"Maniac Miner","mx":1,"pw":"GEMSTONE","c":"","l":["","§6Pickaxe Ability: Maniac Miner","§7Grants §2+1 Breaking Power§7 and a","§7stack of §6+{stat}☘ Mining Fortune §8(caps","§8at 1000) §7per block broken for §a{statDuration}s§7.","§7Each block broken consumes §b20 Mana§7.","§8Cooldown: §a120s"],"f":{"stat":"(if (lt potm 2) \"5\" \"10\")","statDuration":"(if (lt potm 2) \"25\" \"30\")"}},"daily_grind":{"n":"Daily Grind","mx":1,"pw":"GLACITE","c":"0","l":["§7Your first daily commission on each","§6Mining Island§7 grants §9+500 Powder§7,","§7multiplied by your §5HOTM§7 level.","","§2Dwarven Mines§7: §a+{stat} §2Mithril Powder","§5Crystal Hollows§7: §a+{stat} §dGemstone Powder","§bGlacite Tunnels§7: §a+{stat} §bGlacite Powder"],"f":{"stat":"(* (floor hotm) 500)"}},"special_0":{"n":"Core of the Mountain","mx":10,"pw":"(if (lt level 4) MITHRIL (if (lt level 8) GEMSTONE GLACITE))","c":"(list.at (list.new 0 50000 100000 200000 300000 400000 600000 750000 1000000 1250000 0) level)","l":[{"t":"§7§8+§c1 Pickaxe Ability Level","if":"(gt level 0)"},{"t":"§7§8+§a1 Forge Slot","if":"(gt level 1)"},{"t":"§7§8+§a1 Commission Slot","if":"(gt level 2)"},{"t":"§7§8+§21 Base Mithril Powder §7when mining §2Mithril§7.","if":"(gt level 3)"},{"t":"§8+§51 Token of the Mountain","if":"(gt level 4)"},{"t":"§7§8+§d2 Base Gemstone Powder §7when mining §dGemstones§7.","if":"(gt level 5)"},{"t":"§8+§51 Token of the Mountain","if":"(gt level 6)"},{"t":"§7§8+§b3 Base Glacite Powder §7when mining §bGlacite§7.","if":"(gt level 7)"},{"t":"§7§8+§a10% chance §7for §bGlacite Mineshafts §7to spawn.","if":"(gt level 8)"},{"t":"§8+§52 Token of the Mountain","if":"(gt level 9)"}]},"daily_powder":{"n":"Daily Powder","mx":1,"pw":"GEMSTONE","c":"0","l":["§7The first ore you mine each day","§7grants §9+500 Powder§7, multiplied by","§7your §5HOTM §7level.","","§2Mithril§7: §a+{stat} §2Mithril Powder","§dGemstone§7: §a+{stat} §dGemstone Powder","§bGlacite§7: §a+{stat} §bGlacite Powder"],"f":{"stat":"(* (floor hotm) 500)"}},"daily_effect":{"n":"Sky Mall","mx":1,"pw":"MITHRIL","c":"0","l":["§7Every SkyBlock day, you receive a","§7random buff while on any §6Mining","§6Island§7.","","§7Possible Buffs","§8 ■ §7Gain §6+100⸕ Mining Speed§7.","§8 ■ §7Gain §6+50☘ Mining Fortune§7.","§8 ■ §7Gain §a+15% §7more Powder while mining.","§8 ■ §7§a-20%§7 Pickaxe Ability cooldowns.","§8 ■ §7§a10x §7chance to find Golden and","    §7Diamond Goblins.","§8 ■ §7Gain §a5x §9Titanium §7drops."]},"old_school":{"n":"Old-School","mx":20,"pw":"GEMSTONE","c":"(pow (+ level 2) 4)","l":["§7Grants §6+{stat}☘ Ore Fortune§7."],"f":{"stat":"(* level 5)"}},"professional":{"n":"Professional","mx":140,"pw":"GEMSTONE","c":"(pow (+ level 2) 2.3)","l":["§7Gain §a+{stat} §6⸕ Mining Speed§7 when mining","§7Gemstones."],"f":{"stat":"(+ (* level 5) 50)"}},"mole":{"n":"Mole","mx":200,"pw":"GEMSTONE","c":"(pow (+ level 2) 2.2)","l":["§7Grants §e+{stat}▲ Mining Spread§7 when","§7mining Hard Stone."],"f":{"stat":"(+ 50 (/ (* (- level 1) 350) 199))"}},"fortunate":{"n":"Gem Lover","mx":20,"pw":"GEMSTONE","c":"(pow (+ level 2) 4)","l":["§7Grants §6+{stat}☘ Gemstone Fortune§7."],"f":{"stat":"(+ (* level 4) 20)"}},"mining_experience":{"n":"Seasoned Mineman","mx":100,"pw":"GEMSTONE","c":"(pow (+ level 2) 2.3)","l":["§7Grants §3+{stat}☯ Mining Wisdom§7."],"f":{"stat":"(round-decimals (+ 5 (* level 0.1)) 1)"}},"front_loaded":{"n":"Front Loaded","mx":1,"pw":"GEMSTONE","c":"0","l":["§7§7Grants the following buffs for the","§7first §a2,500 §dGemstones§7 you mine each","§7day."," "," §8■ §d3x Gemstone Powder"," §8■ §6+150☘ Gemstone Fortune"," §8■ §6+250⸕ Mining Speed"]},"random_event":{"n":"Luck of the Cave","mx":45,"pw":"MITHRIL","c":"(pow (+ level 2) 3.07)","l":["§7Increases the chance for you to","§7trigger rare occurrences in the","§7§2Dwarven Mines §7by §a{stat}%§7.","","§7Rare occurrences include:","§7 • §6Golden Goblins","§7 • §5Fallen Stars","§7 • §6Powder Ghasts"],"f":{"stat":"(+ level 5)"}},"efficient_miner":{"n":"Efficient Miner","mx":100,"pw":"MITHRIL","c":"(pow (+ level 2) 2.6)","l":["§7Grants §e+{stat}▲ Mining Spread§7."],"f":{"stat":"(* level 3)"}},"forge_time":{"n":"Quick Forge","mx":20,"pw":"MITHRIL","c":"(pow (+ level 2) 4)","l":["§7Decreases the time it takes to forge","§7by §a{stat}%§7."],"f":{"stat":"(if (lt level 20) (+ 10 (* level 0.5)) 30)"}},"mining_speed_boost":{"n":"Mining Speed Boost","mx":1,"pw":"MITHRIL","c":"","l":["","§6Pickaxe Ability: Mining Speed Boost","§7Grants §a+§a{statBoost}% §6⸕ Mining Speed §7for","§7§a{statDuration}s§7.","§8Cooldown: §a120s"],"f":{"statBoost":"(if (lt potm 2) \"200\" \"250\")","statDuration":"(if (lt potm 2) \"10\" \"15\")"}},"precision_mining":{"n":"Precision Mining","mx":1,"pw":"MITHRIL","c":"0","l":["§7When Mining §6Ores§7 or §8Dwarven Metals§7,","§7a particle target appears on the","§7block that increases your §6⸕ Mining","§6Speed §7by §a30% §7when aiming at it."]},"mining_fortune":{"n":"Mining Fortune","mx":50,"pw":"MITHRIL","c":"(pow (+ level 2) 3.05)","l":["§7Grants §a+§a{stat} §6☘ Mining Fortune§7."],"f":{"stat":"(* level 2)"}},"titanium_insanium":{"n":"Titanium Insanium","mx":50,"pw":"MITHRIL","c":"(pow (+ level 2) 3.1)","l":["§7When mining §2Mithril Ore§7, you have a","§7§a{stat}% §7chance to convert the block","§7into §fTitanium Ore§7."],"f":{"stat":"(round-decimals (+ 2 (* level 0.1)) 1)"}},"pickaxe_toss":{"n":"Pickobulus","mx":1,"pw":"MITHRIL","c":"","l":["","§6Pickaxe Ability: Pickobulus","§7Throw your pickaxe to create an","§7explosion on impact, mining all ores","§7within a §a2 §7block radius.","§8Cooldown: §a{stat}s"],"f":{"stat":"(if (lt potm 2) \"60\" \"50\")"}},"mining_speed":{"n":"Mining Speed","mx":50,"pw":"MITHRIL","c":"(pow (+ level 2) 3)","l":["§7Grants §a+§a{stat} §6⸕ Mining Speed§7."],"f":{"stat":"(* level 20)"}}};
+/* ===== Heart of the Mountain tooltips ===== */
+const HOT={nodes:{},dis:new Set(),mc:{},potm:0,hotm:0};
+function hxEval(src,env){
+  const tk=String(src).match(/\(|\)|"[^"]*"|[^\s()]+/g)||[];let i=0;
+  const parse=()=>{const t=tk[i++];if(t==='('){const a=[];while(tk[i]!==')'&&i<tk.length) a.push(parse());i++;return a}return t};
+  const ev=n=>{
+    if(Array.isArray(n)){
+      const f=n[0];
+      if(f==='if') return ev(n[1])?ev(n[2]):ev(n[3]);
+      const a=n.slice(1).map(ev);
+      switch(f){
+        case '+':return a.reduce((x,y)=>x+y,0);case '-':return a.length===1?-a[0]:a[0]-a[1];case '*':return a.reduce((x,y)=>x*y,1);case '/':return a[0]/a[1];
+        case 'pow':return Math.pow(a[0],a[1]);case 'lt':return a[0]<a[1];case 'gt':return a[0]>a[1];case '=':return a[0]==a[1];
+        case 'floor':return Math.floor(a[0]);case 'round':return Math.round(a[0]);
+        case 'round-decimals':return Math.round(a[0]*Math.pow(10,a[1]))/Math.pow(10,a[1]);
+        case 'min':return Math.min(a[0],a[1]);case 'max':return Math.max(a[0],a[1]);case 'id':return a[0];
+        case 'list.new':return a;case 'list.at':return a[0][a[1]];
+      }
+      return 0;
+    }
+    if(n==null) return 0;
+    if(n[0]==='"') return n.slice(1,-1);
+    if(n==='true') return true;if(n==='false') return false;
+    if(n in env) return env[n];
+    if(n==='MITHRIL'||n==='GEMSTONE'||n==='GLACITE') return n;
+    const x=parseFloat(n);return isNaN(x)?0:x;
+  };
+  try{return ev(parse())}catch(e){return 0}
+}
+function hxNum(v){if(typeof v==='number') return (Math.round(v*100)/100).toLocaleString('en-US');return String(v)}
+const HXPW={MITHRIL:['§2','Mithril Powder'],GEMSTONE:['§d','Gemstone Powder'],GLACITE:['§b','Glacite Powder']};
+function hxTip(id){
+  const t=HOTMT[id];if(!t) return null;
+  const nodes=HOT.nodes,isA=(HOTMN.find(n=>n[0]===id)||[])[4]==='pickaxe_ability';
+  const lv=typeof nodes[id]==='number'?nodes[id]:0,mx=t.mx,sel=HOT.mc.selected_pickaxe_ability===id;
+  const base={potm:HOT.potm,hotm:HOT.hotm,maxLevel:mx};
+  const env=(L,L0)=>Object.assign({level:L,level0:L0},base);
+  const e=env(Math.max(lv,1),lv);
+  const vals={};for(const k in (t.f||{})) vals[k]=hxEval(t.f[k],e);
+  const L=[];
+  const unl=isA?(sel||lv>0):lv>0,maxed=!isA&&lv>=mx;
+  const col=maxed?'§6':unl?'§a':'§c';
+  const head=col+t.n;
+  if(!isA||mx>1) L.push('§7Level '+lv+(mx>1?'/'+mx:'')+(maxed?' §6(MAXED)':''));
+  if(isA) L.push(sel?'§aSelected ability':(lv>0?'§7Unlocked':'§cLocked'));
+  const sub=(s,ev)=>s.replace(/\{(\w+)\}/g,(m,k)=>k in ev?hxNum(ev[k]):m);
+  const body=[];
+  const pick=(env2)=>{const o=[];for(const l of t.l){if(typeof l==='string'){o.push(l);continue}if(hxEval(l.if,env2)) o.push(l.t)}return o};
+  if(id==='special_0'||t.l.some(l=>typeof l!=='string')){
+    const cur=pick(env(lv,lv)),nx=lv<mx?pick(env(lv+1,lv+1)).filter(x=>!cur.includes(x)):[];
+    cur.forEach(x=>body.push(x));
+    if(nx.length){body.push('');body.push('§7Next level:');nx.forEach(x=>body.push(x))}
+  }else{
+    t.l.forEach(l=>body.push(sub(l,vals)));
+  }
+  const out=[head].concat(L);
+  if(body.length){out.push('');body.forEach(x=>out.push(x))}
+  const pwKey=(()=>{const p=String(t.pw);return /^[A-Z]+$/.test(p)?p:hxEval(p,env(lv,lv))})();
+  const pw=HXPW[pwKey];
+  if(!maxed&&t.c!==''&&t.c!=='0'&&pw){
+    const cost=Math.round(+hxEval(t.c,env(lv,lv))||0);
+    if(cost>0){
+      out.push('');out.push('§7Cost: '+pw[0]+hxNum(cost)+' '+pw[1]);
+      if(id!=='special_0'&&mx>1){let tot=0;for(let l=lv;l<mx;l++) tot+=Math.round(+hxEval(t.c,env(l,l))||0);out.push('§8To max: '+pw[0]+hxNum(tot)+' '+pw[1])}
+    }
+  }
+  if(HOT.dis.has(id)) {out.push('');out.push('§cDisabled')}
+  return {lines:out,col:maxed?'#ffb300':isA?'#b86bff':unl?'#ff7a1f':'#5a4036'};
+}
+(function(){
+  let box=null;
+  const mk=()=>box||(box=Object.assign(document.createElement('div'),{id:'htip'}),document.body.appendChild(box),box);
+  function put(x,y){const b=mk(),w=b.offsetWidth,hh=b.offsetHeight;let l=x+16,t=y+14;if(l+w>innerWidth-8) l=Math.max(8,x-w-16);if(t+hh>innerHeight-8) t=Math.max(8,innerHeight-hh-8);b.style.left=l+'px';b.style.top=t+'px'}
+  function show(t,x,y){
+    const r=hxTip(t.dataset.hid);if(!r) return;const b=mk();
+    b.style.setProperty('--rc',r.col);
+    let h='<div class="gh">'+mcHtml(r.lines[0])+'</div><div class="gb">';
+    for(const l of r.lines.slice(1)) h+=l.trim()===''?'<div></div>':'<div>'+mcHtml(l)+'</div>';
+    b.innerHTML=h+'</div>';b.style.display='block';put(x,y);
+  }
+  const hide=()=>{if(box) box.style.display='none'};
+  document.addEventListener('mouseover',e=>{if(matchMedia('(hover:none)').matches) return;const t=e.target.closest&&e.target.closest('.hn[data-hid]');if(t) show(t,e.clientX,e.clientY)});
+  document.addEventListener('mousemove',e=>{if(box&&box.style.display==='block') put(e.clientX,e.clientY)});
+  document.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('.hn[data-hid]');if(t&&!t.contains(e.relatedTarget)) hide()});
+  document.addEventListener('click',e=>{if(!matchMedia('(hover:none)').matches) return;const t=e.target.closest&&e.target.closest('.hn[data-hid]');if(t) show(t,e.clientX,e.clientY);else hide()});
+})();
 function renderHotm(S){
   const el=$('hotm-out');if(!el) return;
   if(!UP.d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
-  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
+  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.msg||'')+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!UP.d||!UP.raw){el.innerHTML='<div class="empty">Connect your account in the Account box at the top.</div>';return}
   const st=UP.raw.skill_tree||{},mc=Object.assign({},UP.raw.mining_core||{});
   const stn=(st.nodes&&st.nodes.mining)||null;
@@ -7421,6 +7634,7 @@ function renderHotm(S){
   const tsp=st.tokens_spent&&st.tokens_spent.mining;if(tsp!=null) mc.tokens_spent=tsp;
   const sab=st.selected_ability&&st.selected_ability.mining;if(sab&&!mc.selected_pickaxe_ability) mc.selected_pickaxe_ability=sab;
   const byPos={};HOTMN.forEach(n=>byPos[n[5]]=n);
+  HOT.nodes=nodes;HOT.dis=dis;HOT.mc=mc;HOT.hotm=(UP.d.hotm&&UP.d.hotm.lv)||0;HOT.potm=+(nodes.special_0||nodes.peak_of_the_mountain||0)||0;
   const card=(k,v,n)=>'<div class="upcard"><div class="upk">'+k+'</div><b>'+v+'</b>'+(n?'<div class="upn">'+n+'</div>':'')+'</div>';
   const pw=k=>(mc['powder_'+k]||0);
   let cells='';
@@ -7430,14 +7644,14 @@ function renderHotm(S){
     const [id,name,max,up,type]=n;const lv=typeof nodes[id]==='number'?nodes[id]:0;
     const isA=type==='pickaxe_ability',sel=mc.selected_pickaxe_ability===id;
     const unlocked=isA?(sel||lv>0):lv>0,mx=!isA&&lv>=max;
-    cells+='<div class="hn'+(isA?' a':'')+(mx?' m':unlocked?' u':'')+(dis.has(id)?' off':'')+'" title="'+esc(name)+(isA?'':' '+lv+'/'+max)+'"><b>'+esc(name)+'</b><span>'+(isA?(sel?'Selected':'Ability'):lv+'/'+max)+'</span></div>';
+    cells+='<div class="hn'+(isA?' a':'')+(mx?' m':unlocked?' u':'')+(dis.has(id)?' off':'')+'" data-hid="'+id+'"><b>'+esc(name)+'</b><span>'+(isA?(sel?'Selected':'Ability'):lv+'/'+max)+'</span>'+(!isA&&max>1?'<i class="hb"><u style="width:'+Math.min(100,Math.round(lv/max*100))+'%"></u></i>':'')+'</div>';
   }
   const normal=HOTMN.filter(n=>n[4]==='normal'),maxed=normal.filter(n=>(nodes[n[0]]||0)>=n[2]).length;
   let h='<div class="upgrid">'+card('Heart of the Mountain',UP.d.hotm.lv+' / 10',upN(UP.d.hotm.xp)+' XP'+pfBar(UP.d.hotm.pct,UP.d.hotm.max))+card('Perks maxed',maxed+' / '+normal.length)+
     (mc.tokens!=null?card('Tokens',upN((mc.tokens||0)-(mc.tokens_spent||0)),'Spent '+upN(mc.tokens_spent||0)+' of '+upN(mc.tokens||0)):card('Tokens spent',upN(mc.tokens_spent||0)))+card('Peak of the Mountain',(nodes.special_0||nodes.peak_of_the_mountain||0)+' / 10')+
     card('Mithril powder',upN(pw('mithril')),'Spent '+upN(mc.powder_spent_mithril||0))+card('Gemstone powder',upN(pw('gemstone')),'Spent '+upN(mc.powder_spent_gemstone||0))+card('Glacite powder',upN(pw('glacite')),'Spent '+upN(mc.powder_spent_glacite||0))+
     (mc.selected_pickaxe_ability?card('Pickaxe ability',esc(mc.selected_pickaxe_ability.replace(/_/g,' ')))+'':'')+'</div>';
-  h+='<div class="hgrid">'+cells+'</div><p class="note">Green perks are unlocked, gold are maxed, purple are pickaxe abilities and faded ones are switched off. The top of the grid is the highest tier, as in game.</p>';
+  h+='<div class="hforge"><div class="hgrid">'+cells+'</div></div><p class="note">Glowing perks are unlocked, gold are maxed, purple are pickaxe abilities and faded ones are switched off. Hover a perk to read what it does. The top of the grid is the highest tier, as in game.</p>';
   el.innerHTML=h;
 }
 RENDER.hotm=renderHotm;
@@ -7529,7 +7743,7 @@ function farmWeight(m,d){
 function renderWeight(S){
   const el=$('weight-out');if(!el) return;
   if(!UP.d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
-  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
+  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.msg||'')+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!UP.d||!UP.raw){el.innerHTML='<div class="empty">Connect your account in the Account box at the top.</div>';return}
   if(!UP.d.hasColl){el.innerHTML='<div class="empty">No collection data. Turn on the collections API setting in Skyblock.</div>';return}
   const r=farmWeight(UP.raw,UP.d);
@@ -7553,7 +7767,7 @@ function bestMobs(){
 function renderBest(S){
   const el=$('best-out');if(!el) return;
   if(!UP.d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
-  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
+  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.msg||'')+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!UP.raw){el.innerHTML='<div class="empty">Connect your account in the Account box at the top.</div>';return}
   const kills=(UP.raw.bestiary&&UP.raw.bestiary.kills)||null;
   if(!kills){el.innerHTML='<div class="empty">No bestiary data. Turn on the API setting for it in Skyblock.</div>';return}
@@ -7638,7 +7852,7 @@ const MNS={cat:'all'};
 function renderMins(S){
   const el=$('mins-out');if(!el) return;
   if(!UP.d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
-  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
+  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.msg||'')+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!UP.d){el.innerHTML='<div class="empty">Connect your account in the Account box at the top.</div>';return}
   const gens=UP.d.gensAll||(UP.raw&&UP.raw.player_data&&UP.raw.player_data.crafted_generators)||[];
   const tiers={};
@@ -7737,7 +7951,7 @@ function accPlanHtml(plan,kind){
 function renderAccs(S){
   const el=$('accs-out');if(!el) return;
   if(!UP.d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
-  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
+  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.msg||'')+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!UP.d||!UP.raw){el.innerHTML='<div class="empty">Connect your account in the Account box at the top.</div>';return}
   GR.reg=GR.reg||[];
   if(GR.key!==UP.at&&!GR.busy) gearLoad();
@@ -7841,7 +8055,7 @@ function journalHtml(dg){
 function renderEventsP(S){
   const el=$('events-out');if(!el) return;
   if(!UP.d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
-  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
+  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.msg||'')+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!UP.d||!UP.raw){el.innerHTML='<div class="empty">Connect your account in the Account box at the top.</div>';return}
   const m=UP.raw,g=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k]!=null?a[k]:undefined,o);
   const card=(k,v,n)=>'<div class="upcard"><div class="upk">'+k+'</div><b>'+v+'</b>'+(n?'<div class="upn">'+n+'</div>':'')+'</div>';
@@ -7921,7 +8135,7 @@ function jacobHtml(m){
 function renderProf(S){
   const el=$('prof-out');if(!el) return;
   if(!UP.d&&UP.busy){el.innerHTML='<div class="empty">Loading your profile...</div>';return}
-  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.err)+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
+  if(!UP.d&&TK.key&&TK.uuid&&TK.pid){el.innerHTML='<div class="empty">'+(UP.err?esc(UP.msg||'')+'<br>':'')+'Your profile is not loaded yet. <button class="chipbtn" id="up-retry">Load my profile</button></div>';return}
   if(!UP.d||!UP.raw){el.innerHTML='<div class="empty">Connect your account in the Account box at the top.</div>';return}
   const d=UP.d,m=UP.raw,g=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k]!=null?a[k]:undefined,o);
   const card=(k,v,n)=>'<div class="upcard"><div class="upk">'+k+'</div><b>'+v+'</b>'+(n?'<div class="upn">'+n+'</div>':'')+'</div>';
